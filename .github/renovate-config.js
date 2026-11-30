@@ -4,6 +4,9 @@ module.exports = {
     repositories: [process.env.RENOVATE_REPOSITORY],
     onboarding: true,
     platform: "github",
+    allowedCommands: [
+        "^node scripts/refresh-runtime-checksums\\.mjs (pingdotgg/t3code|herdrdev/herdr|devswha/ovis)$",
+    ],
     hostRules: [
         {
             matchHost: "docker.io",

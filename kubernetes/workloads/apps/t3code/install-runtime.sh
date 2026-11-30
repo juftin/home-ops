@@ -2,16 +2,19 @@
 # Install pinned official T3 Code release on the pod-local volume, separate from user state.
 set -euo pipefail
 
+# renovate: datasource=github-releases depName=pingdotgg/t3code
 T3CODE_VERSION=0.1.11
+T3CODE_X64_SHA256=2b691c07f5bcb5adea4a863d5324aae7db21bd6d82280cec7787836dcaa013e1
+T3CODE_ARM64_SHA256=7d90a5af032fe0988a616403e0f51a6cb68eff7ed7a84bc40999cc3997dffd71
 
 case "$(uname -m)" in
     x86_64)
         ARCH=x64
-        T3CODE_SHA256=2b691c07f5bcb5adea4a863d5324aae7db21bd6d82280cec7787836dcaa013e1
+        T3CODE_SHA256=${T3CODE_X64_SHA256}
         ;;
     aarch64|arm64)
         ARCH=arm64
-        T3CODE_SHA256=7d90a5af032fe0988a616403e0f51a6cb68eff7ed7a84bc40999cc3997dffd71
+        T3CODE_SHA256=${T3CODE_ARM64_SHA256}
         ;;
     *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac

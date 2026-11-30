@@ -27,6 +27,23 @@
   },
   packageRules: [
     {
+      description: "Refresh pinned init container checksums with version updates",
+      matchManagers: ["custom.regex"],
+      matchPackageNames: ["pingdotgg/t3code", "herdrdev/herdr", "devswha/ovis"],
+      matchFileNames: [
+        "kubernetes/workloads/apps/t3code/install-runtime.sh",
+        "kubernetes/workloads/apps/herdr/install-runtime.sh",
+      ],
+      allowedVersions: "/^v?[0-9]+\\.[0-9]+\\.[0-9]+$/",
+      postUpgradeTasks: {
+        commands: ["node scripts/refresh-runtime-checksums.mjs {{{depName}}}"],
+        fileFilters: [
+          "kubernetes/workloads/apps/t3code/install-runtime.sh",
+          "kubernetes/workloads/apps/herdr/install-runtime.sh",
+        ],
+      },
+    },
+    {
       description: "Override Helmfile Dependency Name",
       matchDatasources: ["docker"],
       matchManagers: ["helmfile"],
