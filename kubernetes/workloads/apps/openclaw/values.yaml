@@ -64,6 +64,7 @@ controllers:
           CLAUDE_PROJECTS_DIR: /sources/.claude/projects
           CODEX_SESSIONS_DIR: /sources/.codex/sessions
           GEMINI_DIR: /sources/.gemini
+          ANTIGRAVITY_CLI_DIR: /sources/.gemini/antigravity-cli
           OPENCLAW_DIR: /sources/.openclaw
         securityContext:
           readOnlyRootFilesystem: true

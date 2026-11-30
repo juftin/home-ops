@@ -114,8 +114,12 @@ T3 Code isolates its Antigravity provider profile under
 `/home/node/.t3/userdata/providers/antigravity` and ignores `GEMINI_HOME`, so authenticate
 Antigravity in **Settings → Providers** rather than `kubectl exec ... -- agy` (which signs in only
 the standalone CLI under `/home/node/.gemini`). The AgentsView collector reads
-`/home/node/.claude/projects`, `/home/node/.codex/sessions`, and standalone
-`/home/node/.gemini` sessions; T3 Code's isolated Antigravity sessions are outside that path.
+`/home/node/.claude/projects`, `/home/node/.codex/sessions`, `/home/node/.gemini`, and T3 Code's
+default Antigravity provider profile
+(`/home/node/.t3/userdata/providers/antigravity/<sha256("antigravity")>/antigravity-acp` via
+`ANTIGRAVITY_CLI_DIR`). If you add extra named Antigravity provider instances in T3 Code, add
+their `antigravity-acp` paths under `[agents.antigravity-cli]` `dirs` in `config.toml` and unset
+`ANTIGRAVITY_CLI_DIR`.
 
 Clone repositories into `/workspace` and open them as projects in T3 Code.
 
