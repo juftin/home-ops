@@ -2,18 +2,22 @@
 # Install pinned runtime artifacts on the pod-local volume, separate from user state.
 set -euo pipefail
 
+# renovate: datasource=github-releases depName=herdrdev/herdr
 HERDR_VERSION=0.9.5
+HERDR_X86_64_SHA256=14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
+HERDR_AARCH64_SHA256=17d7536f2da50859523680ef279dffcac8e4a235f4e46fe8da6c2ec44141897c
+# renovate: datasource=github-tags depName=devswha/ovis
 OVIS_VERSION=0.5.9
 OVIS_SHA256=1e04b21a2aaa58c303b46d0d215bce0702f7c167ad46ae5e1d0c6439ed902d72
 
 case "$(uname -m)" in
     x86_64)
         ARCH=x86_64
-        HERDR_SHA256=14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
+        HERDR_SHA256=${HERDR_X86_64_SHA256}
         ;;
     aarch64|arm64)
         ARCH=aarch64
-        HERDR_SHA256=17d7536f2da50859523680ef279dffcac8e4a235f4e46fe8da6c2ec44141897c
+        HERDR_SHA256=${HERDR_AARCH64_SHA256}
         ;;
     *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
