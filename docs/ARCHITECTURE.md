@@ -135,6 +135,7 @@ ______________________________________________________________________
 | `openclaw`     | `openclaw`     | Personal AI assistant gateway and Control UI                       |
 | `hermes-agent` | `hermes-agent` | Self-improving AI agent with Gateway API and Web Dashboard         |
 | `herdr`        | `herdr`        | Persistent agent terminals and browser/phone web UI                |
+| `rex`          | `rex`          | Persistent Linux terminal sessions for native Rex clients          |
 | `t3code`       | `t3code`       | T3 Code coding-agent control plane and bundled web UI              |
 | `agent-tools`  | `agent-tools`  | Shared installer ConfigMap for Paseo, OpenClaw, Herdr, and T3 Code |
 
@@ -192,6 +193,11 @@ managed worktrees, coding tools, credentials, and dotfiles) and `/workspace` (re
 optional configured worktrees). A single non-root replica uses `Recreate`, and the shared
 `agent-tools` init container installs coding CLIs before startup. See
 [T3 Code setup](T3CODE-SETUP.md).
+
+Rex runs one non-root personal server with a Unix socket and its embedded Tailscale listener.
+A node-local PVC persists `/home/node`, including Rex session state and the enrolled Tailscale
+identity. The workload denies pod ingress and reaches tailnet clients through Tailscale's outbound
+HTTPS relays. See [Rex setup](REX-SETUP.md).
 
 ### Agent isolation
 

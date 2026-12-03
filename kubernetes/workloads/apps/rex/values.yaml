@@ -1,0 +1,95 @@
+controllers:
+  rex:
+    strategy: Recreate
+    initContainers:
+      install-runtime:
+        image: &image
+          repository: docker.io/library/node
+          tag: 24.22.1-bookworm
+        command: [/bin/bash, /opt/rex-scripts/install-runtime.sh]
+        securityContext: &containerSecurity
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+    containers:
+      app:
+        image: *image
+        command: [/opt/rex/usr/bin/rex, server, run, --state-dir, /home/node/.local/state/rex, --tailscale]
+        workingDir: /home/node
+        env:
+          HOME: /home/node
+          PATH: /opt/rex/usr/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          REX_RUNTIME_DIR: /run/rex/socket
+          SHELL: /bin/bash
+          TERMINFO_DIRS: '/opt/rex/usr/share/terminfo:'
+        probes:
+          readiness: &rexProbe
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: [/opt/rex/usr/bin/rex, --autostart=false, --timeout, 2s, server, status]
+              periodSeconds: 10
+              timeoutSeconds: 3
+          liveness: *rexProbe
+        securityContext: *containerSecurity
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 2Gi
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 60
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+persistence:
+  runtime:
+    type: emptyDir
+    advancedMounts:
+      rex:
+        install-runtime:
+          - path: /opt/rex
+        app:
+          - path: /opt/rex
+            readOnly: true
+  scripts:
+    type: configMap
+    name: rex-scripts
+    advancedMounts:
+      rex:
+        install-runtime:
+          - path: /opt/rex-scripts
+            readOnly: true
+  socket:
+    type: emptyDir
+    advancedMounts:
+      rex:
+        app:
+          - path: /run/rex
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+  home:
+    storageClass: node-local
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    advancedMounts:
+      rex:
+        app:
+          - path: /home/node

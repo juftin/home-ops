@@ -1,0 +1,6 @@
+# Rex implementation plan
+
+- Add an Argo CD-discovered `apps/rex` Kustomization using the existing app-template chart. Install the official Debian package in an unprivileged init container and verify its architecture-specific SHA-256 before extraction.
+- Run one foreground personal server with `Recreate`, a local Unix socket, and embedded Tailscale. Store the user's home on a node-local PVC. Probe the Unix socket independently of tailnet enrollment.
+- Apply the coding-agent network restrictions. Allow cluster DNS and public web and SSH egress. Embedded Tailscale can reach clients through its HTTPS relays with these rules.
+- Document first-time owner enrollment and the live connection and persistence checks. Validate package startup locally and use the repository's lint and render tasks before review.

@@ -1,0 +1,43 @@
+# Rex Setup
+
+Rex runs as a personal Linux terminal server in the `rex` namespace. Its embedded Tailscale node
+accepts Rex clients signed in as the device owner, subject to tailnet access rules.
+
+## Enroll and connect
+
+1. Enable MagicDNS and HTTPS certificates in the Tailscale admin console. Sign your client device
+   in to the tailnet with the Tailscale account you will use to enroll Rex.
+
+2. After Argo CD syncs the `rex` application, run the following commands.
+
+   ```bash
+   kubectl -n rex rollout status deployment/rex
+   kubectl -n rex exec deployment/rex -- rex server status
+   ```
+
+3. Open the Tailscale sign-in link shown in the status and enroll the device under your personal
+   account. If the link is missing or expired, run
+   `kubectl -n rex exec deployment/rex -- rex server tailscale login` to request one.
+   Keep the device untagged so Rex can identify its owner.
+
+4. Run `rex server status` in the pod again to get its HTTPS address. On a device connected to your
+   tailnet, use **Add Remote Host** in Rex and enter that address. From a Rex CLI client, verify the
+   connection with `rex -S https://rex.<tailnet-DNS-suffix> ls`, using the address from status.
+
+Open a shell and reconnect after closing the client to confirm the session stays active. To verify
+storage, create a file under `/home/node`, then check that the file, tailnet address, and saved
+session layout survive a pod replacement.
+
+## Storage and upgrades
+
+- Put repositories, configuration, and user-installed tools in `/home/node`. The
+  node-local PVC also holds Rex's session data and Tailscale identity under `~/.local/state/rex`.
+  Deleting that volume requires a new device enrollment.
+- Closing a client keeps processes running. Replacing the pod ends the running processes.
+  Rex restores the saved layout and can restart supported programs using its resume rules.
+- To upgrade, update the stable package version and both SHA-256 checksums in
+  [install-runtime.sh](../kubernetes/workloads/apps/rex/install-runtime.sh) using the package
+  repository's stable amd64 and arm64 indexes. Argo CD replaces the pod and reuses the PVC.
+
+See the official [remote access](https://www.superlogical.com/rex/docs/linux/remote-access)
+and [session restore](https://www.superlogical.com/rex/docs/features/session-restore) docs.

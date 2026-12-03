@@ -73,6 +73,8 @@ and Tailscale examples using the existing chart values.
 - **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with
   [Ovis](https://github.com/devswha/ovis) behind admin Google SSO, with token
   authentication, isolated provider tools, and persistent workspaces. See [setup](docs/HERDR-SETUP.md).
+- **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex
+  clients, with owner-only access over Tailscale. See [setup](docs/REX-SETUP.md).
 - **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI
   behind admin Google SSO, with persistent state and shared coding tools. See [setup](docs/OPENCLAW-SETUP.md).
 - **[Hermes Agent](https://github.com/NousResearch/hermes-agent)**: Self-improving AI agent

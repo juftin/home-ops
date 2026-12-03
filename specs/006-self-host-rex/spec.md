@@ -1,0 +1,18 @@
+# Self-host Rex
+
+## User story
+
+A homelab operator opens a persistent Linux terminal session from a Rex client on their tailnet and reconnects to the same session after closing the client.
+
+## Requirements
+
+- Argo CD deploys one Rex server into the `rex` namespace.
+- Rex uses its embedded Tailscale listener. Only the account that enrolls the device can connect, subject to tailnet policy.
+- The server keeps the user's files, saved Rex sessions, and device identity on persistent storage.
+- The workload runs unprivileged and has no cluster credentials. CoreDNS is the only reachable cluster service. LAN access is blocked.
+
+## Acceptance
+
+- Offline render validation passes and the pinned Linux package starts and accepts a local Rex connection.
+- After deployment and Tailscale enrollment, the owner can open a shell and reconnect from a Rex client. A client signed in as another tailnet user is refused.
+- A pod replacement retains a test file, the Tailscale identity, and Rex's saved session layout.
