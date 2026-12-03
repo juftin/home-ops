@@ -31,18 +31,21 @@ session layout survive a pod replacement.
 ## Coding agents
 
 The shared `agent-tools` init container installs Codex, Claude Code, Antigravity, GitHub CLI, uv,
-and Spec Kit into `/home/node/.local/bin`. Bash sessions can use these commands directly.
+and Spec Kit into `/home/node/.local/bin`. Both Zsh and Bash sessions can use these commands directly.
 Authenticate each provider from a Rex terminal before running it. The credentials stay in Rex's
 persistent home.
 
 ## Dotfiles
 
-The init container checks out `juftin/dotfiles` in `~/.local/share/dotfiles` and runs its agent bootstrap.
-It also initializes Oh My Bash and links the upstream Bash, Git, Starship, direnv, and Neovim
-configuration into the persistent home. Rex's default Bash login profile also loads the
-interactive configuration. The bootstrap preserves an existing `~/.dotfiles` checkout, Bash
-profile, and shell or tool configuration files. The installed configuration can be used with tools you add under
-`~/.local/bin`. See [upstream installation](https://juftin.com/dotfiles/dotfiles/installation/).
+Rex opens new terminals in Zsh by default. Run `bash -l` to switch to a Bash login shell.
+The runtime init container extracts Zsh, its completions, and the Starship, zoxide, and fzf
+commands used by the upstream shell profile from the base image's Debian repositories.
+
+The dotfiles bootstrap checks out `juftin/dotfiles` in `~/.local/share/dotfiles` and runs its
+agent bootstrap. It initializes Oh My Zsh, the three upstream Zsh plugin submodules, and
+Oh My Bash. It links the upstream shell, Git, Starship, direnv, and Neovim configuration
+into the persistent home. Existing shell and tool configuration files are preserved.
+See [upstream installation](https://juftin.com/dotfiles/dotfiles/installation/).
 
 ## Storage and upgrades
 

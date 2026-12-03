@@ -7,7 +7,7 @@ controllers:
       install-runtime:
         image: &image
           repository: docker.io/library/node
-          tag: 24.22.1-bookworm
+          tag: 24.22.1-trixie
         command: [/bin/bash, /opt/rex-scripts/install-runtime.sh]
         securityContext: &containerSecurity
           readOnlyRootFilesystem: true
@@ -47,7 +47,7 @@ controllers:
           NPM_CONFIG_PREFIX: /home/node/.local
           PATH: /opt/rex/usr/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           REX_RUNTIME_DIR: /run/rex/socket
-          SHELL: /bin/bash
+          SHELL: /opt/rex/usr/bin/zsh
           TERMINFO_DIRS: '/opt/rex/usr/share/terminfo:'
         probes:
           readiness: &rexProbe
@@ -87,6 +87,15 @@ persistence:
           - path: /opt/rex
         app:
           - path: /opt/rex
+            readOnly: true
+          - path: /etc/passwd
+            subPath: passwd
+            readOnly: true
+          - path: /etc/zsh
+            subPath: etc/zsh
+            readOnly: true
+          - path: /usr/share/zsh
+            subPath: usr/share/zsh
             readOnly: true
   scripts:
     type: configMap

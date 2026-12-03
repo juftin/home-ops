@@ -144,7 +144,8 @@ The `agent-tools` app generates installer ConfigMaps from `install-agents.sh` in
 read-only in its `install-agents` init container. The script installs or upgrades Codex,
 Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit under each app's persistent `$HOME/.local` and reuses
 working installed versions if upgrades fail. It syncs agent configurations from `jufty-bot/dotfiles`
-by default. Rex uses `juftin/dotfiles` and links its Bash and Git configuration into the same home.
+by default. Rex uses `juftin/dotfiles` and links its Zsh, Bash, and Git configuration into the
+same home.
 The app containers include `$HOME/.local/bin` in
 `PATH`. Reloader restarts consumers when the shared ConfigMap changes; the tools and credentials
 remain isolated on each app's own PVC.
@@ -197,7 +198,8 @@ optional configured worktrees). A single non-root replica uses `Recreate`, and t
 
 Rex runs one non-root personal server with a Unix socket and its embedded Tailscale listener.
 A node-local PVC persists `/home/node`, including Rex session state, the enrolled Tailscale
-identity, and the coding tools installed by the shared init container. The workload denies pod
+identity, and the coding tools installed by the shared init container. New terminals use Zsh
+from the Debian runtime packages. The workload denies pod
 ingress and reaches tailnet clients through Tailscale's outbound HTTPS relays. Renovate tracks the
 stable Rex package. See [Rex setup](REX-SETUP.md).
 

@@ -2,7 +2,9 @@
 set -euo pipefail
 
 DOTFILES_DIR="${HOME}/.local/share/dotfiles"
-git -C "${DOTFILES_DIR}" submodule update --init --depth 1 -- bootstrap/oh-my-bash
+ZSH_PLUGINS=(fast-syntax-highlighting zsh-autosuggestions zsh-completions)
+git -C "${DOTFILES_DIR}" submodule update --init --depth 1 -- \
+    bootstrap/oh-my-bash bootstrap/oh-my-zsh "${ZSH_PLUGINS[@]/#/bootstrap/}"
 
 link_dotfile() {
     local source=$1 destination=$2
@@ -11,10 +13,14 @@ link_dotfile() {
     fi
 }
 
-for file in .bashrc .profile .shell_startup .shell_vars .shell_aliases .shell_functions; do
+for file in .bashrc .profile .shell_startup .shell_vars .shell_aliases .shell_functions .zprofile .zshrc; do
     link_dotfile "shell/${file}" "${HOME}/${file}"
 done
 link_dotfile bootstrap/oh-my-bash "${HOME}/.oh-my-bash"
+link_dotfile bootstrap/oh-my-zsh "${HOME}/.oh-my-zsh"
+for plugin in "${ZSH_PLUGINS[@]}"; do
+    link_dotfile "bootstrap/${plugin}" "${DOTFILES_DIR}/bootstrap/oh-my-zsh/custom/plugins/${plugin}"
+done
 
 if [[ ! -e "${HOME}/.bash_profile" && ! -L "${HOME}/.bash_profile" ]]; then
     cat > "${HOME}/.bash_profile" <<'EOF'

@@ -25,3 +25,31 @@ printf '%s  %s\n' "${REX_SHA256}" "${TMP_DIR}/${ARCHIVE}" | sha256sum --check
 
 dpkg-deb --extract "${TMP_DIR}/${ARCHIVE}" /opt/rex
 /opt/rex/usr/bin/rex version
+
+# Use the image's Debian sources and keyring with writable APT state.
+mkdir -p "${TMP_DIR}/apt/"{lists,cache} "${TMP_DIR}/shell"
+printf '%s\n' '#clear APT::Update::Post-Invoke;' > "${TMP_DIR}/apt.conf"
+APT_OPTIONS=(
+    -c "${TMP_DIR}/apt.conf"
+    -o "Dir::State::Lists=${TMP_DIR}/apt/lists"
+    -o "Dir::Cache=${TMP_DIR}/apt/cache"
+    -o Acquire::Languages=none
+    -o APT::Update::Error-Mode=any
+)
+apt-get "${APT_OPTIONS[@]}" update
+(
+    cd "${TMP_DIR}/shell"
+    apt-get "${APT_OPTIONS[@]}" download zsh zsh-common starship zoxide fzf
+    for package in *.deb; do
+        dpkg-deb --extract "${package}" /opt/rex
+    done
+)
+
+# Point Zsh at the modules for the Debian architecture APT selected.
+printf '\n%s\n' 'module_path=(/opt/rex/usr/lib/*/zsh/$ZSH_VERSION(N) "${module_path[@]}")' \
+    >> /opt/rex/etc/zsh/zshenv
+
+# Rex uses the account's login shell from passwd.
+awk -F: -v OFS=: -v uid="$(id -u)" '$3 == uid {$7 = "/opt/rex/usr/bin/zsh"; found = 1} {print} END {exit !found}' \
+    /etc/passwd > /opt/rex/passwd
+/opt/rex/usr/bin/zsh --version

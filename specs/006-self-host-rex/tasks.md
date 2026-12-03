@@ -7,4 +7,5 @@
 - [x] Wire the shared agent installer into the Rex deployment and verify login-shell command discovery.
 - [x] Verify Renovate's stable APT lookup and checksum refresh for both Rex packages.
 - [x] Verify the user-level Bash and Git dotfiles bootstrap on a clean home and on restart.
+- [x] Verify default Zsh startup, upstream plugin loading, and the Bash fallback.
 - [ ] Deploy through Argo CD after review and verify owner-only access, reconnection, and persistence on the tailnet.
