@@ -35,6 +35,15 @@ and Spec Kit into `/home/node/.local/bin`. Bash sessions can use these commands 
 Authenticate each provider from a Rex terminal before running it. The credentials stay in Rex's
 persistent home.
 
+## Dotfiles
+
+The init container checks out `juftin/dotfiles` in `~/.local/share/dotfiles` and runs its agent bootstrap.
+It also initializes Oh My Bash and links the upstream Bash, Git, Starship, direnv, and Neovim
+configuration into the persistent home. Rex's default Bash login profile also loads the
+interactive configuration. The bootstrap preserves an existing `~/.dotfiles` checkout, Bash
+profile, and shell or tool configuration files. The installed configuration can be used with tools you add under
+`~/.local/bin`. See [upstream installation](https://juftin.com/dotfiles/dotfiles/installation/).
+
 ## Storage and upgrades
 
 - Put repositories, configuration, and user-installed tools in `/home/node`. The

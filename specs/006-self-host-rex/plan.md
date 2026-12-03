@@ -3,6 +3,7 @@
 - Add an Argo CD-discovered `apps/rex` Kustomization using the existing app-template chart. Install the official Debian package in an unprivileged init container and verify its architecture-specific SHA-256 before extraction.
 - Run one foreground personal server with `Recreate`, a local Unix socket, and embedded Tailscale. Store the user's home on a node-local PVC. Probe the Unix socket independently of tailnet enrollment.
 - Mount the shared `agent-tools` ConfigMap in an init container and install into the same persistent home Rex uses. Add its bin directory to Bash login sessions.
+- Use `juftin/dotfiles` for Rex's agent configuration. Initialize the Bash submodule and link the upstream shell and Git files from the same checkout as the unprivileged Rex user.
 - Use Renovate's Debian datasource for Superlogical's stable APT repository. Extend the existing checksum refresh task to read both architecture indexes before updating the installer.
 - Apply the coding-agent network restrictions. Allow cluster DNS and public web and SSH egress. Embedded Tailscale can reach clients through its HTTPS relays with these rules.
 - Document first-time owner enrollment and the live connection and persistence checks. Validate package startup locally and use the repository's lint and render tasks before review.

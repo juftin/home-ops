@@ -109,12 +109,18 @@ for command_name in npm curl tar uname codex claude gh git; do
 done
 export PATH="${MOCK_BIN}:/usr/bin:/bin"
 
-for app_home in paseo node; do
+for app_home in paseo node rex; do
     export HOME="${TEST_DIR}/${app_home}"
     export MOCK_ARCH=arm64
+    unset DOTFILES_REPO DOTFILES_DIR
     if [[ "${app_home}" == paseo ]]; then
         export MOCK_ARCH=x86_64
+    elif [[ "${app_home}" == rex ]]; then
+        export DOTFILES_REPO=juftin/dotfiles
+        export DOTFILES_DIR="${HOME}/.local/share/dotfiles"
     fi
+    expected_dotfiles_repo="${DOTFILES_REPO:-jufty-bot/dotfiles}"
+    expected_dotfiles_dir="${DOTFILES_DIR:-${HOME}/.dotfiles}"
     bash "${INSTALLER}" > "${TEST_DIR}/install.log" 2>&1
     for tool in codex claude agy gh uv specify; do
         test -x "${HOME}/.local/bin/${tool}"
@@ -124,15 +130,15 @@ for app_home in paseo node; do
     grep -q -- "--dir ${HOME}/.local/bin" "${MOCK_LOG}"
     grep -q 'uv-installer' "${MOCK_LOG}"
     grep -q 'uv tool install --upgrade git+https://github.com/juftin/spec-kit.git' "${MOCK_LOG}"
-    grep -Fxq "git clone --depth 1 https://github.com/jufty-bot/dotfiles.git ${HOME}/.dotfiles" "${MOCK_LOG}"
+    grep -Fxq "git clone --depth 1 https://github.com/${expected_dotfiles_repo}.git ${expected_dotfiles_dir}" "${MOCK_LOG}"
     grep -q 'bootstrap --agents' "${MOCK_LOG}"
 
     # A normal second start upgrades the already-installed Antigravity CLI.
     bash "${INSTALLER}" > "${TEST_DIR}/upgrade.log" 2>&1
     grep -q 'agy update' "${MOCK_LOG}"
     grep -q 'uv self update' "${MOCK_LOG}"
-    grep -Fxq "git -C ${HOME}/.dotfiles remote set-url origin https://github.com/jufty-bot/dotfiles.git" "${MOCK_LOG}"
-    grep -Fxq "git -C ${HOME}/.dotfiles pull --ff-only" "${MOCK_LOG}"
+    grep -Fxq "git -C ${expected_dotfiles_dir} remote set-url origin https://github.com/${expected_dotfiles_repo}.git" "${MOCK_LOG}"
+    grep -Fxq "git -C ${expected_dotfiles_dir} pull --ff-only" "${MOCK_LOG}"
 
     FAIL_GH_DOWNLOAD=1 bash "${INSTALLER}" > "${TEST_DIR}/download-failure.log" 2>&1
     grep -q 'GitHub CLI upgrade failed' "${TEST_DIR}/download-failure.log"
@@ -146,6 +152,7 @@ for app_home in paseo node; do
     grep -q 'uv upgrade failed' "${TEST_DIR}/fallback.log"
     grep -q 'specify upgrade failed' "${TEST_DIR}/fallback.log"
 done
+unset DOTFILES_REPO DOTFILES_DIR
 grep -q 'gh_1.2.3_linux_amd64.tar.gz' "${MOCK_LOG}"
 grep -q 'gh_1.2.3_linux_arm64.tar.gz' "${MOCK_LOG}"
 

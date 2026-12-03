@@ -6,4 +6,5 @@
 - [x] Run lint and offline render validation. Smoke-test the pinned package and verify a server restart preserves the tailnet state, workspace file, and saved session layout.
 - [x] Wire the shared agent installer into the Rex deployment and verify login-shell command discovery.
 - [x] Verify Renovate's stable APT lookup and checksum refresh for both Rex packages.
+- [x] Verify the user-level Bash and Git dotfiles bootstrap on a clean home and on restart.
 - [ ] Deploy through Argo CD after review and verify owner-only access, reconnection, and persistence on the tailnet.

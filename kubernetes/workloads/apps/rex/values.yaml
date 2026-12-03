@@ -21,9 +21,15 @@ controllers:
             memory: 256Mi
       install-agents:
         image: *image
-        command: [/bin/bash, /opt/agent-tools/install-agents.sh]
+        command: [/bin/bash, -ec]
+        args:
+          - |
+            bash /opt/agent-tools/install-agents.sh
+            bash /opt/rex-scripts/bootstrap-dotfiles.sh
         env:
           HOME: /home/node
+          DOTFILES_REPO: juftin/dotfiles
+          DOTFILES_DIR: /home/node/.local/share/dotfiles
         securityContext: *containerSecurity
         resources:
           requests:
@@ -88,6 +94,9 @@ persistence:
     advancedMounts:
       rex:
         install-runtime:
+          - path: /opt/rex-scripts
+            readOnly: true
+        install-agents:
           - path: /opt/rex-scripts
             readOnly: true
         app:

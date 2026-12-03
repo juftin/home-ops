@@ -14,5 +14,6 @@ resources:
 configMapGenerator:
   - name: rex-scripts
     files:
+      - bootstrap-dotfiles.sh
       - install-runtime.sh
       - profile.sh
