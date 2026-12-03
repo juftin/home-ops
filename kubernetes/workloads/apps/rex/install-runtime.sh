@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# renovate: datasource=deb depName=rex repository=https://pkgs.superlogical.com/rex/apt?suite=stable&components=main&binaryArch=amd64
 REX_VERSION=1.0.1
+REX_AMD64_SHA256=184bdd3c16baac8f9aa5b9624b129962ad3e9e6b717b13a6388be1ee07a13810
+REX_ARM64_SHA256=17e27134ab9568cac696ab0661597b4d7789d606fb035dc684b6e2d9e86f280a
+
 ARCH=$(dpkg --print-architecture)
 case "${ARCH}" in
-    amd64) REX_SHA256=184bdd3c16baac8f9aa5b9624b129962ad3e9e6b717b13a6388be1ee07a13810 ;;
-    arm64) REX_SHA256=17e27134ab9568cac696ab0661597b4d7789d606fb035dc684b6e2d9e86f280a ;;
+    amd64) REX_SHA256=${REX_AMD64_SHA256} ;;
+    arm64) REX_SHA256=${REX_ARM64_SHA256} ;;
     *) echo "Unsupported architecture: ${ARCH}" >&2; exit 1 ;;
 esac
 

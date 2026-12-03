@@ -1,6 +1,8 @@
 controllers:
   rex:
     strategy: Recreate
+    annotations:
+      reloader.stakater.com/auto: "true"
     initContainers:
       install-runtime:
         image: &image
@@ -17,6 +19,18 @@ controllers:
             memory: 64Mi
           limits:
             memory: 256Mi
+      install-agents:
+        image: *image
+        command: [/bin/bash, /opt/agent-tools/install-agents.sh]
+        env:
+          HOME: /home/node
+        securityContext: *containerSecurity
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
     containers:
       app:
         image: *image
@@ -24,6 +38,7 @@ controllers:
         workingDir: /home/node
         env:
           HOME: /home/node
+          NPM_CONFIG_PREFIX: /home/node/.local
           PATH: /opt/rex/usr/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           REX_RUNTIME_DIR: /run/rex/socket
           SHELL: /bin/bash
@@ -75,6 +90,18 @@ persistence:
         install-runtime:
           - path: /opt/rex-scripts
             readOnly: true
+        app:
+          - path: /etc/profile.d/rex.sh
+            subPath: profile.sh
+            readOnly: true
+  agent-tools:
+    type: configMap
+    name: agent-tools
+    advancedMounts:
+      rex:
+        install-agents:
+          - path: /opt/agent-tools
+            readOnly: true
   socket:
     type: emptyDir
     advancedMounts:
@@ -92,4 +119,6 @@ persistence:
     advancedMounts:
       rex:
         app:
+          - path: /home/node
+        install-agents:
           - path: /home/node

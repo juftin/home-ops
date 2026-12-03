@@ -8,7 +8,7 @@ accepts Rex clients signed in as the device owner, subject to tailnet access rul
 1. Enable MagicDNS and HTTPS certificates in the Tailscale admin console. Sign your client device
    in to the tailnet with the Tailscale account you will use to enroll Rex.
 
-2. After Argo CD syncs the `rex` application, run the following commands.
+2. After Argo CD syncs the `agent-tools` and `rex` applications, run the following commands.
 
    ```bash
    kubectl -n rex rollout status deployment/rex
@@ -28,6 +28,13 @@ Open a shell and reconnect after closing the client to confirm the session stays
 storage, create a file under `/home/node`, then check that the file, tailnet address, and saved
 session layout survive a pod replacement.
 
+## Coding agents
+
+The shared `agent-tools` init container installs Codex, Claude Code, Antigravity, GitHub CLI, uv,
+and Spec Kit into `/home/node/.local/bin`. Bash sessions can use these commands directly.
+Authenticate each provider from a Rex terminal before running it. The credentials stay in Rex's
+persistent home.
+
 ## Storage and upgrades
 
 - Put repositories, configuration, and user-installed tools in `/home/node`. The
@@ -35,9 +42,9 @@ session layout survive a pod replacement.
   Deleting that volume requires a new device enrollment.
 - Closing a client keeps processes running. Replacing the pod ends the running processes.
   Rex restores the saved layout and can restart supported programs using its resume rules.
-- To upgrade, update the stable package version and both SHA-256 checksums in
-  [install-runtime.sh](../kubernetes/workloads/apps/rex/install-runtime.sh) using the package
-  repository's stable amd64 and arm64 indexes. Argo CD replaces the pod and reuses the PVC.
+- Renovate tracks Superlogical's stable APT repository and updates the version and both
+  architecture checksums in [install-runtime.sh](../kubernetes/workloads/apps/rex/install-runtime.sh).
+  After an upgrade PR merges, Argo CD replaces the pod and reuses the PVC.
 
 See the official [remote access](https://www.superlogical.com/rex/docs/linux/remote-access)
 and [session restore](https://www.superlogical.com/rex/docs/features/session-restore) docs.

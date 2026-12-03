@@ -15,3 +15,4 @@ configMapGenerator:
   - name: rex-scripts
     files:
       - install-runtime.sh
+      - profile.sh

@@ -9,10 +9,13 @@ A homelab operator opens a persistent Linux terminal session from a Rex client o
 - Argo CD deploys one Rex server into the `rex` namespace.
 - Rex uses its embedded Tailscale listener. Only the account that enrolls the device can connect, subject to tailnet policy.
 - The server keeps the user's files, saved Rex sessions, and device identity on persistent storage.
+- Rex sessions can use the shared coding agents and tools from the persistent home directory.
+- Renovate proposes stable Rex upgrades with matching checksums for amd64 and arm64.
 - The workload runs unprivileged and has no cluster credentials. CoreDNS is the only reachable cluster service. LAN access is blocked.
 
 ## Acceptance
 
 - Offline render validation passes and the pinned Linux package starts and accepts a local Rex connection.
+- A Rex login shell can find the installed coding agents. Renovate looks up the stable release and resolves both package checksums when updating the version.
 - After deployment and Tailscale enrollment, the owner can open a shell and reconnect from a Rex client. A client signed in as another tailnet user is refused.
 - A pod replacement retains a test file, the Tailscale identity, and Rex's saved session layout.

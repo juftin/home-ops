@@ -137,14 +137,14 @@ ______________________________________________________________________
 | `herdr`        | `herdr`        | Persistent agent terminals and browser/phone web UI                |
 | `rex`          | `rex`          | Persistent Linux terminal sessions for native Rex clients          |
 | `t3code`       | `t3code`       | T3 Code coding-agent control plane and bundled web UI              |
-| `agent-tools`  | `agent-tools`  | Shared installer ConfigMap for Paseo, OpenClaw, Herdr, and T3 Code |
+| `agent-tools`  | `agent-tools`  | Shared agent installer for Paseo, OpenClaw, Herdr, Rex and T3 Code |
 
 The `agent-tools` app generates installer ConfigMaps from `install-agents.sh` in the
-`paseo`, `openclaw`, `herdr`, and `t3code` namespaces. Each app mounts its ConfigMap
+`paseo`, `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app mounts its ConfigMap
 read-only in its `install-agents` init container. The script installs or upgrades Codex,
 Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit under each app's persistent `$HOME/.local` and reuses
 working installed versions if upgrades fail. It also syncs shared agent configurations from `jufty-bot/dotfiles`.
-All four app containers include `$HOME/.local/bin` in
+The app containers include `$HOME/.local/bin` in
 `PATH`. Reloader restarts consumers when the shared ConfigMap changes; the tools and credentials
 remain isolated on each app's own PVC.
 
@@ -195,9 +195,10 @@ optional configured worktrees). A single non-root replica uses `Recreate`, and t
 [T3 Code setup](T3CODE-SETUP.md).
 
 Rex runs one non-root personal server with a Unix socket and its embedded Tailscale listener.
-A node-local PVC persists `/home/node`, including Rex session state and the enrolled Tailscale
-identity. The workload denies pod ingress and reaches tailnet clients through Tailscale's outbound
-HTTPS relays. See [Rex setup](REX-SETUP.md).
+A node-local PVC persists `/home/node`, including Rex session state, the enrolled Tailscale
+identity, and the coding tools installed by the shared init container. The workload denies pod
+ingress and reaches tailnet clients through Tailscale's outbound HTTPS relays. Renovate tracks the
+stable Rex package. See [Rex setup](REX-SETUP.md).
 
 ### Agent isolation
 
