@@ -32,6 +32,8 @@ session layout survive a pod replacement.
 
 The shared `agent-tools` init container installs Codex, Claude Code, Antigravity, GitHub CLI, uv,
 and Spec Kit into `/home/node/.local/bin`. Both Zsh and Bash sessions can use these commands directly.
+The `agent-tools` Argo CD application creates the `rex` namespace before syncing its installer
+ConfigMap. Argo CD retains the namespace and its data if the shared installer is removed.
 Authenticate each provider from a Rex terminal before running it. The credentials stay in Rex's
 persistent home.
 
