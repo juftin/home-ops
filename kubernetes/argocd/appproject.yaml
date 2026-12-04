@@ -34,7 +34,31 @@ spec:
         name: kube-prometheus-stack-admission
       - kind: Secret
         name: bootstrap
-        namespace: pomerium
+      - kind: Secret
+        name: '*-production-tls'
+      - kind: Secret
+        name: 'envoy*'
+      - kind: Secret
+        name: operator
+      - kind: Secret
+        name: 'ts-*'
+      - kind: Service
+        name: 'ts-*'
+      - group: apps
+        kind: StatefulSet
+        name: 'ts-*'
+      - kind: ConfigMap
+        name: 'ts-*'
+      - kind: ServiceAccount
+        name: 'ts-*'
+      - group: rbac.authorization.k8s.io
+        kind: Role
+        name: 'ts-*'
+      - group: rbac.authorization.k8s.io
+        kind: RoleBinding
+        name: 'ts-*'
+      - kind: PersistentVolumeClaim
+        name: 'prometheus-kube-prometheus-stack-prometheus-db-*'
       - group: monitoring.coreos.com
         kind: ServiceMonitor
         name: loki

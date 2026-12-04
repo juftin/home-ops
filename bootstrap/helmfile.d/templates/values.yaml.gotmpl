@@ -149,6 +149,8 @@ repoServer:
   initContainers:
     - name: install-sops
       image: ghcr.io/getsops/sops:v3.9.4
+      securityContext:
+        allowPrivilegeEscalation: false
       command:
         - /bin/sh
         - -c
@@ -184,6 +186,7 @@ repoServer:
       # renovate: datasource=docker depName=quay.io/argoproj/argocd
       image: quay.io/argoproj/argocd:v3.4.2
       securityContext:
+        allowPrivilegeEscalation: false
         runAsNonRoot: true
         runAsUser: 999
       env:
