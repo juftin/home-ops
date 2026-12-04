@@ -29,6 +29,20 @@ backend:
         secretKeyRef:
           name: camply-home-ops
           key: CAMPLY_SESSION_SECRET
+worker:
+  resources:
+    requests:
+      cpu: 300m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+beat:
+  resources:
+    requests:
+      cpu: 70m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
 postgresql:
   persistence:
     existingClaim: camply-db-data

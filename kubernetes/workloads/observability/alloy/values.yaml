@@ -1,4 +1,6 @@
 alloy:
+  securityContext:
+    allowPrivilegeEscalation: false
   configMap:
     create: true
     content: |-

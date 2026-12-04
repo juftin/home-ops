@@ -2,6 +2,10 @@ fullnameOverride: kube-prometheus-stack
 defaultRules:
   rules:
     kubeProxy: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
 prometheus:
   prometheusSpec:
     scrapeInterval: 30s
