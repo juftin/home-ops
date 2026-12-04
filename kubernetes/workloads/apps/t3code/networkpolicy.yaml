@@ -12,6 +12,9 @@ spec:
             k8s:io.kubernetes.pod.namespace: pomerium
             app.kubernetes.io/name: pomerium
             app.kubernetes.io/component: proxy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: workspace
+            app.kubernetes.io/instance: workspace
       toPorts:
         - ports:
             - port: "3773"

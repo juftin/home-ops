@@ -20,16 +20,38 @@ controllers:
         image: &image
           repository: ghcr.io/openclaw/openclaw
           tag: 2026.10.7
+        env:
+          OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
+          OPENCLAW_GATEWAY_TOKEN: &gatewayToken
+            valueFrom:
+              secretKeyRef:
+                name: openclaw-secret
+                key: OPENCLAW_GATEWAY_TOKEN
         command: [node]
         args:
           - -e
           - |-
             const fs = require('node:fs');
             const dir = '/home/node/.openclaw';
+            const seed = '/config/openclaw.json';
             fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
             if (!fs.existsSync(dir + '/openclaw.json')) {
-              fs.copyFileSync('/config/openclaw.json', dir + '/openclaw.json');
+              fs.copyFileSync(seed, dir + '/openclaw.json');
               fs.chmodSync(dir + '/openclaw.json', 0o600);
+            } else {
+              const { execFileSync } = require('node:child_process');
+              const cli = ['/app/openclaw.mjs', 'config'];
+              try {
+                const gateway = JSON.parse(execFileSync(process.execPath, [...cli, 'get', 'gateway', '--json'], { encoding: 'utf8' }));
+                const origins = gateway.controlUi?.allowedOrigins ?? [gateway.publicOrigin].filter(Boolean);
+                const requiredOrigins = JSON.parse(fs.readFileSync(seed, 'utf8')).gateway.controlUi.allowedOrigins;
+                const missing = requiredOrigins.filter(origin => !origins.includes(origin));
+                if (missing.length > 0) {
+                  execFileSync(process.execPath, [...cli, 'set', 'gateway.controlUi.allowedOrigins', JSON.stringify([...origins, ...missing]), '--strict-json']);
+                }
+              } catch {
+                console.warn('Could not reconcile OpenClaw browser origins. Check gateway.controlUi.allowedOrigins before using Workspace.');
+              }
             }
         securityContext:
           readOnlyRootFilesystem: false
@@ -87,11 +109,7 @@ controllers:
           OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
           OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
           OPENCLAW_DISABLE_BONJOUR: "1"
-          OPENCLAW_GATEWAY_TOKEN:
-            valueFrom:
-              secretKeyRef:
-                name: openclaw-secret
-                key: OPENCLAW_GATEWAY_TOKEN
+          OPENCLAW_GATEWAY_TOKEN: *gatewayToken
         probes:
           startup:
             enabled: true
@@ -168,7 +186,7 @@ configMaps:
             "port": 18789,
             "auth": { "mode": "token" },
             "controlUi": {
-              "allowedOrigins": ["https://openclaw.${SECRET_DOMAIN}"]
+              "allowedOrigins": ["https://openclaw.${SECRET_DOMAIN}", "https://workspace.${SECRET_DOMAIN}"]
             },
             "trustedProxies": ["10.42.0.0/16"]
           }
