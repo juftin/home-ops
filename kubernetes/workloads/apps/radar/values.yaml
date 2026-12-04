@@ -67,7 +67,7 @@ disableExec: false
 disableHelmWrite: true
 disableSelfUpgrade: true
 mcp:
-  enabled: false
+  enabled: true
 usageReporting:
   enabled: false
 # Workload CPU/memory charts, rightsizing, and node/HPA charts come from the cluster's Prometheus.
