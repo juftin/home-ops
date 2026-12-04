@@ -246,3 +246,31 @@ spec:
   tls:
     - hosts:
         - "grafana.${SECRET_DOMAIN}"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: radar
+  namespace: radar
+  labels:
+    pomerium.io/group: admins
+  annotations:
+    ingress.pomerium.io/preserve_host_header: "true"
+    # Radar streams live updates over Server-Sent Events; disable route and idle timeouts.
+    ingress.pomerium.io/idle_timeout: "0s"
+spec:
+  ingressClassName: pomerium
+  rules:
+    - host: "radar.${SECRET_DOMAIN}"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: radar
+                port:
+                  number: 9280
+  tls:
+    - hosts:
+        - "radar.${SECRET_DOMAIN}"

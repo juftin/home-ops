@@ -39,6 +39,7 @@ kubernetes/workloads/
 │   ├── ntfy/
 │   ├── openclaw/
 │   ├── paseo/
+│   ├── radar/
 │   ├── t3code/
 │   └── workspace/
 ├── cert-manager/cert-manager/
@@ -78,6 +79,7 @@ Each application formerly in `default` has a namespace matching its app name:
 | `ntfy`         | `ntfy`         |
 | `openclaw`     | `openclaw`     |
 | `paseo`        | `paseo`        |
+| `radar`        | `radar`        |
 | `t3code`       | `t3code`       |
 | `workspace`    | `workspace`    |
 
@@ -280,7 +282,7 @@ does not expose. See [ntfy setup](NTFY-SETUP.md).
 Public and LAN-only workloads configure HTTPRoutes and Tailscale Ingresses in their own
 `values.yaml`, using chart-native resources (such as `camply-web` or `app-template`).
 Public apps use `envoy-external` and internal LAN apps use `envoy-internal`. OAuth-protected apps
-(`agentsview`, `paseo`, `herdr`, `hermes-agent`, `openclaw`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
+(`agentsview`, `paseo`, `herdr`, `hermes-agent`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
 by Pomerium `Ingress` objects in `kubernetes/workloads/network/pomerium/ingresses.yaml` (with
 policies injected from SOPS-encrypted `groups.sops.yaml`) and
 explicit Cloudflare Tunnel rules pointing to `pomerium-proxy.pomerium.svc.cluster.local:443`.

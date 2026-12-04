@@ -1,0 +1,21 @@
+# Read-only Radar: ServiceAccount has get/list/watch only (plus SelfSubjectAccessReview
+# create for capability detection). Authentication is handled by Pomerium (admins only).
+# Ingress is defined in kubernetes/workloads/network/pomerium/ingresses.yaml.
+# Pomerium preserves the original Host header, so Radar must accept it.
+allowedHosts:
+  - radar.${SECRET_DOMAIN}
+rbac:
+  # No Secret reads, including the Hubble/Whisker client certificates used by traffic views.
+  secretAccess: none
+  traffic: false
+  podExec: false
+  portForward: false
+  helm: false
+  selfUpgrade: false
+disableExec: true
+disableHelmWrite: true
+disableSelfUpgrade: true
+mcp:
+  enabled: false
+usageReporting:
+  enabled: false

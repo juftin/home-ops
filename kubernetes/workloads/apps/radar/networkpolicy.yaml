@@ -1,0 +1,20 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: radar-ingress
+  namespace: radar
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: radar
+      app.kubernetes.io/name: radar
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: pomerium
+            app.kubernetes.io/name: pomerium
+            app.kubernetes.io/component: proxy
+      toPorts:
+        - ports:
+            - port: "9280"
+              protocol: TCP
