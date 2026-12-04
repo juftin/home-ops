@@ -46,9 +46,8 @@ Radar runs with scoped operational permissions rather than `cluster-admin`:
     the Radar ServiceAccount; access is enforced at the network perimeter by Pomerium and Cilium.
   - **No RBAC, Node, Namespace, CRD, or Webhook writes**: Radar cannot escalate its own roles,
     modify cluster policies, or cordon/drain bare-metal Talos nodes.
-  - **No Helm writes, self-upgrade, MCP, or telemetry**: Argo CD and Renovate own releases and
-    upgrades (`disableHelmWrite`, `disableSelfUpgrade`, `mcp.enabled: false`,
-    `usageReporting.enabled: false`).
+  - **No Helm writes, self-upgrade, or telemetry**: Argo CD and Renovate own releases and
+    upgrades (`disableHelmWrite`, `disableSelfUpgrade`, `usageReporting.enabled: false`).
 - **Admin-only blast radius**: because pod exec and workload edits span cluster namespaces, treat
   Radar as admin-only (`pomerium.io/group: admins`).
 
@@ -72,8 +71,9 @@ Radar runs with scoped operational permissions rather than `cluster-admin`:
   `ARGOCD_TOKEN` field from the `radar` 1Password item into `radar-argocd-secret`, mounted at
   `/etc/radar/argocd/token` (`RADAR_ARGOCD_TOKEN_FILE`). The volume is `optional: true`, so Radar
   starts cleanly before the token is provisioned, and `reloader.stakater.com/auto: "true"` restarts
-  Radar automatically once the Secret syncs or rotates. Secret values in diffs are automatically
-  redacted by Radar.
+  Radar automatically on subsequent Secret rotations (initial creation requires a one-time rollout
+  restart because Reloader does not reload on create by default). Secret values in diffs are
+  automatically redacted by Radar.
 - **Not enabled**: cost views (no OpenCost).
 
 ## Provision the Argo CD deep-diff token
@@ -99,22 +99,39 @@ password field named **`ARGOCD_TOKEN`**, then trigger a sync:
 ```bash
 kubectl annotate externalsecret -n radar radar-argocd force-sync="$(date +%s)" --overwrite
 kubectl wait -n radar --for=condition=Ready externalsecret/radar-argocd --timeout=120s
+kubectl rollout restart deploy/radar -n radar
+kubectl rollout status deploy/radar -n radar --timeout=120s
 ```
 
-Stakater Reloader will restart `Deployment/radar`, and Settings → Argo CD will show the
-environment-managed connection as active.
+Stakater Reloader ignores initial Secret creation by default, so the one-time rollout restart loads
+`/etc/radar/argocd/token` on first setup; future token rotations restart `Deployment/radar`
+automatically. After restart, Settings → Argo CD shows the environment-managed connection as active.
+
+## MCP & AI investigations
+
+`mcp.enabled: true` exposes Radar's built-in MCP server at `/mcp` and enables AI investigations.
+Because `https://radar.${SECRET_DOMAIN}` requires interactive Google SSO via Pomerium (and
+`CiliumNetworkPolicy` restricts pod-to-pod ingress on port `9280` to `pomerium-proxy` and
+`workspace`), connect local MCP clients over `kubectl port-forward`:
+
+```bash
+kubectl port-forward -n radar svc/radar 9280:9280
+```
+
+Then point your MCP client's HTTP transport at `http://localhost:9280/mcp` (for example,
+`claude mcp add radar --transport http http://localhost:9280/mcp`).
 
 ## Verify
 
 ```bash
 kubectl get pods,svc -n radar
 kubectl get pods,svc,job,cronjob -n kube-system -l app.kubernetes.io/part-of=cilium | grep hubble
-kubectl auth can-i list secrets -A --as=system:serviceaccount:radar:radar           # expect: no
-kubectl auth can-i impersonate users --as=system:serviceaccount:radar:radar         # expect: no
-kubectl auth can-i patch clusterroles --as=system:serviceaccount:radar:radar        # expect: no
-kubectl auth can-i patch nodes --as=system:serviceaccount:radar:radar               # expect: no
-kubectl auth can-i get secret hubble-relay-client-certs -n kube-system --as=system:serviceaccount:radar:radar  # expect: yes
-kubectl auth can-i create pods/exec -n echo --as=system:serviceaccount:radar:radar  # expect: yes
+kubectl auth can-i list secrets -A --as=system:serviceaccount:radar:radar                                        # expect: no
+kubectl auth can-i impersonate users --as=system:serviceaccount:radar:radar                                      # expect: no
+kubectl auth can-i patch clusterroles --as=system:serviceaccount:radar:radar                                     # expect: no
+kubectl auth can-i patch nodes --as=system:serviceaccount:radar:radar                                            # expect: no
+kubectl auth can-i get secrets/hubble-relay-client-certs -n kube-system --as=system:serviceaccount:radar:radar   # expect: yes
+kubectl auth can-i create pods --subresource=exec -n echo --as=system:serviceaccount:radar:radar                 # expect: yes
 ```
 
 Then open `https://radar.${SECRET_DOMAIN}` (and the Radar entry in
