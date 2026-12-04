@@ -73,6 +73,8 @@ and Tailscale examples using the existing chart values.
 - **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with
   [Ovis](https://github.com/devswha/ovis) behind admin Google SSO, with token
   authentication, isolated provider tools, and persistent workspaces. See [setup](docs/HERDR-SETUP.md).
+- **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex
+  clients, with owner-only access over Tailscale. See [setup](docs/REX-SETUP.md).
 - **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI
   behind admin Google SSO, with persistent state and shared coding tools. See [setup](docs/OPENCLAW-SETUP.md).
 - **[Hermes Agent](https://github.com/NousResearch/hermes-agent)**: Self-improving AI agent
@@ -83,7 +85,7 @@ and Tailscale examples using the existing chart values.
 - **[Radar](https://github.com/skyhook-io/radar)**: Kubernetes topology, Hubble traffic,
   resource, and event explorer behind admin Google SSO, with scoped operational controls. See [setup](docs/RADAR-SETUP.md).
 - **[Workspace](docs/WORKSPACE-SETUP.md)**: Admin app switcher powered by Muximux, with opaque
-  browser routes for T3 Code, AgentsView, Argo CD, Radar, and OpenClaw.
+  browser routes for T3 Code, AgentsView, Argo CD, Radar, and OpenClaw, plus a Rex connection shortcut.
 - **[Lunch Money](https://github.com/juftin/lunchmoney-app)**: MCP server and financial
   dashboard for Lunch Money with web API, PostgreSQL database, Valkey distributed locking, and
   scheduled synchronization, accessible internally and via Tailscale. See [setup](docs/LUNCHMONEY-SETUP.md).

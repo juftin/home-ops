@@ -58,8 +58,8 @@ if ! uv tool install --upgrade git+https://github.com/juftin/spec-kit.git; then
     echo "specify upgrade failed; using the installed version." >&2
 fi
 
-export DOTFILES_DIR="${HOME}/.dotfiles"
-DOTFILES_URL="https://github.com/jufty-bot/dotfiles.git"
+export DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/.dotfiles}"
+DOTFILES_URL="https://github.com/${DOTFILES_REPO:-jufty-bot/dotfiles}.git"
 if [ ! -d "${DOTFILES_DIR}" ]; then
     if ! git clone --depth 1 "${DOTFILES_URL}" "${DOTFILES_DIR}"; then
         echo "Dotfiles clone failed; skipping agent configuration." >&2

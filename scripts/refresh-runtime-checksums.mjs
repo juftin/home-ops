@@ -18,6 +18,10 @@ const releasePins = new Map([
             HERDR_AARCH64_SHA256: "herdr-linux-aarch64",
         }),
     }],
+    ["rex", {
+        app: "rex",
+        versionVariable: "REX_VERSION",
+    }],
 ]);
 
 async function download(url) {
@@ -44,7 +48,19 @@ async function refreshChecksums(repository) {
     }
 
     const checksums = {};
-    if (releasePin) {
+    if (repository === "rex") {
+        for (const arch of ["amd64", "arm64"]) {
+            const response = await download(`https://pkgs.superlogical.com/rex/apt/dists/stable/main/binary-${arch}/Packages`);
+            const index = await response.text();
+            const filename = `Filename: pool/main/r/rex/rex_${version}_${arch}.deb`;
+            const entry = index.split(/\r?\n\r?\n/).find((paragraph) => paragraph.split(/\r?\n/).includes(filename));
+            const checksum = entry?.match(/^SHA256: ([a-f0-9]{64})$/m)?.[1];
+            if (!checksum) {
+                throw new Error(`Missing SHA-256 for Rex ${version} ${arch} package in the stable index`);
+            }
+            checksums[`REX_${arch.toUpperCase()}_SHA256`] = checksum;
+        }
+    } else if (releasePin) {
         const response = await download(`https://api.github.com/repos/${repository}/releases/tags/v${version}`);
         const release = await response.json();
         for (const [variable, name] of Object.entries(releasePin.assets(version))) {

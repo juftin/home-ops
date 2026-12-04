@@ -1,5 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+resources:
+  - ./rex-namespace.yaml
 configMapGenerator:
   - name: agent-tools
     namespace: paseo
@@ -15,6 +17,10 @@ configMapGenerator:
       - install-agents.sh
   - name: agent-tools
     namespace: t3code
+    files:
+      - install-agents.sh
+  - name: agent-tools
+    namespace: rex
     files:
       - install-agents.sh
 generatorOptions:

@@ -139,15 +139,18 @@ ______________________________________________________________________
 | `openclaw`     | `openclaw`     | Personal AI assistant gateway and Control UI                       |
 | `hermes-agent` | `hermes-agent` | Self-improving AI agent with Gateway API and Web Dashboard         |
 | `herdr`        | `herdr`        | Persistent agent terminals and browser/phone web UI                |
+| `rex`          | `rex`          | Persistent Linux terminal sessions for native Rex clients          |
 | `t3code`       | `t3code`       | T3 Code coding-agent control plane and bundled web UI              |
-| `agent-tools`  | `agent-tools`  | Shared installer ConfigMap for Paseo, OpenClaw, Herdr, and T3 Code |
+| `agent-tools`  | `agent-tools`  | Shared agent installer for Paseo, OpenClaw, Herdr, Rex and T3 Code |
 
 The `agent-tools` app generates installer ConfigMaps from `install-agents.sh` in the
-`paseo`, `openclaw`, `herdr`, and `t3code` namespaces. Each app mounts its ConfigMap
+`paseo`, `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app mounts its ConfigMap
 read-only in its `install-agents` init container. The script installs or upgrades Codex,
 Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit under each app's persistent `$HOME/.local` and reuses
-working installed versions if upgrades fail. It also syncs shared agent configurations from `jufty-bot/dotfiles`.
-All four app containers include `$HOME/.local/bin` in
+working installed versions if upgrades fail. It syncs agent configurations from `jufty-bot/dotfiles`
+by default. Rex uses `juftin/dotfiles` and links its Zsh, Bash, and Git configuration into the
+same home.
+The app containers include `$HOME/.local/bin` in
 `PATH`. Reloader restarts consumers when the shared ConfigMap changes; the tools and credentials
 remain isolated on each app's own PVC.
 
@@ -196,6 +199,13 @@ managed worktrees, coding tools, credentials, and dotfiles) and `/workspace` (re
 optional configured worktrees). A single non-root replica uses `Recreate`, and the shared
 `agent-tools` init container installs coding CLIs before startup. See
 [T3 Code setup](T3CODE-SETUP.md).
+
+Rex runs one non-root personal server with a Unix socket and its embedded Tailscale listener.
+A node-local PVC persists `/home/node`, including Rex session state, the enrolled Tailscale
+identity, and the coding tools installed by the shared init container. New terminals use Zsh
+from the Debian runtime packages. The workload denies pod
+ingress and reaches tailnet clients through Tailscale's outbound HTTPS relays. Renovate tracks the
+stable Rex package. See [Rex setup](REX-SETUP.md).
 
 ### Agent isolation
 
@@ -290,8 +300,9 @@ See [App access](APP-ACCESS.md).
 
 Workspace runs Muximux at `workspace.${SECRET_DOMAIN}` for the `Admins` group. It loads its app
 list from Git and proxies aliased paths to the T3 Code, AgentsView, Argo CD, Radar, and OpenClaw Services.
-Cilium permits Pomerium ingress and limits Workspace egress to those application ports and cluster DNS. See
-[Workspace setup](WORKSPACE-SETUP.md).
+The Rex tile opens the connection guide for the native client. Cilium permits Pomerium ingress
+and limits Workspace egress to the proxied application ports and cluster DNS.
+See [Workspace setup](WORKSPACE-SETUP.md).
 
 ## Agent Session Archive
 

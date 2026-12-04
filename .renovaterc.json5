@@ -29,10 +29,11 @@
     {
       description: "Refresh pinned init container checksums with version updates",
       matchManagers: ["custom.regex"],
-      matchPackageNames: ["pingdotgg/t3code", "herdrdev/herdr", "devswha/ovis"],
+      matchPackageNames: ["pingdotgg/t3code", "herdrdev/herdr", "devswha/ovis", "rex"],
       matchFileNames: [
         "kubernetes/workloads/apps/t3code/install-runtime.sh",
         "kubernetes/workloads/apps/herdr/install-runtime.sh",
+        "kubernetes/workloads/apps/rex/install-runtime.sh",
       ],
       allowedVersions: "/^v?[0-9]+\\.[0-9]+\\.[0-9]+$/",
       postUpgradeTasks: {
@@ -40,6 +41,7 @@
         fileFilters: [
           "kubernetes/workloads/apps/t3code/install-runtime.sh",
           "kubernetes/workloads/apps/herdr/install-runtime.sh",
+          "kubernetes/workloads/apps/rex/install-runtime.sh",
         ],
       },
     },

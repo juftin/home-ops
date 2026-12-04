@@ -1,0 +1,142 @@
+controllers:
+  rex:
+    strategy: Recreate
+    annotations:
+      reloader.stakater.com/auto: "true"
+    initContainers:
+      install-runtime:
+        image: &image
+          repository: docker.io/library/node
+          tag: 24.22.1-trixie
+        command: [/bin/bash, /opt/rex-scripts/install-runtime.sh]
+        securityContext: &containerSecurity
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+      install-agents:
+        image: *image
+        command: [/bin/bash, -ec]
+        args:
+          - |
+            bash /opt/agent-tools/install-agents.sh
+            bash /opt/rex-scripts/bootstrap-dotfiles.sh
+        env:
+          HOME: /home/node
+          DOTFILES_REPO: juftin/dotfiles
+          DOTFILES_DIR: /home/node/.local/share/dotfiles
+        securityContext: *containerSecurity
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+    containers:
+      app:
+        image: *image
+        command: [/opt/rex/usr/bin/rex, server, run, --state-dir, /home/node/.local/state/rex, --tailscale]
+        workingDir: /home/node
+        env:
+          HOME: /home/node
+          NPM_CONFIG_PREFIX: /home/node/.local
+          PATH: /opt/rex/usr/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          REX_RUNTIME_DIR: /run/rex/socket
+          SHELL: /opt/rex/usr/bin/zsh
+          TERMINFO_DIRS: '/opt/rex/usr/share/terminfo:'
+        probes:
+          readiness: &rexProbe
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: [/opt/rex/usr/bin/rex, --autostart=false, --timeout, 2s, server, status]
+              periodSeconds: 10
+              timeoutSeconds: 3
+          liveness: *rexProbe
+        securityContext: *containerSecurity
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 2Gi
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 60
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+persistence:
+  runtime:
+    type: emptyDir
+    advancedMounts:
+      rex:
+        install-runtime:
+          - path: /opt/rex
+        app:
+          - path: /opt/rex
+            readOnly: true
+          - path: /etc/passwd
+            subPath: passwd
+            readOnly: true
+          - path: /etc/zsh
+            subPath: etc/zsh
+            readOnly: true
+          - path: /usr/share/zsh
+            subPath: usr/share/zsh
+            readOnly: true
+  scripts:
+    type: configMap
+    name: rex-scripts
+    advancedMounts:
+      rex:
+        install-runtime:
+          - path: /opt/rex-scripts
+            readOnly: true
+        install-agents:
+          - path: /opt/rex-scripts
+            readOnly: true
+        app:
+          - path: /etc/profile.d/rex.sh
+            subPath: profile.sh
+            readOnly: true
+  agent-tools:
+    type: configMap
+    name: agent-tools
+    advancedMounts:
+      rex:
+        install-agents:
+          - path: /opt/agent-tools
+            readOnly: true
+  socket:
+    type: emptyDir
+    advancedMounts:
+      rex:
+        app:
+          - path: /run/rex
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+  home:
+    storageClass: node-local
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    advancedMounts:
+      rex:
+        app:
+          - path: /home/node
+        install-agents:
+          - path: /home/node
