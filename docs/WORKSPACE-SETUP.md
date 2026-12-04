@@ -10,6 +10,9 @@ Workspace uses the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefi
 | Argo CD    | `783692ad-db5b-4fb7-a869-5ff7da1386b2` |
 | OpenClaw   | `afbc2b4d-2887-4a2d-a534-1d57bf6504bc` |
 
+Use the app logos to identify entries in the sidebar. The browser tab keeps the Workspace title
+and favicon while you switch apps.
+
 Press `F` with focus on Workspace, or choose **Toggle Fullscreen** from its command palette, to
 hide navigation and fill the browser window with the selected app. Use the exit button to return
 to the switcher. The embedded frame also permits an app's own fullscreen control.
@@ -39,11 +42,15 @@ OpenClaw access.
 
 ## Add a service
 
-Add a UUIDv4 as the `name`, a generic icon, and a ClusterIP Service URL in
+Add a UUIDv4 as the `name` and a ClusterIP Service URL in
 [config.yaml](../kubernetes/workloads/apps/workspace/config.yaml). Use `open_mode: iframe` and
 `proxy: true` so Muximux embeds the service through the Workspace hostname. Update Workspace's
 egress policy and the target workload's ingress policy for the service port. The entire portal is
 available to the `Admins` group, so only add apps appropriate for that group.
+
+For a logo, add the image to [the icons directory](../kubernetes/workloads/apps/workspace/icons/README.md)
+and map it to `<uuid>.png` in the `workspace-icons` ConfigMap generator. Set `icon.type: custom`
+and `icon.file: <uuid>.png` on the app entry.
 
 Edit the config in Git. After Argo CD syncs a change, verify the aliases, T3 Code and OpenClaw
 WebSocket connections, and fullscreen. An unauthenticated visit should redirect to Google, and

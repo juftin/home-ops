@@ -52,3 +52,9 @@ persistence:
     type: emptyDir
     globalMounts:
       - path: /app/data
+  icons:
+    type: configMap
+    name: workspace-icons
+    globalMounts:
+      - path: /app/data/icons/custom
+        readOnly: true

@@ -1,5 +1,7 @@
 server:
   title: Workspace
+navigation:
+  dynamic_tab_branding: false
 auth:
   method: none
   setup_complete: true
@@ -7,28 +9,28 @@ apps:
   - name: f6f7d87a-4dff-45c5-86c8-35e635f93e00
     url: http://t3code.t3code.svc.cluster.local:3773
     icon:
-      type: lucide
-      name: square
+      type: custom
+      file: f6f7d87a-4dff-45c5-86c8-35e635f93e00.png
     open_mode: iframe
     proxy: true
   - name: de512f07-2eb4-411b-953b-8eb5f2a50eb1
     url: http://agentsview-app.agentsview.svc.cluster.local:8080
     icon:
-      type: lucide
-      name: circle
+      type: custom
+      file: de512f07-2eb4-411b-953b-8eb5f2a50eb1.png
     open_mode: iframe
     proxy: true
   - name: 783692ad-db5b-4fb7-a869-5ff7da1386b2
     url: http://argocd-server.argocd.svc.cluster.local:80
     icon:
-      type: lucide
-      name: triangle
+      type: custom
+      file: 783692ad-db5b-4fb7-a869-5ff7da1386b2.png
     open_mode: iframe
     proxy: true
   - name: afbc2b4d-2887-4a2d-a534-1d57bf6504bc
     url: http://openclaw.openclaw.svc.cluster.local:18789
     icon:
-      type: lucide
-      name: diamond
+      type: custom
+      file: afbc2b4d-2887-4a2d-a534-1d57bf6504bc.png
     open_mode: iframe
     proxy: true
