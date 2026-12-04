@@ -23,8 +23,13 @@ curl --fail --silent --show-error --location --retry 3 \
     -o "${TMP_DIR}/${ARCHIVE}"
 printf '%s  %s\n' "${REX_SHA256}" "${TMP_DIR}/${ARCHIVE}" | sha256sum --check
 
-dpkg-deb --extract "${TMP_DIR}/${ARCHIVE}" /opt/rex
-/opt/rex/usr/bin/rex version
+# Extract into a writable staging directory owned by the current UID so dpkg-deb
+# does not try to chmod/utime the root-owned /opt/rex emptyDir mountpoint.
+STAGE_DIR="${TMP_DIR}/stage"
+mkdir -p "${STAGE_DIR}"
+
+dpkg-deb --extract "${TMP_DIR}/${ARCHIVE}" "${STAGE_DIR}"
+"${STAGE_DIR}/usr/bin/rex" version
 
 # Use the image's Debian sources and keyring with writable APT state.
 mkdir -p "${TMP_DIR}/apt/"{lists,cache} "${TMP_DIR}/shell"
@@ -41,9 +46,11 @@ apt-get "${APT_OPTIONS[@]}" update
     cd "${TMP_DIR}/shell"
     apt-get "${APT_OPTIONS[@]}" download zsh zsh-common starship zoxide fzf
     for package in *.deb; do
-        dpkg-deb --extract "${package}" /opt/rex
+        dpkg-deb --extract "${package}" "${STAGE_DIR}"
     done
 )
+
+cp -a "${STAGE_DIR}"/* /opt/rex/
 
 # Point Zsh at the modules for the Debian architecture APT selected.
 printf '\n%s\n' 'module_path=(/opt/rex/usr/lib/*/zsh/$ZSH_VERSION(N) "${module_path[@]}")' \
