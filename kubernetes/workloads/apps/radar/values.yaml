@@ -81,3 +81,20 @@ persistence:
   enabled: true
   storageClassName: node-local
   size: 1Gi
+# Argo CD deep diff: read-only API token mounted from 1Password via ExternalSecret.
+# Mounted as an optional file volume (not env var) so the pod starts cleanly before the
+# 1Password item is created and Reloader restarts it automatically once synced or rotated.
+env:
+  - name: RADAR_ARGOCD_TOKEN_FILE
+    value: /etc/radar/argocd/token
+  - name: RADAR_ARGOCD_URL
+    value: http://argocd-server.argocd.svc.cluster.local:80
+extraVolumes:
+  - name: argocd-token
+    secret:
+      secretName: radar-argocd-secret
+      optional: true
+extraVolumeMounts:
+  - name: argocd-token
+    mountPath: /etc/radar/argocd
+    readOnly: true

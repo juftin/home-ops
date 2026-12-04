@@ -66,8 +66,43 @@ Radar runs with scoped operational permissions rather than `cluster-admin`:
   backend serves only this cluster. Radar shows whatever Prometheus returns, regardless of its RBAC.
 - **Timeline**: events persist in SQLite on a 1Gi `node-local` PVC (7-day retention, 800Mi cap),
   so history survives restarts. The pod is pinned to that volume's node and uses `Recreate`.
-- **Not enabled**: cost views (no OpenCost) and the Argo CD deep-diff API connection (needs a
-  read-only Argo CD API token; Argo CD `Application`s are already visible and syncable).
+- **Argo CD (deep diff)**: Radar connects to `http://argocd-server.argocd.svc.cluster.local:80`
+  using a read-only local `radar` account (`accounts.radar: apiKey`, `applications, get, */*` in
+  `bootstrap/helmfile.d/templates/values.yaml.gotmpl`). `ExternalSecret/radar-argocd` syncs the
+  `ARGOCD_TOKEN` field from the `radar` 1Password item into `radar-argocd-secret`, mounted at
+  `/etc/radar/argocd/token` (`RADAR_ARGOCD_TOKEN_FILE`). The volume is `optional: true`, so Radar
+  starts cleanly before the token is provisioned, and `reloader.stakater.com/auto: "true"` restarts
+  Radar automatically once the Secret syncs or rotates. Secret values in diffs are automatically
+  redacted by Radar.
+- **Not enabled**: cost views (no OpenCost).
+
+## Provision the Argo CD deep-diff token
+
+Argo CD's local `radar` account lives in bootstrap Helmfile values, so merging alone does not
+apply it. After merging, run from the main checkout with local cluster credentials:
+
+```bash
+# 1. Apply the Argo CD bootstrap change (adds the read-only `radar` API account)
+task argocd:bootstrap
+task argocd:bootstrap:verify
+
+# 2. Mint an API token for the `radar` account (port-forward or use argocd CLI login)
+kubectl -n argocd port-forward svc/argocd-server 8080:80 &
+ARGOCD_PASS=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)
+argocd login localhost:8080 --plaintext --username admin --password "$ARGOCD_PASS"
+argocd account generate-token --account radar
+```
+
+Store the printed token in the **homelab** 1Password vault in an item named **`radar`** with a
+password field named **`ARGOCD_TOKEN`**, then trigger a sync:
+
+```bash
+kubectl annotate externalsecret -n radar radar-argocd force-sync="$(date +%s)" --overwrite
+kubectl wait -n radar --for=condition=Ready externalsecret/radar-argocd --timeout=120s
+```
+
+Stakater Reloader will restart `Deployment/radar`, and Settings → Argo CD will show the
+environment-managed connection as active.
 
 ## Verify
 

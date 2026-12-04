@@ -10,4 +10,18 @@ helmCharts:
     includeCRDs: true
     valuesFile: ./values.yaml
 resources:
+  - ./externalsecret.yaml
   - ./networkpolicy.yaml
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: radar
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: radar
+        annotations:
+          reloader.stakater.com/auto: "true"
