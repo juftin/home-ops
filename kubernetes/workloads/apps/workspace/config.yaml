@@ -1,0 +1,20 @@
+server:
+  title: Workspace
+auth:
+  method: none
+  setup_complete: true
+apps:
+  - name: S7Q4
+    url: http://t3code.t3code.svc.cluster.local:3773
+    icon:
+      type: lucide
+      name: square
+    open_mode: iframe
+    proxy: true
+  - name: K2M8
+    url: http://agentsview-app.agentsview.svc.cluster.local:8080
+    icon:
+      type: lucide
+      name: circle
+    open_mode: iframe
+    proxy: true

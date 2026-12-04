@@ -39,7 +39,8 @@ kubernetes/workloads/
 │   ├── ntfy/
 │   ├── openclaw/
 │   ├── paseo/
-│   └── t3code/
+│   ├── t3code/
+│   └── workspace/
 ├── cert-manager/cert-manager/
 ├── external-secrets/<app>/
 ├── kube-system/<app>/
@@ -78,6 +79,7 @@ Each application formerly in `default` has a namespace matching its app name:
 | `openclaw`     | `openclaw`     |
 | `paseo`        | `paseo`        |
 | `t3code`       | `t3code`       |
+| `workspace`    | `workspace`    |
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
@@ -204,9 +206,9 @@ with root privileges is unavailable; bake system dependencies into an image when
 No Kubernetes token,
 host directories, container-runtime sockets, or host namespaces are exposed.
 
-App-local CiliumNetworkPolicies default-deny ingress and egress. Ingress permits only the
-`pomerium-proxy` pods in `pomerium` on each app's service ports; Paseo and T3 Code also permit
-their specific Tailscale ingress proxies.
+App-local CiliumNetworkPolicies default-deny ingress and egress. Ingress permits
+`pomerium-proxy` pods in `pomerium` on each app's service ports. Paseo and T3 Code also permit
+their specific Tailscale ingress proxies, and T3 Code permits the Workspace proxy.
 Egress permits CoreDNS on TCP/UDP 53 and public HTTP/HTTPS/SSH on TCP 80/443/22. Other cluster
 services (including the other agents), Kubernetes API, nodes, LAN, tailnet, and metadata addresses
 are blocked, with explicit exceptions for DNS and OpenClaw accessing only the Lunch Money
@@ -278,11 +280,16 @@ does not expose. See [ntfy setup](NTFY-SETUP.md).
 Public and LAN-only workloads configure HTTPRoutes and Tailscale Ingresses in their own
 `values.yaml`, using chart-native resources (such as `camply-web` or `app-template`).
 Public apps use `envoy-external` and internal LAN apps use `envoy-internal`. OAuth-protected apps
-(`agentsview`, `paseo`, `herdr`, `hermes-agent`, `openclaw`, `t3code`, `argocd`, and `grafana`) are fronted
+(`agentsview`, `paseo`, `herdr`, `hermes-agent`, `openclaw`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
 by Pomerium `Ingress` objects in `kubernetes/workloads/network/pomerium/ingresses.yaml` (with
 policies injected from SOPS-encrypted `groups.sops.yaml`) and
 explicit Cloudflare Tunnel rules pointing to `pomerium-proxy.pomerium.svc.cluster.local:443`.
 See [App access](APP-ACCESS.md).
+
+Workspace runs Muximux at `workspace.${SECRET_DOMAIN}` for the `Admins` group. It loads its app
+list from Git and proxies aliased paths to the T3 Code and AgentsView Services. Cilium permits
+Pomerium ingress and limits Workspace egress to those application ports and cluster DNS. See
+[Workspace setup](WORKSPACE-SETUP.md).
 
 ## Agent Session Archive
 
