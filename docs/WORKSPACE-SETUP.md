@@ -1,7 +1,7 @@
 # Workspace
 
 Open `https://workspace.<domain>` and sign in with an account in the Pomerium `Admins` group.
-Workspace uses the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefix (`/proxy/<uuid>/`).
+Embedded apps use the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefix (`/proxy/<uuid>/`).
 
 | App        | Workspace UUID                         |
 | ---------- | -------------------------------------- |
@@ -9,6 +9,7 @@ Workspace uses the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefi
 | AgentsView | `de512f07-2eb4-411b-953b-8eb5f2a50eb1` |
 | Argo CD    | `783692ad-db5b-4fb7-a869-5ff7da1386b2` |
 | OpenClaw   | `afbc2b4d-2887-4a2d-a534-1d57bf6504bc` |
+| Rex        | `da7d0f62-2984-487c-8ad6-6e8c5f92bfa7` |
 
 Use the app logos to identify entries in the sidebar. The browser tab keeps the Workspace title
 and favicon while you switch apps.
@@ -16,6 +17,9 @@ and favicon while you switch apps.
 Press `F` with focus on Workspace, or choose **Toggle Fullscreen** from its command palette, to
 hide navigation and fill the browser window with the selected app. Use the exit button to return
 to the switcher. The embedded frame also permits an app's own fullscreen control.
+
+The Rex logo opens the [Rex connection guide](REX-SETUP.md#enroll-and-connect) in a new tab.
+Use the native Rex client on your tailnet to connect to the server.
 
 ## Pair T3 Code
 

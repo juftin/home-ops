@@ -34,3 +34,10 @@ apps:
       file: afbc2b4d-2887-4a2d-a534-1d57bf6504bc.png
     open_mode: iframe
     proxy: true
+  - name: da7d0f62-2984-487c-8ad6-6e8c5f92bfa7
+    url: https://github.com/juftin/home-ops/blob/main/docs/REX-SETUP.md#enroll-and-connect
+    icon:
+      type: custom
+      file: da7d0f62-2984-487c-8ad6-6e8c5f92bfa7.png
+    open_mode: new_tab
+    proxy: false

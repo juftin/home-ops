@@ -13,6 +13,7 @@ configMapGenerator:
       - de512f07-2eb4-411b-953b-8eb5f2a50eb1.png=icons/agentsview.png
       - 783692ad-db5b-4fb7-a869-5ff7da1386b2.png=icons/argocd.png
       - afbc2b4d-2887-4a2d-a534-1d57bf6504bc.png=icons/openclaw.png
+      - da7d0f62-2984-487c-8ad6-6e8c5f92bfa7.png=icons/rex.png
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm

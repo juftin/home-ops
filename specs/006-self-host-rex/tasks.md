@@ -8,4 +8,5 @@
 - [x] Verify Renovate's stable APT lookup and checksum refresh for both Rex packages.
 - [x] Verify the user-level Bash and Git dotfiles bootstrap on a clean home and on restart.
 - [x] Verify default Zsh startup, upstream plugin loading, and the Bash fallback.
+- [x] Verify Workspace loads the Rex shortcut and icon.
 - [ ] Deploy through Argo CD after review and verify owner-only access, reconnection, and persistence on the tailnet.

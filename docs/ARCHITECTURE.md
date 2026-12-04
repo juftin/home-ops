@@ -298,8 +298,9 @@ See [App access](APP-ACCESS.md).
 
 Workspace runs Muximux at `workspace.${SECRET_DOMAIN}` for the `Admins` group. It loads its app
 list from Git and proxies aliased paths to the T3 Code, AgentsView, Argo CD, and OpenClaw Services.
-Cilium permits Pomerium ingress and limits Workspace egress to those application ports and cluster DNS. See
-[Workspace setup](WORKSPACE-SETUP.md).
+The Rex tile opens the connection guide for the native client. Cilium permits Pomerium ingress
+and limits Workspace egress to the proxied application ports and cluster DNS.
+See [Workspace setup](WORKSPACE-SETUP.md).
 
 ## Agent Session Archive
 

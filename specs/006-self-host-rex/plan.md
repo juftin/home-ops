@@ -7,4 +7,5 @@
 - Use `juftin/dotfiles` for Rex's agent configuration. Initialize the Bash and Zsh submodules and link the upstream shell and Git files from the same checkout as the unprivileged Rex user.
 - Use Renovate's Debian datasource for Superlogical's stable APT repository. Extend the existing checksum refresh task to read both architecture indexes before updating the installer.
 - Apply the coding-agent network restrictions. Allow cluster DNS and public web and SSH egress. Embedded Tailscale can reach clients through its HTTPS relays with these rules.
+- Add the native-client connection guide to Workspace as a direct link with an opaque UUID and Rex's published icon.
 - Document first-time owner enrollment and the live connection and persistence checks. Validate package startup locally and use the repository's lint and render tasks before review.
