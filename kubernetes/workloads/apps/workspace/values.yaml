@@ -1,0 +1,60 @@
+controllers:
+  workspace:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/mescon/muximux
+          tag: '3.7.4'
+        command: [/app/muximux]
+        args: [--config, /etc/muximux/config.yaml, --data, /app/data]
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: &port 8080
+          readiness: *probes
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: ["ALL"]}
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  app:
+    ports:
+      http:
+        port: *port
+persistence:
+  config:
+    type: configMap
+    name: workspace-config
+    globalMounts:
+      - path: /etc/muximux
+        readOnly: true
+  data:
+    type: emptyDir
+    globalMounts:
+      - path: /app/data
+  icons:
+    type: configMap
+    name: workspace-icons
+    globalMounts:
+      - path: /app/data/icons/custom
+        readOnly: true

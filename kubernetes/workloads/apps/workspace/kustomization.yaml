@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: workspace
+resources:
+  - ./networkpolicy.yaml
+configMapGenerator:
+  - name: workspace-config
+    files:
+      - config.yaml
+  - name: workspace-icons
+    files:
+      - f6f7d87a-4dff-45c5-86c8-35e635f93e00.png=icons/t3code.png
+      - de512f07-2eb4-411b-953b-8eb5f2a50eb1.png=icons/agentsview.png
+      - 783692ad-db5b-4fb7-a869-5ff7da1386b2.png=icons/argocd.png
+      - afbc2b4d-2887-4a2d-a534-1d57bf6504bc.png=icons/openclaw.png
+helmCharts:
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    version: 5.3.0
+    releaseName: workspace
+    namespace: workspace
+    includeCRDs: true
+    valuesFile: ./values.yaml
