@@ -77,11 +77,12 @@ Installing these CLIs makes them available to agent tools; configure OpenClaw's 
 - One replica uses `Recreate` and a 10 GiB `node-local` PVC mounted at `/home/node`.
   This persists `.openclaw` state, workspace files, and `.config/openclaw` provider credentials.
 - The container runs as UID/GID 1000, with no Kubernetes service account token or elevated privileges.
-- An init container copies the ConfigMap seed into `.openclaw/openclaw.json` only when that file is absent.
-  Subsequent ConfigMap edits do not overwrite the live configuration: use `openclaw configure` or edit the
-  persisted configuration intentionally. Back up the volume before upgrades; node-local storage is tied to its node.
-- The seed allows only the public HTTPS browser origin and trusts forwarded headers from the cluster pod
-  network (`10.42.0.0/16`). SSO is handled by the existing admin Gateway; it does not replace the gateway token.
+- An init container seeds `.openclaw/openclaw.json` on new installs. On existing installs it adds
+  the managed HTTPS browser origins to the configured allowlist. Use `openclaw configure` for other
+  persisted settings and back up the node-local volume before upgrades.
+- The managed origins are the direct hostname and Workspace. OpenClaw trusts forwarded headers
+  from the cluster pod network (`10.42.0.0/16`). Both hostnames use Pomerium admin SSO and require
+  the OpenClaw gateway token.
 - Startup and readiness probes use `/startupz` for traffic admission; liveness uses `/healthz`.
   `/readyz` also considers channel health, so a messaging-provider outage does not remove the Control UI backend.
 - Docker sandboxing and a managed Chromium browser are not provisioned. Talos has no Docker daemon;

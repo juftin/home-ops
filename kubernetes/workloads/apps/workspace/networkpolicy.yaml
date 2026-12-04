@@ -44,3 +44,20 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            app.kubernetes.io/name: argocd-server
+            app.kubernetes.io/instance: argocd
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: openclaw
+            app.kubernetes.io/instance: openclaw
+      toPorts:
+        - ports:
+            - port: "18789"
+              protocol: TCP

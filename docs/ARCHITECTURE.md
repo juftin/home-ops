@@ -208,7 +208,7 @@ host directories, container-runtime sockets, or host namespaces are exposed.
 
 App-local CiliumNetworkPolicies default-deny ingress and egress. Ingress permits
 `pomerium-proxy` pods in `pomerium` on each app's service ports. Paseo and T3 Code also permit
-their specific Tailscale ingress proxies, and T3 Code permits the Workspace proxy.
+their specific Tailscale ingress proxies, and T3 Code and OpenClaw permit the Workspace proxy.
 Egress permits CoreDNS on TCP/UDP 53 and public HTTP/HTTPS/SSH on TCP 80/443/22. Other cluster
 services (including the other agents), Kubernetes API, nodes, LAN, tailnet, and metadata addresses
 are blocked, with explicit exceptions for DNS and OpenClaw accessing only the Lunch Money
@@ -287,8 +287,8 @@ explicit Cloudflare Tunnel rules pointing to `pomerium-proxy.pomerium.svc.cluste
 See [App access](APP-ACCESS.md).
 
 Workspace runs Muximux at `workspace.${SECRET_DOMAIN}` for the `Admins` group. It loads its app
-list from Git and proxies aliased paths to the T3 Code and AgentsView Services. Cilium permits
-Pomerium ingress and limits Workspace egress to those application ports and cluster DNS. See
+list from Git and proxies aliased paths to the T3 Code, AgentsView, Argo CD, and OpenClaw Services.
+Cilium permits Pomerium ingress and limits Workspace egress to those application ports and cluster DNS. See
 [Workspace setup](WORKSPACE-SETUP.md).
 
 ## Agent Session Archive

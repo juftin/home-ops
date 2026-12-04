@@ -18,3 +18,17 @@ apps:
       name: circle
     open_mode: iframe
     proxy: true
+  - name: V6N2
+    url: http://argocd-server.argocd.svc.cluster.local:80
+    icon:
+      type: lucide
+      name: triangle
+    open_mode: iframe
+    proxy: true
+  - name: R8P5
+    url: http://openclaw.openclaw.svc.cluster.local:18789
+    icon:
+      type: lucide
+      name: diamond
+    open_mode: iframe
+    proxy: true
