@@ -32,6 +32,18 @@ Pomerium's default route timeout.
 - Pod logs remain readable (`rbac.podLogs` default) — anything admins can see in logs is visible
   in Radar.
 
+## Data sources
+
+- **Metrics**: pod/node CPU and memory come from metrics-server (`rbac.metrics`, default on).
+- **Prometheus**: `traffic.prometheusUrl` points at `kube-prometheus-stack-prometheus` in
+  `observability` for workload metrics and rightsizing. `prometheusSingleCluster` asserts the
+  backend serves only this cluster. Radar shows whatever Prometheus returns, regardless of its RBAC.
+- **Timeline**: events persist in SQLite on a 1Gi `node-local` PVC (7-day retention, 800Mi cap),
+  so history survives restarts. The pod is pinned to that volume's node and uses `Recreate`.
+- **Not enabled**: Hubble traffic views (Hubble is disabled in Cilium), cost views (no OpenCost),
+  and the Argo CD deep-diff integration (needs an Argo CD API token; Argo CD `Application`s are
+  already visible as resources).
+
 ## Verify
 
 ```bash

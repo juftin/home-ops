@@ -19,3 +19,14 @@ mcp:
   enabled: false
 usageReporting:
   enabled: false
+# Workload CPU/memory charts, rightsizing, and node/HPA charts come from the cluster's Prometheus.
+traffic:
+  prometheusUrl: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+  prometheusSingleCluster: true
+# Keep the event timeline across pod restarts (default is in-memory).
+timeline:
+  storage: sqlite
+persistence:
+  enabled: true
+  storageClassName: node-local
+  size: 1Gi
