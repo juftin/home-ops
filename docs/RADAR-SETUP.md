@@ -1,8 +1,9 @@
 # Radar Setup
 
-[Radar](https://github.com/skyhook-io/radar) is a Kubernetes topology, resource, and event
-explorer. It runs read-only in namespace `radar` and is served at
-`https://radar.${SECRET_DOMAIN}` behind Pomerium Google SSO for the `Admins` group.
+[Radar](https://github.com/skyhook-io/radar) is a Kubernetes topology, traffic, resource, and
+event explorer. It runs in namespace `radar` and is served at `https://radar.${SECRET_DOMAIN}`
+and through the [Workspace](WORKSPACE-SETUP.md) switcher behind Pomerium Google SSO for the
+`Admins` group.
 
 The workload lives in `kubernetes/workloads/apps/radar/` and uses the upstream
 [`radar` Helm chart](https://github.com/skyhook-io/helm-charts) pinned in `kustomization.yaml`.
@@ -10,48 +11,77 @@ Renovate bumps the chart; the image tag follows the chart's `appVersion`.
 
 ## Access
 
-| Layer      | Configuration                                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| Edge       | Explicit Cloudflare Tunnel rule to `pomerium-proxy` (before the wildcard rule)                                   |
-| SSO        | `Ingress` `radar` in `kubernetes/workloads/network/pomerium/ingresses.yaml`, labeled `pomerium.io/group: admins` |
-| Network    | `CiliumNetworkPolicy` allows port 9280 only from the `pomerium-proxy` pods                                       |
-| App's auth | `auth.mode: none`; Pomerium is the only way in, and Radar accepts only its own hostnames via `allowedHosts`      |
+| Layer      | Configuration                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edge       | Explicit Cloudflare Tunnel rule to `pomerium-proxy` (before the wildcard rule)                                                              |
+| SSO        | `Ingress` `radar` in `kubernetes/workloads/network/pomerium/ingresses.yaml`, labeled `pomerium.io/group: admins`                            |
+| Workspace  | Embedded in Muximux (`kubernetes/workloads/apps/workspace/config.yaml`) via `/proxy/8eeae712-bf0f-4d3c-ac34-fb8388865590/`                  |
+| Network    | `CiliumNetworkPolicy` allows port 9280 only from `pomerium-proxy` and `workspace` (which itself only accepts ingress from `pomerium-proxy`) |
+| App origin | `allowedHosts` and `trustedOrigins` allow only `radar.${SECRET_DOMAIN}` and `workspace.${SECRET_DOMAIN}`                                    |
 
-The Ingress sets `idle_timeout: 0s` so Radar's Server-Sent Events streams are not cut at
-Pomerium's default route timeout.
+The Ingress enables `allow_websockets: "true"` for pod terminals/port-forwarding and sets
+`idle_timeout: "0s"` so Radar's Server-Sent Events streams are not cut at Pomerium's default
+route timeout.
 
-## Read-only guarantees
+## Security & RBAC
 
-- The ServiceAccount's ClusterRole grants `get`/`list`/`watch` only, plus `create` on
-  `selfsubjectaccessreviews` for capability detection.
-- `rbac.secretAccess: none` and `rbac.traffic: false`: Radar reads no Secrets, including the Hubble
-  and Whisker client certificates used for traffic views.
-- `disableExec`, `disableHelmWrite`, and `disableSelfUpgrade` are on; `rbac.podExec`,
-  `rbac.portForward`, `rbac.helm`, and `rbac.selfUpgrade` are off.
-- The MCP endpoint and anonymous usage reporting are disabled.
-- Pod logs remain readable (`rbac.podLogs` default) — anything admins can see in logs is visible
-  in Radar.
+Radar runs with scoped operational permissions rather than `cluster-admin`:
+
+- **Read access**: cluster-wide `get`/`list`/`watch` across core resources, workloads, metrics,
+  RBAC (`viewRBAC`), webhooks (`viewWebhooks`), admission policies (`viewAdmissionPolicies`),
+  pod logs (`podLogs`), and common CRDs (Argo CD, Cilium, cert-manager, ExternalSecrets,
+  Envoy Gateway, Prometheus, etc.).
+- **Operational writes**:
+  - Pods: delete, eviction, exec (`podExec`), debug ephemeral containers, port-forward (`portForward`).
+  - Workloads & autoscaling: restart, scale, edit, rollback, and delete on Deployments,
+    StatefulSets, DaemonSets, ReplicaSets, Jobs, CronJobs (plus Job creation for triggers),
+    and HPAs.
+  - Config & networking: edit/delete ConfigMaps, Services, PVCs, and Ingresses.
+  - GitOps: patch/update Argo CD `Application`s (sync, refresh, hard refresh).
+- **Explicitly excluded**:
+  - **No cluster-wide Secret reads or writes**: `rbac.secrets` is `false`. The only Secret grant is
+    `get` on `hubble-relay-client-certs` (and `whisker-backend-key-pair`) via `rbac.traffic: true`
+    for Hubble Relay mTLS.
+  - **No impersonation**: `auth.mode: none` avoids granting `impersonate` on `users`/`groups` to
+    the Radar ServiceAccount; access is enforced at the network perimeter by Pomerium and Cilium.
+  - **No RBAC, Node, Namespace, CRD, or Webhook writes**: Radar cannot escalate its own roles,
+    modify cluster policies, or cordon/drain bare-metal Talos nodes.
+  - **No Helm writes, self-upgrade, MCP, or telemetry**: Argo CD and Renovate own releases and
+    upgrades (`disableHelmWrite`, `disableSelfUpgrade`, `mcp.enabled: false`,
+    `usageReporting.enabled: false`).
+- **Admin-only blast radius**: because pod exec and workload edits span cluster namespaces, treat
+  Radar as admin-only (`pomerium.io/group: admins`).
 
 ## Data sources
 
+- **Hubble (live traffic)**: Cilium runs Hubble with `hubble-relay` (`hubble.relay.enabled: true`)
+  and CronJob-managed mTLS certificates (`hubble.tls.auto.method: cronJob`,
+  `hubble.relay.tls.server.mtls: true`). Radar connects directly to `hubble-relay.kube-system:443`
+  using `hubble-relay-client-certs` to power the Traffic view and policy-drop attribution.
+  Hubble metrics (`dns`, `drop`, `tcp`, `flow`, `port-distribution`, `icmp`) are also scraped by
+  Prometheus with Grafana dashboards enabled.
 - **Metrics**: pod/node CPU and memory come from metrics-server (`rbac.metrics`, default on).
 - **Prometheus**: `traffic.prometheusUrl` points at `kube-prometheus-stack-prometheus` in
   `observability` for workload metrics and rightsizing. `prometheusSingleCluster` asserts the
   backend serves only this cluster. Radar shows whatever Prometheus returns, regardless of its RBAC.
 - **Timeline**: events persist in SQLite on a 1Gi `node-local` PVC (7-day retention, 800Mi cap),
   so history survives restarts. The pod is pinned to that volume's node and uses `Recreate`.
-- **Not enabled**: Hubble traffic views (Hubble is disabled in Cilium), cost views (no OpenCost),
-  and the Argo CD deep-diff integration (needs an Argo CD API token; Argo CD `Application`s are
-  already visible as resources).
+- **Not enabled**: cost views (no OpenCost) and the Argo CD deep-diff API connection (needs a
+  read-only Argo CD API token; Argo CD `Application`s are already visible and syncable).
 
 ## Verify
 
 ```bash
 kubectl get pods,svc -n radar
-kubectl auth can-i --list --as=system:serviceaccount:radar:radar | grep -v "get list watch"
-kubectl auth can-i get secrets -A --as=system:serviceaccount:radar:radar   # expect: no
-kubectl auth can-i create pods/exec -n default --as=system:serviceaccount:radar:radar   # expect: no
+kubectl get pods,svc,job,cronjob -n kube-system -l app.kubernetes.io/part-of=cilium | grep hubble
+kubectl auth can-i list secrets -A --as=system:serviceaccount:radar:radar           # expect: no
+kubectl auth can-i impersonate users --as=system:serviceaccount:radar:radar         # expect: no
+kubectl auth can-i patch clusterroles --as=system:serviceaccount:radar:radar        # expect: no
+kubectl auth can-i patch nodes --as=system:serviceaccount:radar:radar               # expect: no
+kubectl auth can-i get secret hubble-relay-client-certs -n kube-system --as=system:serviceaccount:radar:radar  # expect: yes
+kubectl auth can-i create pods/exec -n echo --as=system:serviceaccount:radar:radar  # expect: yes
 ```
 
-Then open `https://radar.${SECRET_DOMAIN}`, complete Google SSO as an admin, and confirm the
-topology and resource views load.
+Then open `https://radar.${SECRET_DOMAIN}` (and the Radar entry in
+`https://workspace.${SECRET_DOMAIN}`), complete Google SSO as an admin, and confirm the
+Topology, Traffic (Hubble), Resources, and Timeline views load.

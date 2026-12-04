@@ -255,6 +255,7 @@ metadata:
   labels:
     pomerium.io/group: admins
   annotations:
+    ingress.pomerium.io/allow_websockets: "true"
     ingress.pomerium.io/preserve_host_header: "true"
     # Radar streams live updates over Server-Sent Events; disable route and idle timeouts.
     ingress.pomerium.io/idle_timeout: "0s"

@@ -27,6 +27,13 @@ apps:
       file: 783692ad-db5b-4fb7-a869-5ff7da1386b2.png
     open_mode: iframe
     proxy: true
+  - name: 8eeae712-bf0f-4d3c-ac34-fb8388865590
+    url: http://radar.radar.svc.cluster.local:9280
+    icon:
+      type: custom
+      file: 8eeae712-bf0f-4d3c-ac34-fb8388865590.png
+    open_mode: iframe
+    proxy: true
   - name: afbc2b4d-2887-4a2d-a534-1d57bf6504bc
     url: http://openclaw.openclaw.svc.cluster.local:18789
     icon:

@@ -1,18 +1,69 @@
-# Read-only Radar: ServiceAccount has get/list/watch only (plus SelfSubjectAccessReview
-# create for capability detection). Authentication is handled by Pomerium (admins only).
+# Radar with scoped operational writes behind Pomerium admin SSO (direct and via Workspace).
+# No cluster-admin, no impersonation, no arbitrary Secret reads/writes, no RBAC/node/CRD writes.
 # Ingress is defined in kubernetes/workloads/network/pomerium/ingresses.yaml.
-# Pomerium preserves the original Host header, so Radar must accept it.
+# Pomerium preserves the original Host header; Workspace proxies from its own origin.
 allowedHosts:
   - radar.${SECRET_DOMAIN}
+  - workspace.${SECRET_DOMAIN}
+trustedOrigins:
+  - https://radar.${SECRET_DOMAIN}
+  - https://workspace.${SECRET_DOMAIN}
 rbac:
-  # No Secret reads, including the Hubble/Whisker client certificates used by traffic views.
-  secretAccess: none
-  traffic: false
-  podExec: false
-  portForward: false
+  # Keep cluster-wide Secret reads disabled; allow only the Hubble Relay mTLS client cert Secret.
+  secrets: false
+  traffic: true
+  # Read-only visibility into RBAC graph, admission webhooks, and admission policies.
+  viewRBAC: true
+  viewWebhooks: true
+  viewAdmissionPolicies: true
+  # Enable interactive debugging (pod terminals, debug containers, port-forward).
+  podExec: true
+  portForward: true
+  # ArgoCD owns GitOps releases; keep Helm installs and self-upgrade off (also avoids wildcard writes).
   helm: false
   selfUpgrade: false
-disableExec: true
+  # Scoped operational writes: workload rollouts/scaling, pod cleanup/debug, CronJob triggers,
+  # config/networking edits, and ArgoCD Application sync/refresh. Excludes Secrets, RBAC,
+  # Nodes, Namespaces, CRDs, ServiceAccount tokens, and user/group impersonation.
+  additionalRules:
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["delete"]
+    - apiGroups: [""]
+      resources: ["pods/eviction"]
+      verbs: ["create"]
+    - apiGroups: [""]
+      resources: ["pods/ephemeralcontainers"]
+      verbs: ["update", "patch"]
+    - apiGroups: [""]
+      resources: ["configmaps", "services", "persistentvolumeclaims"]
+      verbs: ["update", "patch", "delete"]
+    - apiGroups: ["apps"]
+      resources:
+        - deployments
+        - deployments/scale
+        - statefulsets
+        - statefulsets/scale
+        - daemonsets
+        - replicasets
+        - replicasets/scale
+      verbs: ["update", "patch", "delete"]
+    - apiGroups: ["batch"]
+      resources: ["jobs"]
+      verbs: ["create", "update", "patch", "delete"]
+    - apiGroups: ["batch"]
+      resources: ["cronjobs"]
+      verbs: ["update", "patch", "delete"]
+    - apiGroups: ["networking.k8s.io"]
+      resources: ["ingresses"]
+      verbs: ["update", "patch", "delete"]
+    - apiGroups: ["autoscaling"]
+      resources: ["horizontalpodautoscalers"]
+      verbs: ["update", "patch", "delete"]
+    - apiGroups: ["argoproj.io"]
+      resources: ["applications"]
+      verbs: ["patch", "update"]
+disableExec: false
 disableHelmWrite: true
 disableSelfUpgrade: true
 mcp:

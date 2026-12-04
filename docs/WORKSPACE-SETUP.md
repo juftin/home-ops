@@ -8,6 +8,7 @@ Workspace uses the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefi
 | T3 Code    | `f6f7d87a-4dff-45c5-86c8-35e635f93e00` |
 | AgentsView | `de512f07-2eb4-411b-953b-8eb5f2a50eb1` |
 | Argo CD    | `783692ad-db5b-4fb7-a869-5ff7da1386b2` |
+| Radar      | `8eeae712-bf0f-4d3c-ac34-fb8388865590` |
 | OpenClaw   | `afbc2b4d-2887-4a2d-a534-1d57bf6504bc` |
 
 Use the app logos to identify entries in the sidebar. The browser tab keeps the Workspace title
