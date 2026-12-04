@@ -1,15 +1,14 @@
 # Workspace
 
 Open `https://workspace.<domain>` and sign in with an account in the Pomerium `Admins` group.
-Workspace uses the alias in the outer fragment and iframe proxy prefix, for example `/#s7q4` and
-`/proxy/s7q4/`.
+Workspace uses the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefix (`/proxy/<uuid>/`).
 
-| Alias  | App        |
-| ------ | ---------- |
-| `S7Q4` | T3 Code    |
-| `K2M8` | AgentsView |
-| `V6N2` | Argo CD    |
-| `R8P5` | OpenClaw   |
+| App        | Workspace UUID                         |
+| ---------- | -------------------------------------- |
+| T3 Code    | `f6f7d87a-4dff-45c5-86c8-35e635f93e00` |
+| AgentsView | `de512f07-2eb4-411b-953b-8eb5f2a50eb1` |
+| Argo CD    | `783692ad-db5b-4fb7-a869-5ff7da1386b2` |
+| OpenClaw   | `afbc2b4d-2887-4a2d-a534-1d57bf6504bc` |
 
 Press `F` with focus on Workspace, or choose **Toggle Fullscreen** from its command palette, to
 hide navigation and fill the browser window with the selected app. Use the exit button to return
@@ -17,7 +16,7 @@ to the switcher. The embedded frame also permits an app's own fullscreen control
 
 ## Pair T3 Code
 
-Complete Google SSO and open `S7Q4`. In the T3 Code pairing form, paste a fresh token from:
+Complete Google SSO and open the T3 Code entry. In its pairing form, paste a fresh token from:
 
 ```bash
 kubectl exec -n t3code deployment/t3code -c app -- t3 auth pairing create --label workspace
@@ -31,16 +30,16 @@ See [AgentsView credentials](AGENTSVIEW-SETUP.md#credentials-and-first-deploymen
 
 ## Sign in to Argo CD and OpenClaw
 
-Use Argo CD's existing username and password in `V6N2`. Its Google callback is configured for
+Use Argo CD's existing username and password in its Workspace entry. Its Google callback is configured for
 the direct Argo CD hostname, which remains available for Argo CD's Google sign-in.
 
-In `R8P5`, enter the existing OpenClaw gateway token and approve the browser if prompted. Apply
+In the OpenClaw entry, enter the existing gateway token and approve the browser if prompted. Apply
 the same [device approval steps](OPENCLAW-SETUP.md#provider-setup-and-browser-pairing) used for direct
 OpenClaw access.
 
 ## Add a service
 
-Add an opaque, unique `name`, a generic icon, and a ClusterIP Service URL in
+Add a UUIDv4 as the `name`, a generic icon, and a ClusterIP Service URL in
 [config.yaml](../kubernetes/workloads/apps/workspace/config.yaml). Use `open_mode: iframe` and
 `proxy: true` so Muximux embeds the service through the Workspace hostname. Update Workspace's
 egress policy and the target workload's ingress policy for the service port. The entire portal is
