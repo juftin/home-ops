@@ -57,6 +57,12 @@ patches:
               fsGroup: 65532
             containers:
               - name: pomerium
+                resources:
+                  requests:
+                    cpu: 50m
+                    memory: 512Mi
+                  limits:
+                    memory: 2Gi
                 volumeMounts:
                   - name: data
                     mountPath: /var/lib/pomerium

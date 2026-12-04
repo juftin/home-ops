@@ -165,6 +165,36 @@ with the real age key for full decryption.
   `Password`, and `API Credential` item types support the URL field for autofill. `Server` items
   silently ignore `--url`.
 
+## Debugging Cluster Issues with Radar MCP
+
+Radar runs in namespace `radar` with its built-in MCP server enabled at `/mcp` (see
+[docs/RADAR-SETUP.md](docs/RADAR-SETUP.md)). Because the public URL is behind Pomerium Google SSO,
+connect locally over `kubectl port-forward`:
+
+```bash
+kubectl --kubeconfig kubeconfig port-forward -n radar svc/radar 9280:9280
+```
+
+Then connect an MCP client to `http://localhost:9280/mcp` (Streamable HTTP transport, e.g.
+`claude mcp add radar --transport http http://localhost:9280/mcp`) or send JSON-RPC `initialize`
+and `tools/call` requests directly to `http://127.0.0.1:9280/mcp`.
+
+Recommended diagnostic sequence (read-only):
+
+1. `get_cluster_overview` + `issues` — node/pod health, Argo CD drift, orphaned resources, and
+   networking problems.
+2. `diagnose` — single round-trip evidence bundle (events, logs, diffs, blockers) for a specific
+   failing `Pod`, `Deployment`, `StatefulSet`, `Application`, or `Service`/`Ingress`.
+3. `get_rightsizing` (`{"scope": "cluster"}`) + `top_resources` — 7-day Prometheus OOM, limit
+   conflict, and CPU/memory sizing analysis.
+4. `get_cluster_audit` (`{"severity": "high"}`) — security and reliability posture checks.
+5. `get_prometheus_rules` (`{"state": "firing"}`) + `get_events` (`{"type": "Warning"}`) — active
+   alerts and recent cluster warnings.
+
+Do not use Radar's write tools (`apply_resource`, `patch_resource`, `delete_resource`) to make
+persistent cluster changes — fix the manifests in Git and open a PR instead so Argo CD remains
+the source of truth.
+
 ## Resources
 
 - [onedr0p/home-ops](https://github.com/onedr0p/home-ops) — reference app implementations

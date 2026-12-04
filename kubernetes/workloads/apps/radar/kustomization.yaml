@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: radar
+helmCharts:
+  - name: radar
+    repo: https://skyhook-io.github.io/helm-charts
+    version: 1.23.0
+    releaseName: radar
+    namespace: radar
+    includeCRDs: true
+    valuesFile: ./values.yaml
+resources:
+  - ./externalsecret.yaml
+  - ./networkpolicy.yaml
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: radar
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: radar
+        annotations:
+          reloader.stakater.com/auto: "true"
