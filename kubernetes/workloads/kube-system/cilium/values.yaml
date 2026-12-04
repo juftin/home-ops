@@ -21,7 +21,34 @@ envoy:
 gatewayAPI:
   enabled: false
 hubble:
-  enabled: false
+  enabled: true
+  metrics:
+    enabled:
+      - dns:query;ignoreAAAA
+      - drop
+      - tcp
+      - flow
+      - port-distribution
+      - icmp
+    serviceMonitor:
+      enabled: true
+    dashboards:
+      enabled: true
+  tls:
+    enabled: true
+    auto:
+      enabled: true
+      # Use CronJob instead of Helm-generated certs so ArgoCD renders deterministic manifests.
+      method: cronJob
+  relay:
+    enabled: true
+    rollOutPods: true
+    tls:
+      server:
+        enabled: true
+        mtls: true
+  ui:
+    enabled: false
 ipam:
   mode: kubernetes
 ipv4NativeRoutingCIDR: "10.42.0.0/16"

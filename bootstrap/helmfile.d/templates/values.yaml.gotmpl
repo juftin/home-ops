@@ -81,6 +81,7 @@ configs:
   secret:
     githubSecret: $argocd-webhook-secret:webhook.github.secret
   cm:
+    accounts.radar: apiKey
     admin.enabled: "true"
     url: {{ printf "https://argocd.%s" $argocdSecretDomain | quote }}
     application.resourceTrackingMethod: annotation+label
@@ -136,11 +137,13 @@ configs:
       p, role:readonly, applications, get, */*, allow
       p, role:readonly, projects, get, *, allow
       p, role:readonly, repositories, get, *, allow
+      p, role:radar, applications, get, */*, allow
       g, argocd-admins, role:admin
 {{- if $argocdRBACAdmins }}
 {{ $argocdRBACAdmins | nindent 6 }}
 {{- end }}
       g, argocd-maintainers, role:readonly
+      g, radar, role:radar
     scopes: '[groups, email]'
 repoServer:
   initContainers:

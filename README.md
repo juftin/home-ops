@@ -80,8 +80,10 @@ and Tailscale examples using the existing chart values.
 - **[T3 Code](https://github.com/pingdotgg/t3code)**: Self-hosted coding-agent control plane and
   web UI behind admin Google SSO, with private Tailscale access, pairing authentication, shared
   coding tools, and persistent workspaces. See [setup](docs/T3CODE-SETUP.md).
+- **[Radar](https://github.com/skyhook-io/radar)**: Kubernetes topology, Hubble traffic,
+  resource, and event explorer behind admin Google SSO, with scoped operational controls. See [setup](docs/RADAR-SETUP.md).
 - **[Workspace](docs/WORKSPACE-SETUP.md)**: Admin app switcher powered by Muximux, with opaque
-  browser routes for T3 Code, AgentsView, Argo CD, and OpenClaw.
+  browser routes for T3 Code, AgentsView, Argo CD, Radar, and OpenClaw.
 - **[Lunch Money](https://github.com/juftin/lunchmoney-app)**: MCP server and financial
   dashboard for Lunch Money with web API, PostgreSQL database, Valkey distributed locking, and
   scheduled synchronization, accessible internally and via Tailscale. See [setup](docs/LUNCHMONEY-SETUP.md).
@@ -98,7 +100,7 @@ and Tailscale examples using the existing chart values.
   labels pod logs and forwards them to Loki.
 
 Application manifests live in `kubernetes/workloads/apps/<app>/`, with a namespace matching
-each app name: `agentsview`, `camply`, `echo`, `herdr`, `hermes-agent`, `lunchmoney`, `openclaw`, `paseo`, `t3code`, and `workspace`.
+each app name: `agentsview`, `camply`, `echo`, `herdr`, `hermes-agent`, `lunchmoney`, `openclaw`, `paseo`, `radar`, `t3code`, and `workspace`.
 The `agent-tools` Application distributes installer ConfigMaps to agent namespaces.
 Infrastructure lives alongside `apps/` under `kubernetes/workloads/`, grouped by namespace.
 Existing installations must follow the

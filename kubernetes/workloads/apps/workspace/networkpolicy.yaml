@@ -55,6 +55,15 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: radar
+            app.kubernetes.io/instance: radar
+            app.kubernetes.io/name: radar
+      toPorts:
+        - ports:
+            - port: "9280"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: openclaw
             app.kubernetes.io/instance: openclaw
       toPorts:
