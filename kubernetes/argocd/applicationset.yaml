@@ -24,6 +24,8 @@ spec:
                   wave: '3'
                 - folder: observability
                   wave: '4'
+                - folder: arc-systems
+                  wave: '4'
           - git:
               repoURL: https://github.com/juftin/home-ops.git
               revision: refs/heads/main
