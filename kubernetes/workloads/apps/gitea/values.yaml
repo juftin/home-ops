@@ -1,0 +1,59 @@
+strategy:
+  type: Recreate
+service:
+  http:
+    clusterIP: ""
+persistence:
+  storageClass: node-local
+  size: 20Gi
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+postgresql:
+  enabled: false
+postgresql-ha:
+  enabled: false
+valkey:
+  enabled: false
+valkey-cluster:
+  enabled: false
+deployment:
+  annotations:
+    reloader.stakater.com/auto: "true"
+  env:
+    - name: TAILSCALE_DNS_SUFFIX
+      valueFrom:
+        secretKeyRef:
+          name: tailscale-config
+          key: TAILSCALE_DNS_SUFFIX
+    - name: GITEA__server__DOMAIN
+      value: gitea.$(TAILSCALE_DNS_SUFFIX)
+    - name: GITEA__server__ROOT_URL
+      value: https://gitea.$(TAILSCALE_DNS_SUFFIX)/
+    - name: GITEA_RUNNER_REGISTRATION_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: runner-token
+gitea:
+  admin:
+    existingSecret: gitea-secret
+    email: gitea@local.domain
+  config:
+    actions:
+      ENABLED: true
+    database:
+      DB_TYPE: sqlite3
+      PATH: /data/gitea/gitea.db
+    server:
+      HTTP_PORT: 3000
+      DISABLE_SSH: true
+      START_SSH_SERVER: false
+    service:
+      DISABLE_REGISTRATION: true
+      REQUIRE_SIGNIN_VIEW: true
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 1Gi

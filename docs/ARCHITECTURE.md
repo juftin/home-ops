@@ -244,6 +244,17 @@ connections to `kubernetes.default.svc:443`, another agent's service, a node IP,
 contexts and Cilium policy verdicts; rendering alone cannot prove runtime enforcement. Always
 finish branch testing with `task dev:stop`.
 
+## Git Hosting and Gitea Actions
+
+| Namespace       | App             | Role                                       |
+| --------------- | --------------- | ------------------------------------------ |
+| `gitea`         | `gitea`         | Git hosting, web UI, and Actions scheduler |
+| `gitea-actions` | `gitea-actions` | Gitea runner and per-job Kubernetes pods   |
+
+Gitea serves HTTPS through the Tailscale operator. A node-local PVC stores its SQLite database,
+repositories, and artifacts. Gitea jobs use the cluster Service for checkout and artifact traffic.
+See [Gitea setup](GITEA-SETUP.md).
+
 ## Private Network Access
 
 | Namespace    | App          | Role                                                                      |

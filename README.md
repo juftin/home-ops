@@ -65,6 +65,8 @@ and Tailscale examples using the existing chart values.
 
 - **[echo](https://github.com/mendhak/docker-http-https-echo)**: Simple HTTP/HTTPS echo server for
   testing.
+- **[Gitea](docs/GITEA-SETUP.md)**: Private Git hosting over Tailscale with built-in Actions and
+  a Kubernetes runner.
 - **[Camply](https://github.com/juftin/camply)**: The campsite finder ⛺️, finder of available campsites
   at recreation.gov and beyond, with frontend, API backend, Celery worker/beat, and Postgres database. See [setup](docs/CAMPLY-SETUP.md).
 - **[AgentsView](https://github.com/kenn-io/agentsview)**: Central coding-agent session archive, search, and cost dashboard, with collectors for local devices and cluster agents. See [setup](docs/AGENTSVIEW-SETUP.md).
@@ -102,7 +104,7 @@ and Tailscale examples using the existing chart values.
   labels pod logs and forwards them to Loki.
 
 Application manifests live in `kubernetes/workloads/apps/<app>/`, with a namespace matching
-each app name: `agentsview`, `camply`, `echo`, `herdr`, `hermes-agent`, `lunchmoney`, `openclaw`, `paseo`, `radar`, `t3code`, and `workspace`.
+each app name: `agentsview`, `camply`, `echo`, `gitea`, `herdr`, `hermes-agent`, `lunchmoney`, `openclaw`, `paseo`, `radar`, `t3code`, and `workspace`.
 The `agent-tools` Application distributes installer ConfigMaps to agent namespaces.
 Infrastructure lives alongside `apps/` under `kubernetes/workloads/`, grouped by namespace.
 Existing installations must follow the
