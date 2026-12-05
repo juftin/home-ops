@@ -7,7 +7,7 @@ controllers:
       install-runtime:
         image: &image
           repository: docker.io/library/node
-          tag: 24.22.1-trixie
+          tag: 24.23.0-trixie
         command: [/bin/bash, /opt/rex-scripts/install-runtime.sh]
         securityContext: &containerSecurity
           readOnlyRootFilesystem: true
