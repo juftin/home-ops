@@ -27,6 +27,8 @@ ______________________________________________________________________
 - **[ArgoCD](https://argo-cd.readthedocs.io/)**: GitOps controller for keeping Kubernetes clusters
   in sync with Git sources. See [GitHub webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md) for immediate
   refreshes on pushes.
+- **[GitHub Actions Runner Controller](docs/GITHUB-ARC-SETUP.md)**: Self-hosted runner scale sets
+  for GitHub.com workflows.
 - **[cert-manager](https://github.com/cert-manager/cert-manager)**: Creates SSL certificates for
   services in the cluster.
 - **[spegel](https://github.com/spegel-org/spegel)**: Stateless cluster local OCI registry mirror.

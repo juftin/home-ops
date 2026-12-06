@@ -24,6 +24,16 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
+## GitHub Actions Runner Controller
+
+| Namespace     | App          | Role                                                  |
+| ------------- | ------------ | ----------------------------------------------------- |
+| `arc-systems` | `github-arc` | GitHub Actions Runner Controller                      |
+| `arc-runners` | `github-arc` | Namespace for an optional GitHub.com runner scale set |
+
+The controller watches `arc-runners`. An activated scale set connects to GitHub.com over outbound
+HTTPS. See [GitHub ARC setup](GITHUB-ARC-SETUP.md).
+
 ## App Layout
 
 ```text
