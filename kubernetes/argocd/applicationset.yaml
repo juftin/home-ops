@@ -22,6 +22,8 @@ spec:
                   wave: '2'
                 - folder: apps
                   wave: '3'
+                - folder: gitea-actions
+                  wave: '4'
                 - folder: observability
                   wave: '4'
           - git:

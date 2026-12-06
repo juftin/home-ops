@@ -1,0 +1,32 @@
+runner:
+  capacity: 1
+  shutdown_timeout: 5m
+cache:
+  dir: /data/cache
+  port: 8088
+  size_limit: 512MiB
+kubernetes:
+  pod_template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: job
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+        - name: $services
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            limits:
+              memory: 512Mi
