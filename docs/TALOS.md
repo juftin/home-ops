@@ -83,12 +83,12 @@ Pick a static IP in `192.168.1.0/24` that is outside your router's DHCP pool and
 Add a new entry under `nodes:` in `talos/talconfig.yaml`:
 
 ```yaml
-  - hostname: "hp-elitedesk-800-g6-2"
-    ipAddress: "192.168.1.56"
-    installDisk: "/dev/nvme1n1"
+  - hostname: hp-elitedesk-800-g6-2
+    ipAddress: 192.168.1.56
+    installDisk: /dev/nvme1n1
     machineSpec:
       secureboot: false
-    talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
+    talosImageURL: factory.talos.dev/installer/<schematic-id>
     controlPlane: true # set to false for a worker node
     machineDisks:
       - device: /dev/disk/by-id/nvme-REPLACE_WITH_DATA_DISK_ID
@@ -96,17 +96,17 @@ Add a new entry under `nodes:` in `talos/talconfig.yaml`:
           - mountpoint: /var/mnt/storage
     networkInterfaces:
       - deviceSelector:
-          hardwareAddr: "aa:bb:cc:dd:ee:ff"
+          hardwareAddr: aa:bb:cc:dd:ee:ff
         dhcp: false
         addresses:
-          - "192.168.1.56/24"
+          - 192.168.1.56/24
         routes:
-          - gateway: "192.168.1.1"
+          - gateway: 192.168.1.1
             network: 0.0.0.0/0
         mtu: 1500
         # Include vip ONLY when controlPlane: true
         vip:
-          ip: "192.168.1.145"
+          ip: 192.168.1.145
 ```
 
 > [!NOTE]
