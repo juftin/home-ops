@@ -1,20 +1,17 @@
 [env]
-_.python.venv = { path = "{{config_root}}/.venv", create = true } # required:template
 KUBECONFIG = "{{config_root}}/kubeconfig"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 
 [tools]
-"python" = "3.15.2" # required:template
-"uv" = "0.13.12" # required:template
-"pipx" = "1.19.2" # required:template
-"pipx:makejinja" = "2.9.2" # required:template
+"python" = "3.15.2"
+"uv" = "0.13.12"
+"pipx" = "1.19.2"
 "pipx:pre-commit" = "4.7.0"
 "aqua:budimanjojo/talhelper" = "3.1.17"
 "aqua:cilium/cilium-cli" = "0.20.3"
 "aqua:cli/cli" = "2.106.0"
 "aqua:cloudflare/cloudflared" = "2026.12.0"
-"aqua:cue-lang/cue" = "0.18.0" # required:template
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:getsops/sops" = "3.13.3"
 "aqua:go-task/task" = "3.55.0"

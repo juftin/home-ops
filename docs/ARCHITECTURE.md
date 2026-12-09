@@ -40,6 +40,7 @@ kubernetes/workloads/
 │   ├── openclaw/
 │   ├── paseo/
 │   ├── radar/
+│   ├── rex/
 │   ├── t3code/
 │   └── workspace/
 ├── cert-manager/cert-manager/
@@ -65,7 +66,7 @@ ______________________________________________________________________
 
 ## Application Namespaces
 
-Each application formerly in `default` has a namespace matching its app name:
+Each application under `kubernetes/workloads/apps/` runs in a namespace matching its app name:
 
 | Namespace      | App            |
 | -------------- | -------------- |
@@ -80,6 +81,7 @@ Each application formerly in `default` has a namespace matching its app name:
 | `openclaw`     | `openclaw`     |
 | `paseo`        | `paseo`        |
 | `radar`        | `radar`        |
+| `rex`          | `rex`          |
 | `t3code`       | `t3code`       |
 | `workspace`    | `workspace`    |
 
@@ -90,9 +92,7 @@ Shared Gateways (`envoy-external`, `envoy-internal`) stay in `network`; Pomerium
 (deployed via `kubernetes/workloads/network/pomerium/`) and enforces Google SSO and `Admins`/`Users`
 authorization across protected `Ingress` routes.
 Cloudflare's public wildcard DNS record is declared by `cloudflare-dns/public-wildcard`.
-Tailscale configuration is distributed to `paseo`, `lunchmoney`, and `t3code`. The built-in `default` namespace has no
-repository-managed apps. For an existing cluster, follow the
-[namespace migration runbook](APP-NAMESPACE-MIGRATION.md) before activating these manifests.
+Tailscale configuration (`tailscale-config`) is distributed to `paseo`, `lunchmoney`, and `t3code` (while `ntfy` and `agentsview` also expose Tailscale Ingress/Service endpoints and `rex` runs an embedded Tailscale node). The built-in `default` namespace has no repository-managed apps.
 
 ______________________________________________________________________
 

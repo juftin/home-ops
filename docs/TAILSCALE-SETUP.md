@@ -1,14 +1,16 @@
 # Tailscale Setup
 
-Tailscale provides a private HTTPS endpoint for Paseo at `https://paseo.<tailnet-DNS-suffix>`.
-Install Tailscale on each client device and join the same tailnet. Browser, native, and CLI
-connections use the existing daemon password without an Envoy OAuth redirect. The public
-Paseo hostname continues to use admin Google SSO.
+Tailscale provides private tailnet HTTPS endpoints (e.g. `https://<app>.<tailnet-DNS-suffix>`) for
+cluster services including `paseo`, `t3code`, `lunchmoney`, `ntfy`, and the `agentsview` PostgreSQL
+collector database (while `rex` runs its own embedded Tailscale node). Install Tailscale on each
+client device and join the same tailnet so browser, native, and CLI clients can connect directly
+without a Pomerium OAuth redirect. Public hostnames retain Pomerium Google SSO where configured.
 
-The Kubernetes operator runs in `tailscale` and creates a userspace proxy for the Paseo Ingress.
-It manages HTTPS certificates and WebSocket proxying. Funnel and Kubernetes API access are
-disabled. See the official [operator installation](https://tailscale.com/docs/kubernetes-operator/install-operator)
-and [Ingress documentation](https://tailscale.com/docs/kubernetes-operator/ingress).
+The Kubernetes operator runs in `tailscale` and creates userspace proxies for Tailscale-annotated
+Ingress and Service resources. It manages HTTPS certificates and WebSocket proxying. Funnel and
+Kubernetes API access are disabled. See the official
+[operator installation](https://tailscale.com/docs/kubernetes-operator/install-operator) and
+[Ingress documentation](https://tailscale.com/docs/kubernetes-operator/ingress).
 
 ## Tailnet Configuration
 

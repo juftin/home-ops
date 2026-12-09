@@ -23,7 +23,7 @@ The [official image](https://paseo.sh/docs/docker) includes Paseo and Git, but n
 An init container installs Codex (`@openai/codex`), Claude Code (`@anthropic-ai/claude-code`),
 Antigravity (`agy`), the GitHub CLI (`gh`), uv, and Spec Kit (`specify`) into `/home/paseo/.local` before the daemon starts,
 and syncs agent configuration from `jufty-bot/dotfiles`.
-It runs the [shared installer](../kubernetes/workloads/apps/agent-tools/install-agents.sh)
+It runs the [shared installer](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
 from the `agent-tools` ConfigMap, also used by OpenClaw. Reloader restarts both deployments
 when this ConfigMap changes; each app retains its own tools and credentials on its own PVC.
 Every pod start attempts to upgrade all tools to their latest release. If an upgrade fails, a

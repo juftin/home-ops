@@ -48,12 +48,12 @@ OpenClaw access.
 ## Add a service
 
 Add a UUIDv4 as the `name` and a ClusterIP Service URL in
-[config.yaml](../kubernetes/workloads/apps/workspace/config.yaml). Use `open_mode: iframe` and
+[config.yaml](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/config.yaml). Use `open_mode: iframe` and
 `proxy: true` so Muximux embeds the service through the Workspace hostname. Update Workspace's
 egress policy and the target workload's ingress policy for the service port. The entire portal is
 available to the `Admins` group, so only add apps appropriate for that group.
 
-For a logo, add the image to [the icons directory](../kubernetes/workloads/apps/workspace/icons/README.md)
+For a logo, add the image to [the icons directory](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/icons/README.md)
 and map it to `<uuid>.png` in the `workspace-icons` ConfigMap generator. Set `icon.type: custom`
 and `icon.file: <uuid>.png` on the app entry.
 
