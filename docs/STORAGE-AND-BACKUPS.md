@@ -40,7 +40,7 @@ metadata:
 spec:
   sourcePVC: my-app-data
   trigger:
-    schedule: "0 3 * * *"
+    schedule: 0 3 * * *
   restic:
     copyMethod: Direct
     repository: my-app-restic-secret

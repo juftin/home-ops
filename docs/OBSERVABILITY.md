@@ -4,15 +4,15 @@ The observability stack runs in the `observability` namespace (ArgoCD sync wave 
 
 ## Components
 
-| Component                                    | Manifest Directory                                         | Storage / Retention        | Purpose                                                 |
-| -------------------------------------------- | ---------------------------------------------------------- | -------------------------- | ------------------------------------------------------- |
-| **Prometheus** (`kube-prometheus-stack`)     | `kubernetes/workloads/observability/kube-prometheus-stack` | `30Gi` `node-local` / `30d` | Scrapes cluster, node, and app metrics every `30s`      |
-| **Alertmanager** (`kube-prometheus-stack`)   | `kubernetes/workloads/observability/kube-prometheus-stack` | Ephemeral                  | Routes firing and resolved alerts to Slack (`#alerts`)  |
-| **Grafana** (`kube-prometheus-stack`)        | `kubernetes/workloads/observability/kube-prometheus-stack` | Sidecar dashboards         | Dashboards and Explore UI for Prometheus + Loki         |
-| **Loki** (`SingleBinary`, TSDB v13)          | `kubernetes/workloads/observability/loki`                  | `10Gi` `node-local` / `7d` | Aggregates and indexes pod logs (`168h` retention)      |
-| **Grafana Alloy** (DaemonSet)                | `kubernetes/workloads/observability/alloy`                 | Stateless                  | Discovers pods on every node and pushes logs to Loki    |
-| **metrics-server**                           | `kubernetes/workloads/kube-system/metrics-server`          | Stateless                  | Powers `kubectl top` and HPA metrics                    |
-| **Radar**                                    | `kubernetes/workloads/apps/radar`                          | Ephemeral                  | Live topology, Hubble traffic, events, and MCP server   |
+| Component                                  | Manifest Directory                                         | Storage / Retention         | Purpose                                                |
+| ------------------------------------------ | ---------------------------------------------------------- | --------------------------- | ------------------------------------------------------ |
+| **Prometheus** (`kube-prometheus-stack`)   | `kubernetes/workloads/observability/kube-prometheus-stack` | `30Gi` `node-local` / `30d` | Scrapes cluster, node, and app metrics every `30s`     |
+| **Alertmanager** (`kube-prometheus-stack`) | `kubernetes/workloads/observability/kube-prometheus-stack` | Ephemeral                   | Routes firing and resolved alerts to Slack (`#alerts`) |
+| **Grafana** (`kube-prometheus-stack`)      | `kubernetes/workloads/observability/kube-prometheus-stack` | Sidecar dashboards          | Dashboards and Explore UI for Prometheus + Loki        |
+| **Loki** (`SingleBinary`, TSDB v13)        | `kubernetes/workloads/observability/loki`                  | `10Gi` `node-local` / `7d`  | Aggregates and indexes pod logs (`168h` retention)     |
+| **Grafana Alloy** (DaemonSet)              | `kubernetes/workloads/observability/alloy`                 | Stateless                   | Discovers pods on every node and pushes logs to Loki   |
+| **metrics-server**                         | `kubernetes/workloads/kube-system/metrics-server`          | Stateless                   | Powers `kubectl top` and HPA metrics                   |
+| **Radar**                                  | `kubernetes/workloads/apps/radar`                          | Ephemeral                   | Live topology, Hubble traffic, events, and MCP server  |
 
 ______________________________________________________________________
 

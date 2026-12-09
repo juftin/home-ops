@@ -4,14 +4,14 @@ This document is the reference for cluster IP allocation, Cilium L2 networking, 
 
 ## LAN IP Allocation (`192.168.1.0/24`)
 
-| IP Address      | Owner / Service                       | Configured In                                                          |
-| --------------- | ------------------------------------- | ---------------------------------------------------------------------- |
-| `192.168.1.1`   | LAN router / default gateway          | `talos/talconfig.yaml`                                                 |
-| `192.168.1.55`  | `hp-elitedesk-800-g6-1` (Talos node)  | `talos/talconfig.yaml`                                                 |
-| `192.168.1.145` | Kubernetes API VIP (Talos L2 VIP)     | `talos/talconfig.yaml`                                                 |
-| `192.168.1.146` | `k8s-gateway` (LAN DNS, port 53)      | `kubernetes/workloads/network/k8s-gateway/values.yaml`                 |
-| `192.168.1.147` | `envoy-internal` Gateway (LAN HTTPS)  | `kubernetes/workloads/network/envoy-gateway/envoy.yaml`                |
-| `192.168.1.148` | `envoy-external` Gateway (public)     | `kubernetes/workloads/network/envoy-gateway/envoy.yaml`                |
+| IP Address      | Owner / Service                      | Configured In                                           |
+| --------------- | ------------------------------------ | ------------------------------------------------------- |
+| `192.168.1.1`   | LAN router / default gateway         | `talos/talconfig.yaml`                                  |
+| `192.168.1.55`  | `hp-elitedesk-800-g6-1` (Talos node) | `talos/talconfig.yaml`                                  |
+| `192.168.1.145` | Kubernetes API VIP (Talos L2 VIP)    | `talos/talconfig.yaml`                                  |
+| `192.168.1.146` | `k8s-gateway` (LAN DNS, port 53)     | `kubernetes/workloads/network/k8s-gateway/values.yaml`  |
+| `192.168.1.147` | `envoy-internal` Gateway (LAN HTTPS) | `kubernetes/workloads/network/envoy-gateway/envoy.yaml` |
+| `192.168.1.148` | `envoy-external` Gateway (public)    | `kubernetes/workloads/network/envoy-gateway/envoy.yaml` |
 
 - **Pod CIDR**: `10.42.0.0/16`
 - **Service CIDR**: `10.43.0.0/16`

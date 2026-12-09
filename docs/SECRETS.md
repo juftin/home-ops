@@ -11,12 +11,12 @@ ______________________________________________________________________
 
 ## When to Use Which
 
-| Secret Type                                                             | Mechanism                          | Location                                       |
-| ----------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------- |
-| Application credentials, API keys, DB passwords, webhooks, Tailscale    | **ExternalSecret** + **1Password** | `kubernetes/workloads/apps/<app>/externalsecret.yaml` |
-| Cluster bootstrap (`sops-age`, ArgoCD OIDC, Cloudflare, cert-manager)   | **SOPS** (`*.sops.yaml`)           | `bootstrap/`, `kubernetes/components/sops/`, `kubernetes/workloads/<infra>/` |
-| Talos cluster PKI & etcd secrets                                        | **SOPS** (`*.sops.yaml`)           | `talos/talsecret.sops.yaml`                    |
-| Local operator files (`kubeconfig`, deploy keys, tunnel JSON)           | **SOPS** (`task encrypt`/`decrypt`)| `secrets/*.enc.*`                              |
+| Secret Type                                                           | Mechanism                           | Location                                                                     |
+| --------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| Application credentials, API keys, DB passwords, webhooks, Tailscale  | **ExternalSecret** + **1Password**  | `kubernetes/workloads/apps/<app>/externalsecret.yaml`                        |
+| Cluster bootstrap (`sops-age`, ArgoCD OIDC, Cloudflare, cert-manager) | **SOPS** (`*.sops.yaml`)            | `bootstrap/`, `kubernetes/components/sops/`, `kubernetes/workloads/<infra>/` |
+| Talos cluster PKI & etcd secrets                                      | **SOPS** (`*.sops.yaml`)            | `talos/talsecret.sops.yaml`                                                  |
+| Local operator files (`kubeconfig`, deploy keys, tunnel JSON)         | **SOPS** (`task encrypt`/`decrypt`) | `secrets/*.enc.*`                                                            |
 
 ______________________________________________________________________
 
@@ -27,7 +27,9 @@ ESO runs in `external-secrets` alongside a 1Password Connect server (`kubernetes
 ### Adding a New App Secret
 
 1. Create an item in the **homelab** 1Password vault.
+
    - Use **Login** (not **Server**) for items tied to a browser URL so 1Password autofill works.
+
 2. Add an `externalsecret.yaml` in `kubernetes/workloads/apps/<app>/` and list it in that app's `kustomization.yaml`:
 
    ```yaml
