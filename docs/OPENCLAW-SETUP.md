@@ -42,7 +42,7 @@ Do not disable device authentication to bypass pairing. See the official
 ## Coding Agents and GitHub CLI
 
 The `install-agents` init container runs the same
-[shared installer](../kubernetes/workloads/apps/agent-tools/install-agents.sh) as Paseo. It installs
+[shared installer](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh) as Paseo. It installs
 or upgrades Codex, Claude Code, Antigravity (`agy`), the GitHub CLI (`gh`), uv, and Spec Kit (`specify`) on each pod start,
 and syncs agent configuration from `jufty-bot/dotfiles`.
 Tools live in `/home/node/.local` on the existing home PVC; `/home/node/.local/bin` is in the gateway's

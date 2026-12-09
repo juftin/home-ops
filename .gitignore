@@ -11,11 +11,6 @@
 !/github-deploy.key.pub.enc.json
 /github-push-token.txt
 !/github-push-token.txt.enc.json
-# Template config files
-/cluster.yaml
-!/cluster.enc.yaml
-/nodes.yaml
-!/nodes.enc.yaml
 # Kubernetes
 kubeconfig
 kubeconfig*
@@ -33,5 +28,7 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+/site/
+/.cache/
 
 /worktrees/

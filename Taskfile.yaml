@@ -6,9 +6,31 @@ vars:
   BOOTSTRAP_DIR: '{{.ROOT_DIR}}/bootstrap'
   KUBERNETES_DIR: '{{.ROOT_DIR}}/kubernetes'
   SCRIPTS_DIR: '{{.ROOT_DIR}}/scripts'
+  SECRETS_DIR: '{{.ROOT_DIR}}/secrets'
   TALOS_DIR: '{{.ROOT_DIR}}/talos'
-  PRIVATE_DIR: '{{.ROOT_DIR}}/.private'
   TALOSCONFIG: '{{.ROOT_DIR}}/talos/clusterconfig/talosconfig'
+  ENCRYPTION_MAP:
+    map:
+      cloudflare-tunnel.json:
+        file_type: json
+        output_type: json
+        output_file: '{{.SECRETS_DIR}}/cloudflare-tunnel.enc.json'
+      github-deploy.key:
+        file_type: binary
+        output_type: binary
+        output_file: '{{.SECRETS_DIR}}/github-deploy.key.enc.json'
+      github-deploy.key.pub:
+        file_type: binary
+        output_type: binary
+        output_file: '{{.SECRETS_DIR}}/github-deploy.key.pub.enc.json'
+      github-push-token.txt:
+        file_type: binary
+        output_type: binary
+        output_file: '{{.SECRETS_DIR}}/github-push-token.txt.enc.json'
+      kubeconfig:
+        file_type: yaml
+        output_type: yaml
+        output_file: '{{.SECRETS_DIR}}/kubeconfig.enc.yaml'
 env:
   KUBECONFIG: '{{.ROOT_DIR}}/kubeconfig'
   SOPS_AGE_KEY_FILE: '{{.ROOT_DIR}}/age.key'
@@ -17,7 +39,6 @@ includes:
   bootstrap: .taskfiles/bootstrap
   dev: .taskfiles/dev
   talos: .taskfiles/talos
-  template: .taskfiles/template
 tasks:
   default: task --list
   lint:
@@ -25,6 +46,18 @@ tasks:
     cmd: pre-commit run --all-files
     preconditions:
       - which pre-commit
+  docs:serve:
+    desc: Preview the Zensical documentation site locally
+    cmd: uvx --with markdown-gfm-admonition==0.3.0 zensical==0.1.6 serve
+    preconditions:
+      - test -f {{.ROOT_DIR}}/zensical.toml
+      - which uvx
+  docs:build:
+    desc: Build the static Zensical documentation site into site/
+    cmd: uvx --with markdown-gfm-admonition==0.3.0 zensical==0.1.6 build --clean
+    preconditions:
+      - test -f {{.ROOT_DIR}}/zensical.toml
+      - which uvx
   argocd:bootstrap:
     desc: Bootstrap the ArgoCD Helm release from bootstrap/helmfile.d/01-apps.yaml
     vars:
@@ -49,3 +82,35 @@ tasks:
     preconditions:
       - test -f {{.KUBECONFIG}}
       - which kubectl
+  encrypt:
+    desc: Encrypt local secrets with SOPS
+    cmds:
+      - for: {var: ENCRYPTION_MAP}
+        silent: true
+        cmd: |
+          if [[ -f "{{.ROOT_DIR}}/{{.KEY}}" ]]; then
+              echo "Encrypting {{.KEY}}..."
+              sops encrypt --input-type {{.ITEM.file_type}} --output-type {{.ITEM.output_type}} --output "{{.ITEM.output_file}}" "{{.ROOT_DIR}}/{{.KEY}}"
+              echo "Encrypted: {{.ITEM.output_file}}"
+          else
+              echo "Plaintext file {{.KEY}} not found, skipping encryption."
+          fi
+    preconditions:
+      - test -f {{.ROOT_DIR}}/.sops.yaml
+      - which sops
+  decrypt:
+    desc: Decrypt local secrets with SOPS
+    cmds:
+      - for: {var: ENCRYPTION_MAP}
+        silent: true
+        cmd: |
+          if [[ -f "{{.ITEM.output_file}}" ]]; then
+              echo "Decrypting {{.ITEM.output_file}}..."
+              sops decrypt --input-type {{.ITEM.output_type}} --output-type {{.ITEM.file_type}} --output "{{.ROOT_DIR}}/{{.KEY}}" "{{.ITEM.output_file}}"
+              echo "Decrypted: {{.ROOT_DIR}}/{{.KEY}}"
+          else
+              echo "Encrypted file for {{.KEY}} not found, skipping decryption."
+          fi
+    preconditions:
+      - test -f {{.SOPS_AGE_KEY_FILE}}
+      - which sops

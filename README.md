@@ -1,129 +1,163 @@
 <div align="center">
 
-<img src="https://i.imgur.com/I48mUYX.png" align="center" width="300px"/>
+<img src="https://i.imgur.com/I48mUYX.png" align="center" width="220px"/>
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2604_fe0f/512.gif" alt="⚙️" width="20" height="20"> home-ops <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/512.gif" alt="🚀" width="20" height="20">
+### <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2604_fe0f/512.gif" alt="☄️" width="16" height="16"> home-ops <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/512.gif" alt="🚀" width="16" height="16">
 
-_... Homelab managed with ArgoCD, Renovate, and GitHub
-Actions_ <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f916/512.gif" alt="🤖" width="16" height="16">
+_... Homelab managed with Talos, ArgoCD, Renovate, and GitHub Actions_ <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f916/512.gif" alt="🤖" width="16" height="16">
+
+</div>
+
+<div align="center">
+
+[![Discord](https://img.shields.io/discord/673534664354430999?label&logo=discord&logoColor=white&color=blue)](https://discord.gg/home-operations)
+[![Talos](https://img.shields.io/badge/Talos-Linux-blue?logo=talos&logoColor=white)](https://talos.dev)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-Bare%20Metal-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io)
+[![ArgoCD](https://img.shields.io/badge/ArgoCD-GitOps-EF7B4D?logo=argo&logoColor=white)](https://argo-cd.readthedocs.io)
+[![Renovate](https://img.shields.io/badge/Renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://renovatebot.com)
 
 </div>
 
 ______________________________________________________________________
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2699_fe0f/512.gif" alt="⚙️" width="20" height="20"> Infrastructure
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4a1/512.gif" alt="💡" width="20" height="20"> Overview
 
-- **[Kubernetes](https://kubernetes.io/)**: The container orchestration platform running
-  on [Talos](https://talos.dev/).
-- **[ArgoCD](https://argo-cd.readthedocs.io/)**: GitOps control plane for Kubernetes.
-- **[Renovate](https://renovatebot.com/)**: Automated dependency updates.
-- **[GitHub Actions](https://github.com/features/actions)**: CI/CD workflows for automation.
-- **[Cloudflare](https://www.cloudflare.com/)**: DNS Services.
-- **[Pomerium](https://www.pomerium.com/)**: Identity-aware proxy and Ingress controller protecting
-  selected endpoints behind Google SSO (`Admins` and `Users` groups).
-
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f48e/512.gif" alt="🎡" width="20" height="20"> Components
-
-- **[ArgoCD](https://argo-cd.readthedocs.io/)**: GitOps controller for keeping Kubernetes clusters
-  in sync with Git sources. See [GitHub webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md) for immediate
-  refreshes on pushes.
-- **[cert-manager](https://github.com/cert-manager/cert-manager)**: Creates SSL certificates for
-  services in the cluster.
-- **[spegel](https://github.com/spegel-org/spegel)**: Stateless cluster local OCI registry mirror.
-- **[cloudflared](https://github.com/cloudflare/cloudflared)**: Enables Cloudflare secure access to
-  routes.
-- **[envoy-gateway](https://github.com/envoyproxy/gateway)**: Kubernetes Gateway API implementation
-  for public (`envoy-external`) and internal (`envoy-internal`) traffic routing.
-- **[pomerium](https://www.pomerium.com/)**: Identity-aware Ingress controller enforcing Google SSO
-  and PPL authorization policies (`Admins` and `Users`).
-- **[sops](https://github.com/getsops/sops)**: Managed secrets for Kubernetes and Terraform which
-  are committed to Git.
-- **[external-secrets](https://github.com/external-secrets/external-secrets)**: Integrates external
-  secret management systems (particularly
-  [1Password](https://external-secrets.io/main/provider/1password-automation/)) with
-  Kubernetes Secrets.
-- **[cilium](https://github.com/cilium/cilium)**: eBPF-based networking for my workloads.
-- **[external-dns](https://github.com/kubernetes-sigs/external-dns)**: Automatically syncs ingress
-  DNS records to a DNS provider.
-- **[reloader](https://github.com/stakater/Reloader)**: Automatic reloading of Kubernetes resources
-  when ConfigMaps or Secrets change.
-- **[Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh)**: Shared init installer
-  for Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit in Paseo, OpenClaw, Herdr, and T3 Code.
-- **[local-path-provisioner](https://github.com/rancher/local-path-provisioner)**: Dynamic
-  node-local persistent volume provisioning.
-- **[snapshot-controller](https://github.com/kubernetes-csi/external-snapshotter)**: CSI VolumeSnapshot
-  CRDs and snapshot controller for volume data protection.
-- **[VolSync](https://volsync.readthedocs.io/)**: Asynchronous data replication and backup operator
-  for PersistentVolumeClaims.
-- **[Tailscale](https://tailscale.com/)**: Kubernetes operator for private access to cluster applications.
-  See [setup](docs/TAILSCALE-SETUP.md).
-
-See [App access](docs/APP-ACCESS.md) for app-local OAuth, public Cloudflare,
-and Tailscale examples using the existing chart values.
-
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3a1/512.gif" alt="🎡" width="20" height="20"> Apps
-
-- **[echo](https://github.com/mendhak/docker-http-https-echo)**: Simple HTTP/HTTPS echo server for
-  testing.
-- **[Camply](https://github.com/juftin/camply)**: The campsite finder ⛺️, finder of available campsites
-  at recreation.gov and beyond, with frontend, API backend, Celery worker/beat, and Postgres database. See [setup](docs/CAMPLY-SETUP.md).
-- **[AgentsView](https://github.com/kenn-io/agentsview)**: Central coding-agent session archive, search, and cost dashboard, with collectors for local devices and cluster agents. See [setup](docs/AGENTSVIEW-SETUP.md).
-- **[Paseo](https://github.com/getpaseo/paseo)**: Self-hosted coding-agent daemon and web UI behind
-  admin Google SSO, with private Tailscale access and persistent workspaces. See [setup](docs/PASEO-SETUP.md).
-- **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with
-  [Ovis](https://github.com/devswha/ovis) behind admin Google SSO, with token
-  authentication, isolated provider tools, and persistent workspaces. See [setup](docs/HERDR-SETUP.md).
-- **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex
-  clients, with owner-only access over Tailscale. See [setup](docs/REX-SETUP.md).
-- **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI
-  behind admin Google SSO, with persistent state and shared coding tools. See [setup](docs/OPENCLAW-SETUP.md).
-- **[Hermes Agent](https://github.com/NousResearch/hermes-agent)**: Self-improving AI agent
-  with Gateway API server and Web Dashboard behind admin Google SSO. See [setup](docs/HERMES-SETUP.md).
-- **[T3 Code](https://github.com/pingdotgg/t3code)**: Self-hosted coding-agent control plane and
-  web UI behind admin Google SSO, with private Tailscale access, pairing authentication, shared
-  coding tools, and persistent workspaces. See [setup](docs/T3CODE-SETUP.md).
-- **[Radar](https://github.com/skyhook-io/radar)**: Kubernetes topology, Hubble traffic,
-  resource, and event explorer behind admin Google SSO, with scoped operational controls. See [setup](docs/RADAR-SETUP.md).
-- **[Workspace](docs/WORKSPACE-SETUP.md)**: Admin app switcher powered by Muximux, with opaque
-  browser routes for T3 Code, AgentsView, Argo CD, Radar, and OpenClaw, plus a Rex connection shortcut.
-- **[Lunch Money](https://github.com/juftin/lunchmoney-app)**: MCP server and financial
-  dashboard for Lunch Money with web API, PostgreSQL database, Valkey distributed locking, and
-  scheduled synchronization, accessible internally and via Tailscale. See [setup](docs/LUNCHMONEY-SETUP.md).
-- **[ntfy](https://github.com/binwiederhier/ntfy)**: Self-hosted pub-sub push notifications to phones
-  and desktops, with public subscriptions and publishing restricted to cluster and Tailscale traffic.
-  See [setup](docs/NTFY-SETUP.md).
-- **[Grafana](https://grafana.com/)**: Cluster dashboards and Explore UI.
-- **[Prometheus](https://prometheus.io/)**: Scrapes and stores Kubernetes metrics with 30-day
-  retention.
-- **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)**: Routes firing and
-  resolved alerts to Slack.
-- **[Loki](https://grafana.com/oss/loki/)**: Aggregates and stores Kubernetes logs for 7 days.
-- **[Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/)**: DaemonSet log shipper that
-  labels pod logs and forwards them to Loki.
-
-Application manifests live in `kubernetes/workloads/apps/<app>/`, with a namespace matching
-each app name: `agentsview`, `camply`, `echo`, `herdr`, `hermes-agent`, `lunchmoney`, `openclaw`, `paseo`, `radar`, `t3code`, and `workspace`.
-The `agent-tools` Application distributes installer ConfigMaps to agent namespaces.
-Infrastructure lives alongside `apps/` under `kubernetes/workloads/`, grouped by namespace.
-Existing installations must follow the
-[namespace migration runbook](docs/APP-NAMESPACE-MIGRATION.md) to preserve persistent data.
-
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f52e/512.gif" alt="🔮" width="20" height="20"> Hardware
-
-| Device                   | Num | Processor | Cores | OS Disk    | Data Disk | Memory | OS    | Function   |
-| ------------------------ | --- | --------- | ----- | ---------- | --------- | ------ | ----- | ---------- |
-| HP EliteDesk 800 G6 Mini | 1   | i5-10500T | 6     | 256GB NVMe | 1TB NVMe  | 32GB   | Talos | Kubernetes |
-
-\*\*more nodes to be added soon
+This is a mono repository for my home infrastructure and bare-metal Kubernetes cluster. Everything is managed following Infrastructure as Code (IaC) and GitOps principles using [Talos Linux](https://www.talos.dev/), [Kubernetes](https://kubernetes.io/), [ArgoCD](https://argo-cd.readthedocs.io/), [Renovate](https://renovatebot.com/), and [GitHub Actions](https://github.com/features/actions).
 
 ______________________________________________________________________
 
-### <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d/512.gif" alt="🤝️" width="20" height="20"> Special Thanks
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f331/512.gif" alt="🌱" width="20" height="20"> Kubernetes
 
-- [onedr0p](https://github.com/onedr0p): for the
-  [template](https://github.com/onedr0p/cluster-template) to create this repo
-  and the [home-ops](https://github.com/onedr0p/home-ops) project with more apps and components
-- [home-operations](https://github.com/home-operations): for their
-  [container images](https://github.com/home-operations/containers),
-  [helm charts](https://github.com/home-operations/charts-mirror), and
-  [discord community](https://discord.gg/home-operations)
+The cluster runs on bare metal with [Talos Linux](https://www.talos.dev/) managed via [talhelper](https://budimanjojo.github.io/talhelper/) (see [Talos & Node Provisioning](docs/TALOS.md)) and bootstrapped with Helmfile (see [Cluster Bootstrap](docs/BOOTSTRAP.md)). Workloads use node-local NVMe storage backed by `local-path-provisioner` and `VolSync`.
+
+### Core Components
+
+- **Networking**: [Cilium](https://github.com/cilium/cilium) provides eBPF networking, Hubble observability, and `CiliumNetworkPolicy` workload isolation. [Envoy Gateway](https://github.com/envoyproxy/gateway) implements the Kubernetes Gateway API for public (`envoy-external`) and internal (`envoy-internal`) HTTP routing. [cloudflared](https://github.com/cloudflare/cloudflared) exposes public routes through a Cloudflare Tunnel, [ExternalDNS](https://github.com/kubernetes-sigs/external-dns) manages public Cloudflare DNS, [k8s-gateway](https://github.com/k8s-gateway/k8s-gateway) resolves internal LAN routes, and [Tailscale](https://tailscale.com/) provides private tailnet HTTPS access (see [Tailscale setup](docs/TAILSCALE-SETUP.md)).
+- **Identity & Security**: [Pomerium](https://www.pomerium.com/) fronts protected endpoints with Google SSO and `Admins`/`Users` authorization policies (see [Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md)). [cert-manager](https://github.com/cert-manager/cert-manager) issues TLS certificates. [External Secrets Operator](https://github.com/external-secrets/external-secrets) syncs app secrets from [1Password](https://1password.com/), while [SOPS](https://github.com/getsops/sops) with [age](https://github.com/FiloSottile/age) encrypts cluster bootstrap and shared secrets committed to Git.
+- **Storage & Data Protection**: [local-path-provisioner](https://github.com/rancher/local-path-provisioner) provisions node-local NVMe PersistentVolumes, [snapshot-controller](https://github.com/kubernetes-csi/external-snapshotter) provides CSI `VolumeSnapshot` support, and [VolSync](https://volsync.readthedocs.io/) handles asynchronous PVC backups.
+- **Observability**: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) runs Prometheus (30-day retention), Alertmanager (Slack notifications), and Grafana. [Loki](https://grafana.com/oss/loki/) stores pod logs for 7 days shipped by [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/), [metrics-server](https://github.com/kubernetes-sigs/metrics-server) supplies resource metrics, and [Radar](https://github.com/skyhook-io/radar) provides cluster topology, Hubble traffic, and MCP diagnostics.
+- **Automation & Operations**: [ArgoCD](https://argo-cd.readthedocs.io/) continuously reconciles cluster state from Git with GitHub push webhooks (see [webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md)), [Reloader](https://github.com/stakater/Reloader) restarts workloads on ConfigMap/Secret changes, and [Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh) distributes shared coding-agent CLIs across agent namespaces.
+
+### GitOps
+
+[ArgoCD](https://argo-cd.readthedocs.io/) watches the [`kubernetes/`](kubernetes/) directory and keeps the cluster in sync with `main`.
+
+1. `home-ops-root` (bootstrapped via Helmfile) reconciles [`kubernetes/argocd/`](kubernetes/argocd/).
+2. [`kubernetes/argocd/applicationset.yaml`](kubernetes/argocd/applicationset.yaml) discovers every workload under `kubernetes/workloads/<folder>/<app>/` and generates one ArgoCD `Application` per directory.
+3. Each `Application` renders through a custom ArgoCD CMP plugin that decrypts `*.sops.yaml` files, substitutes `${SECRET_DOMAIN}`, and runs `kustomize build --enable-helm`.
+4. [Renovate](https://renovatebot.com/) opens PRs for container, Helm chart, GitHub Action, and mise tool updates. GitHub Actions validates formatting (`task lint`) and offline manifest rendering + Kubeconform schemas (`task dev:validate:ci`) on every PR before ArgoCD reconciles changes after merge.
+
+### Directories
+
+```sh
+📁 .
+├── 📁 bootstrap   # Talos & core platform Helmfile bootstrap (Cilium, CoreDNS, cert-manager, ArgoCD)
+├── 📁 docs        # Architecture, tasks, networking, and per-app setup runbooks
+├── 📁 kubernetes
+│   ├── 📁 argocd      # Root ApplicationSet and AppProjects
+│   ├── 📁 components  # Reusable Kustomize components (SOPS secrets)
+│   └── 📁 workloads   # Sync-waved infrastructure namespaces and apps/
+├── 📁 scripts     # Bootstrap, rendering, and validation scripts
+└── 📁 talos       # Talos Linux machine configs and patches (talhelper)
+```
+
+### ArgoCD Workflow
+
+The `ApplicationSet` assigns sync waves by folder so foundational networking, certificates, and secrets become healthy before applications and observability workloads sync:
+
+```mermaid
+graph TD
+    Root["Application: home-ops-root"] --> AppSet["ApplicationSet: home-ops"]
+    AppSet --> W0["Wave 0: kube-system<br/>cilium, coredns, storage, reloader"]
+    W0 --> W1["Wave 1: cert-manager & external-secrets<br/>TLS issuers, 1Password ClusterSecretStore"]
+    W1 --> W2["Wave 2: network & tailscale<br/>envoy-gateway, pomerium, cloudflared, DNS, tailscale"]
+    W2 --> W3["Wave 3: apps/*<br/>one namespace per application"]
+    W3 --> W4["Wave 4: observability<br/>prometheus, alertmanager, grafana, loki, alloy"]
+```
+
+______________________________________________________________________
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3a1/512.gif" alt="🎡" width="20" height="20"> Apps
+
+Application manifests live in `kubernetes/workloads/apps/<app>/` with a dedicated namespace matching each app name. See [App access](docs/APP-ACCESS.md) for routing patterns and [Architecture](docs/ARCHITECTURE.md) for isolation details.
+
+### Coding Agents & Terminals
+
+- **[Workspace](docs/WORKSPACE-SETUP.md)**: Admin app switcher powered by Muximux with opaque browser routes for T3 Code, AgentsView, Argo CD, Radar, and OpenClaw, plus a Rex shortcut.
+- **[T3 Code](https://github.com/pingdotgg/t3code)**: Self-hosted coding-agent control plane and web UI behind admin Google SSO and private Tailscale access ([setup](docs/T3CODE-SETUP.md)).
+- **[AgentsView](https://github.com/kenn-io/agentsview)**: Central coding-agent session archive, search, and cost dashboard with collectors for local devices and cluster agents ([setup](docs/AGENTSVIEW-SETUP.md)).
+- **[Paseo](https://github.com/getpaseo/paseo)**: Self-hosted coding-agent daemon and web UI behind admin Google SSO with private Tailscale access ([setup](docs/PASEO-SETUP.md)).
+- **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with [Ovis](https://github.com/devswha/ovis) behind admin Google SSO ([setup](docs/HERDR-SETUP.md)).
+- **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex clients with owner-only access over Tailscale ([setup](docs/REX-SETUP.md)).
+- **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI behind admin Google SSO ([setup](docs/OPENCLAW-SETUP.md)).
+- **[Hermes Agent](https://github.com/NousResearch/hermes-agent)**: Self-improving AI agent with Gateway API server and Web Dashboard behind admin Google SSO ([setup](docs/HERMES-SETUP.md)).
+- **[Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh)**: Shared init installer for Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit across agent namespaces.
+
+### Personal & Utility Apps
+
+- **[Camply](https://github.com/juftin/camply)**: The campsite finder ⛺️ for recreation.gov and beyond, with frontend, API backend, Celery worker/beat, and PostgreSQL ([setup](docs/CAMPLY-SETUP.md)).
+- **[Lunch Money](https://github.com/juftin/lunchmoney-app)**: MCP server and financial dashboard with PostgreSQL, Valkey, and scheduled sync, accessible on LAN and Tailscale ([setup](docs/LUNCHMONEY-SETUP.md)).
+- **[ntfy](https://github.com/binwiederhier/ntfy)**: Self-hosted pub-sub push notifications with public subscriptions and publishing restricted to cluster and Tailscale traffic ([setup](docs/NTFY-SETUP.md)).
+- **[echo](https://github.com/mendhak/docker-http-https-echo)**: Simple HTTP/HTTPS echo server for testing.
+
+### Observability & Cluster UI
+
+- **[Radar](https://github.com/skyhook-io/radar)**: Kubernetes topology, Hubble traffic, resource, and event explorer with built-in MCP server behind admin Google SSO ([setup](docs/RADAR-SETUP.md)).
+- **[Grafana](https://grafana.com/)**, **[Prometheus](https://prometheus.io/)**, **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)**, **[Loki](https://grafana.com/oss/loki/)**, and **[Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/)**: Cluster metrics, alerting, and log aggregation.
+
+______________________________________________________________________
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f636_200d_1f32b_fe0f/512.gif" alt="😶‍🌫️" width="20" height="20"> Cloud Dependencies
+
+While workloads are self-hosted on bare metal, a few cloud services handle DNS, ingress tunneling, identity, secrets, and CI to avoid chicken-and-egg problems:
+
+| Service                                   | Use                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| [1Password](https://1password.com/)       | Secret storage synced into Kubernetes via External Secrets Operator    |
+| [Cloudflare](https://www.cloudflare.com/) | Public DNS, TLS validation, and Cloudflare Tunnel ingress              |
+| [Google Cloud](https://cloud.google.com/) | Google OAuth identity provider for Pomerium SSO                        |
+| [GitHub](https://github.com/)             | GitOps source of truth, webhooks, Renovate PRs, and GitHub Actions CI  |
+| [Tailscale](https://tailscale.com/)       | Private tailnet HTTPS ingress for native clients and internal services |
+| [Slack](https://slack.com/)               | Alertmanager notification delivery                                     |
+
+______________________________________________________________________
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30e/512.gif" alt="🌎" width="20" height="20"> DNS & Networking
+
+Traffic reaches cluster workloads through four well-defined paths (see [App access](docs/APP-ACCESS.md)):
+
+- **Public apps (`envoy-external`)**: Cloudflare Tunnel routes public hostnames to the `envoy-external` Gateway; `cloudflare-dns` syncs public DNS records automatically.
+- **OAuth-protected apps (`pomerium`)**: Explicit Cloudflare Tunnel rules forward protected hostnames to `pomerium-proxy`, which enforces Google SSO and `Admins`/`Users` PPL policies before proxying to backend Services.
+- **Internal LAN apps (`envoy-internal`)**: `k8s-gateway` serves split-horizon LAN DNS pointing directly at the `envoy-internal` Gateway.
+- **Private tailnet apps (`tailscale`)**: The Tailscale Kubernetes operator exposes native-client and admin services over HTTPS at `https://<app>.<tailnet-DNS-suffix>` without public exposure.
+
+______________________________________________________________________
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4da/512.gif" alt="📚" width="20" height="20"> Documentation
+
+- **[Architecture](docs/ARCHITECTURE.md)** — Control plane, sync waves, agent isolation, and network layout
+- **[Tasks](docs/TASKS.md)** — `task` runner reference, branch testing workflow, and offline validation
+- **[Bootstrap](docs/BOOTSTRAP.md)** — Initial Talos and ArgoCD cluster bootstrap process
+- **[Talos & Node Provisioning](docs/TALOS.md)** — Talos Linux configuration, [provisioning new nodes](docs/TALOS.md#provisioning-a-new-node), upgrades, and decommissioning
+- **[Secrets Management](docs/SECRETS.md)** — 1Password + External Secrets Operator, SOPS + age, and local secret workflows
+- **[Networking & DNS](docs/NETWORKING.md)** — LAN IP allocation, Cilium L2, Envoy Gateway, Cloudflare, `k8s-gateway`, and `cert-manager`
+- **[Storage, Backups & DR](docs/STORAGE-AND-BACKUPS.md)** — `local-path-provisioner`, `snapshot-controller`, VolSync, and cluster disaster recovery
+- **[Observability](docs/OBSERVABILITY.md)** — Prometheus, Alertmanager (Slack), Grafana, Loki, Alloy, and Radar
+- **[App Access](docs/APP-ACCESS.md)** — Public, internal, Pomerium OAuth, and Tailscale routing patterns
+- **[Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md)** & **[OIDC Troubleshooting](docs/OIDC-TROUBLESHOOTING.md)** — SSO configuration and debugging
+- **[Gateway Onboarding Checklist](docs/GATEWAY-ONBOARDING-CHECKLIST.md)** & **[Post-Merge Verification](docs/POST-MERGE-VERIFICATION.md)** — Operational checklists
+
+______________________________________________________________________
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2699_fe0f/512.gif" alt="⚙️" width="20" height="20"> Hardware
+
+| Device                   | Count | Processor | Cores | OS Disk    | Data Disk | Memory | OS    | Function   |
+| ------------------------ | ----- | --------- | ----- | ---------- | --------- | ------ | ----- | ---------- |
+| HP EliteDesk 800 G6 Mini | 1     | i5-10500T | 6     | 256GB NVMe | 1TB NVMe  | 32GB   | Talos | Kubernetes |
+
+______________________________________________________________________
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f64f/512.gif" alt="🙏" width="20" height="20"> Gratitude and Thanks
+
+- [onedr0p](https://github.com/onedr0p) for [onedr0p/home-ops](https://github.com/onedr0p/home-ops) and [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template), which inspired this repository's structure and conventions.
+- The [Home Operations](https://discord.gg/home-operations) Discord community, [container images](https://github.com/home-operations/containers), [helm charts](https://github.com/home-operations/charts-mirror), and [kubesearch.dev](https://kubesearch.dev/) for ideas and patterns.

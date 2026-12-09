@@ -26,12 +26,12 @@ Before deploying, the `onepassword-secret` bootstrap secret must be populated wi
 
 ## Adding a New Secret
 
-See [`specs/001-external-secrets-1password/quickstart.md`](/specs/001-external-secrets-1password/quickstart.md) for the full workflow.
+See [`docs/SECRETS.md`](../../../docs/SECRETS.md) for the full secrets workflow.
 
 Quick reference:
 
 1. Create a 1Password item in the **homelab** vault with custom fields
-2. Create an `ExternalSecret` in your app's `app/` directory referencing `ClusterSecretStore/onepassword`
+2. Create an `externalsecret.yaml` in `kubernetes/workloads/apps/<app>/` referencing `ClusterSecretStore/onepassword`
 3. Run `task lint && task dev:validate`
 
 Example `ExternalSecret`:

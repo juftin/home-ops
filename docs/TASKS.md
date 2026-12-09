@@ -10,17 +10,26 @@ ______________________________________________________________________
 
 ### Core Tasks
 
-| Task                           | Description                                                            |
-| ------------------------------ | ---------------------------------------------------------------------- |
-| `task lint`                    | Run pre-commit formatting, Actionlint, and ShellCheck                  |
-| `task dev:agents:test`         | Test shared agent installs and upgrade fallback without network access |
-| `task dev:validate`            | Render apps with decryption and validate built-in resource schemas     |
-| `task dev:validate:ci`         | Render and validate schemas with placeholder secrets (same as PR CI)   |
-| `task dev:validate:bootstrap`  | Render the ArgoCD bootstrap chart and validate built-in schemas        |
-| `task dev:validate:test`       | Test rendering, decryption, and schema failure handling with fixtures  |
-| `task argocd:bootstrap`        | Bootstrap/update ArgoCD Helm release and root app                      |
-| `task argocd:bootstrap:verify` | Verify ArgoCD control-plane workloads                                  |
-| `task bootstrap:apps`          | Bootstrap core platform charts (Cilium, CoreDNS, cert-manager, ArgoCD) |
+| Task                             | Description                                                            |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `task lint`                      | Run pre-commit formatting, Actionlint, and ShellCheck                  |
+| `task docs:serve`                | Preview the Zensical documentation site locally                        |
+| `task docs:build`                | Build the static Zensical documentation site into `site/`              |
+| `task encrypt`                   | Encrypt local gitignored secrets into `secrets/` with SOPS             |
+| `task decrypt`                   | Decrypt local gitignored secrets from `secrets/` with SOPS             |
+| `task dev:agents:test`           | Test shared agent installs and upgrade fallback without network access |
+| `task dev:validate`              | Render apps with decryption and validate built-in resource schemas     |
+| `task dev:validate:ci`           | Render and validate schemas with placeholder secrets (same as PR CI)   |
+| `task dev:validate:bootstrap`    | Render the ArgoCD bootstrap chart and validate built-in schemas        |
+| `task dev:validate:test`         | Test rendering, decryption, and schema failure handling with fixtures  |
+| `task argocd:bootstrap`          | Bootstrap/update ArgoCD Helm release and root app                      |
+| `task argocd:bootstrap:verify`   | Verify ArgoCD control-plane workloads                                  |
+| `task bootstrap:talos`           | Bootstrap Talos cluster and fetch `kubeconfig`                         |
+| `task bootstrap:apps`            | Bootstrap core platform charts (Cilium, CoreDNS, cert-manager, ArgoCD) |
+| `task talos:generate-config`     | Render Talos machine configs and `talosconfig` with `talhelper`        |
+| `task talos:apply-node IP=...`   | Apply rendered Talos machine config to an existing node                |
+| `task talos:upgrade-node IP=...` | Upgrade Talos on a single node to `talos/talenv.yaml`                  |
+| `task talos:upgrade-k8s`         | Upgrade Kubernetes control plane and kubelets to `talos/talenv.yaml`   |
 
 ______________________________________________________________________
 

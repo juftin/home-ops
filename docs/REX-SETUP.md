@@ -57,7 +57,7 @@ See [upstream installation](https://juftin.com/dotfiles/dotfiles/installation/).
 - Closing a client keeps processes running. Replacing the pod ends the running processes.
   Rex restores the saved layout and can restart supported programs using its resume rules.
 - Renovate tracks Superlogical's stable APT repository and updates the version and both
-  architecture checksums in [install-runtime.sh](../kubernetes/workloads/apps/rex/install-runtime.sh).
+  architecture checksums in [install-runtime.sh](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/rex/install-runtime.sh).
   After an upgrade PR merges, Argo CD replaces the pod and reuses the PVC.
 
 See the official [remote access](https://www.superlogical.com/rex/docs/linux/remote-access)

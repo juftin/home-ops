@@ -16,9 +16,6 @@ cached messages are publicly readable; topic names are not an authorization boun
 
 The workload lives in `kubernetes/workloads/apps/ntfy/` and runs in namespace `ntfy`,
 matching ArgoCD's `kubernetes/workloads/apps/*` discovery rule. ArgoCD creates the namespace.
-If ntfy was previously deployed manually in `default`, its PVC data does not move automatically;
-follow the [namespace migration runbook](APP-NAMESPACE-MIGRATION.md) for the `ntfy` claim before
-activating this namespace change. Do not remove a populated source PVC without protecting its PV.
 
 ## Network boundary
 
@@ -48,7 +45,7 @@ available.
 
 ## Configuration
 
-Settings live in [values.yaml](../kubernetes/workloads/apps/ntfy/values.yaml):
+Settings live in [values.yaml](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/ntfy/values.yaml):
 
 | Setting                                            | Value                       | Purpose                                                   |
 | -------------------------------------------------- | --------------------------- | --------------------------------------------------------- |

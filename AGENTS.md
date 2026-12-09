@@ -44,8 +44,7 @@ task dev:validate   # renders ArgoCD app manifests (kustomize + helm + SOPS) —
 - **Never commit directly to `main`** — pre-commit blocks it; always use a feature branch.
 - **Always use a git worktree for feature work** — never `git checkout -b` in the main working tree;
   create a worktree so the main tree stays on `main` and work is fully isolated.
-- **Never store plaintext secrets** — all `*.sops.yaml` files must be SOPS-encrypted. `task configure`
-  encrypts them automatically. Never leave decrypted secrets uncommitted.
+- **Never store plaintext secrets** — all `*.sops.yaml` files must be SOPS-encrypted (`sops --encrypt --in-place <file>`). Never leave decrypted secrets uncommitted.
 - **Do not use `kubectl apply` to test changes** — ArgoCD will reconcile drift from Git and overwrite
   direct applies. Use the branch testing workflow instead.
 - **Always run `task lint` before committing** — `yamlfmt` and `mdformat` auto-fix files in place;
@@ -120,7 +119,7 @@ See [App access](docs/APP-ACCESS.md) and [Google OAuth Setup](docs/GOOGLE-OAUTH-
    `app.kubernetes.io/component: proxy`).
 
 **For app secrets**: prefer `ExternalSecret` + 1Password over committing a new `.sops.yaml`.
-See [`specs/001-external-secrets-1password/quickstart.md`](specs/001-external-secrets-1password/quickstart.md).
+See [`docs/SECRETS.md`](docs/SECRETS.md).
 
 ## CI — What Runs on Pull Requests
 

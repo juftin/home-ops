@@ -1,9 +1,9 @@
 # App Access
 
 Public and LAN-only apps use chart-native `route` (Gateway API `HTTPRoute`) and `ingress`
-(Tailscale) settings in each app's `values.yaml`. [echo](../kubernetes/workloads/apps/echo/values.yaml)
-is the public example; [Lunch Money](../kubernetes/workloads/apps/lunchmoney/values.yaml) is the
-internal Gateway and Tailscale example; [Paseo](../kubernetes/workloads/apps/paseo/values.yaml)
+(Tailscale) settings in each app's `values.yaml`. [echo](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/echo/values.yaml)
+is the public example; [Lunch Money](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/lunchmoney/values.yaml) is the
+internal Gateway and Tailscale example; [Paseo](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/paseo/values.yaml)
 includes Tailscale private access alongside Pomerium SSO.
 
 ## Public or Internal (Envoy Gateway)
@@ -40,15 +40,15 @@ apiVersions:
 
 OAuth-protected apps are routed by **Pomerium Ingress Controller** (`ingressClassName: pomerium`)
 rather than per-app `values.yaml` `route:` blocks so the `Admins` and `Users` lists stay
-encrypted once in [groups.sops.yaml](../kubernetes/workloads/network/pomerium/groups.sops.yaml) and
+encrypted once in [groups.sops.yaml](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/network/pomerium/groups.sops.yaml) and
 injected across routes via Kustomize `replacements`:
 
 1. Add a plaintext `Ingress` entry in
-   [Pomerium ingresses](../kubernetes/workloads/network/pomerium/ingresses.yaml) labeled
+   [Pomerium ingresses](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/network/pomerium/ingresses.yaml) labeled
    `pomerium.io/group: admins` or `pomerium.io/group: users` (see
    [Playbook](SECURITYPOLICY-CHANGE-PLAYBOOK.md) to edit group members).
 2. Add the app hostname to
-   [Cloudflare Tunnel](../kubernetes/workloads/network/cloudflare-tunnel/values.yaml) before the
+   [Cloudflare Tunnel](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/network/cloudflare-tunnel/values.yaml) before the
    `*.${SECRET_DOMAIN}` wildcard pointing to
    `https://pomerium-proxy.pomerium.svc.cluster.local:443` with
    `originServerName: oauth.${SECRET_DOMAIN}`.
@@ -81,7 +81,7 @@ bypasses Pomerium SSO, so retain application authentication where needed. See
 [Tailscale setup](TAILSCALE-SETUP.md) for operator and hostname prerequisites.
 
 `argocd-webhook` (`webhooks.${SECRET_DOMAIN}/argocd/api/webhook`) remains an `HTTPRoute` on
-`envoy-external` in [bootstrap values](../bootstrap/helmfile.d/templates/values.yaml.gotmpl); update
+`envoy-external` in [bootstrap values](https://github.com/juftin/home-ops/blob/main/bootstrap/helmfile.d/templates/values.yaml.gotmpl); update
 the bootstrap release with `task argocd:bootstrap` when changing it.
 
 For charts without native route settings, keep ordinary HTTPRoute/Ingress manifests
