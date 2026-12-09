@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/oven/bun:1.4.4-debian AS bun
+FROM docker.io/oven/bun:1.4.5-debian AS bun
 
 FROM docker.io/library/node:24.22.1-bookworm
 
