@@ -35,6 +35,52 @@ nodes:
         mtu: 1500
         vip:
           ip: "192.168.1.145"
+  - hostname: "hp-elitedesk-800-g6-2"
+    ipAddress: "192.168.1.179"
+    installDisk: "/dev/nvme1n1"
+    machineSpec:
+      secureboot: false
+    talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
+    controlPlane: true
+    machineDisks:
+      - device: /dev/nvme0n1
+        partitions:
+          - mountpoint: /var/mnt/storage
+    networkInterfaces:
+      - deviceSelector:
+          hardwareAddr: "c0:18:03:65:51:b5"
+        dhcp: false
+        addresses:
+          - "192.168.1.179/24"
+        routes:
+          - gateway: "192.168.1.1"
+            network: 0.0.0.0/0
+        mtu: 1500
+        vip:
+          ip: "192.168.1.145"
+  - hostname: "hp-elitedesk-800-g6-3"
+    ipAddress: "192.168.1.154"
+    installDisk: "/dev/nvme0n1"
+    machineSpec:
+      secureboot: false
+    talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
+    controlPlane: true
+    machineDisks:
+      - device: /dev/nvme1n1
+        partitions:
+          - mountpoint: /var/mnt/storage
+    networkInterfaces:
+      - deviceSelector:
+          hardwareAddr: "c0:18:03:65:36:c0"
+        dhcp: false
+        addresses:
+          - "192.168.1.154/24"
+        routes:
+          - gateway: "192.168.1.1"
+            network: 0.0.0.0/0
+        mtu: 1500
+        vip:
+          ip: "192.168.1.145"
 # Global patches
 patches:
   - "@./patches/global/machine-files.yaml"
