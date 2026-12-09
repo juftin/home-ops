@@ -1,0 +1,11 @@
+defaultSettings:
+  defaultDataPath: /var/mnt/storage/longhorn
+  defaultReplicaCount: 3
+  storageOverProvisioningPercentage: 200
+  replicaSoftAntiAffinity: false
+  nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+persistence:
+  defaultClass: false
+  defaultClassReplicaCount: 3
+longhornUI:
+  replicas: 1
