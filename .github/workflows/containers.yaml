@@ -43,7 +43,7 @@ jobs:
         id: discover
         env:
           EVENT_NAME: ${{ github.event_name }}
-          GITHUB_REF_NAME: ${{ github.ref }}
+          TARGET_REF: ${{ github.ref }}
           INPUT_IMAGE: ${{ inputs.image }}
         run: |
           set -euo pipefail
@@ -65,7 +65,7 @@ jobs:
               | jq -cs .)
           fi
           should_push=false
-          if [[ "${EVENT_NAME}" != "pull_request" && "${GITHUB_REF_NAME}" == "refs/heads/main" ]]; then
+          if [[ "${EVENT_NAME}" != "pull_request" && "${TARGET_REF}" == "refs/heads/main" ]]; then
             should_push=true
           fi
           echo "images=${images}" >> "${GITHUB_OUTPUT}"
