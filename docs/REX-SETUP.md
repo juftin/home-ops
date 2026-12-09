@@ -30,18 +30,17 @@ session layout survive a pod replacement.
 
 ## Coding agents
 
-The shared `agent-tools` init container installs Codex, Claude Code, Antigravity, GitHub CLI, uv,
-and Spec Kit into `/home/node/.local/bin`. Both Zsh and Bash sessions can use these commands directly.
-The `agent-tools` Argo CD application creates the `rex` namespace before syncing its installer
-ConfigMap. Argo CD retains the namespace and its data if the shared installer is removed.
-Authenticate each provider from a Rex terminal before running it. The credentials stay in Rex's
-persistent home.
+Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit are baked into `/opt/agent-tools/bin`
+inside the custom `ghcr.io/juftin/home-ops/rex` image. Both Zsh and Bash sessions can use these
+commands directly. The `agent-tools` Argo CD application creates the `rex` namespace before syncing
+its dotfiles-sync ConfigMap. Argo CD retains the namespace and its data if the shared ConfigMap is
+removed. Authenticate each provider from a Rex terminal before running it. The credentials stay in
+Rex's persistent home.
 
 ## Dotfiles
 
 Rex opens new terminals in Zsh by default. Run `bash -l` to switch to a Bash login shell.
-The runtime init container extracts Zsh, its completions, and the Starship, zoxide, and fzf
-commands used by the upstream shell profile from the base image's Debian repositories.
+Zsh, Starship, zoxide, and fzf are baked into `ghcr.io/juftin/home-ops/rex` from Debian packages.
 
 The dotfiles bootstrap checks out `juftin/dotfiles` in `~/.local/share/dotfiles` and runs its
 agent bootstrap. It initializes Oh My Zsh, the three upstream Zsh plugin submodules, and
@@ -57,8 +56,10 @@ See [upstream installation](https://juftin.com/dotfiles/dotfiles/installation/).
 - Closing a client keeps processes running. Replacing the pod ends the running processes.
   Rex restores the saved layout and can restart supported programs using its resume rules.
 - Renovate tracks Superlogical's stable APT repository and updates the version and both
-  architecture checksums in [install-runtime.sh](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/rex/install-runtime.sh).
-  After an upgrade PR merges, Argo CD replaces the pod and reuses the PVC.
+  architecture checksums in [docker/rex/Dockerfile](https://github.com/juftin/home-ops/blob/main/docker/rex/Dockerfile).
+  After an upgrade PR merges and the container workflow publishes the new image, restart the
+  deployment (`kubectl -n rex rollout restart deployment/rex`) to pick up the new `:latest` image
+  while reusing the PVC.
 
 See the official [remote access](https://www.superlogical.com/rex/docs/linux/remote-access)
 and [session restore](https://www.superlogical.com/rex/docs/features/session-restore) docs.

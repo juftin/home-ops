@@ -16,7 +16,6 @@ resources:
 configMapGenerator:
   - name: herdr-scripts
     files:
-      - install-runtime.sh
       - start.sh
 generatorOptions:
   disableNameSuffixHash: true

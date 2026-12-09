@@ -1,62 +1,18 @@
 #!/usr/bin/env bash
-# Install shared coding tools in the persistent home before an agent app starts.
+# Sync agent dotfiles into the persistent home and verify baked-in coding CLIs.
 set -euo pipefail
 
-export PATH="${HOME}/.local/bin:${PATH}"
-export UV_TOOL_BIN_DIR="${HOME}/.local/bin"
+AGENT_TOOLS_BIN_DIR="${AGENT_TOOLS_BIN_DIR:-/opt/agent-tools/bin}"
+export PATH="${AGENT_TOOLS_BIN_DIR}:${HOME}/.local/bin:${PATH}"
 mkdir -p "${HOME}/.local/bin"
-TMP_DIR=$(mktemp -d)
-trap 'rm -rf "${TMP_DIR}"' EXIT
 
-if ! npm install --global --prefix "${HOME}/.local" @openai/codex@latest; then
-    codex --version
-    echo "Codex upgrade failed; using the installed version." >&2
-fi
-if ! npm install --global --prefix "${HOME}/.local" @anthropic-ai/claude-code@latest --allow-scripts=@anthropic-ai/claude-code; then
-    claude --version
-    echo "Claude Code upgrade failed; using the installed version." >&2
-fi
-if command -v agy >/dev/null 2>&1; then
-    if ! agy update; then
-        echo "Antigravity upgrade failed; using the installed version." >&2
+# Remove legacy pre-migration binaries from $HOME/.local/bin when superseded by
+# the baked-in image tools so dotfiles prepending $HOME/.local/bin cannot shadow them.
+for tool in codex claude agy gh uv specify; do
+    if [[ -x "${AGENT_TOOLS_BIN_DIR}/${tool}" && ( -e "${HOME}/.local/bin/${tool}" || -L "${HOME}/.local/bin/${tool}" ) ]]; then
+        rm -f "${HOME}/.local/bin/${tool}"
     fi
-else
-    curl -fsSL https://antigravity.google/cli/install.sh -o "${TMP_DIR}/install-agy.sh"
-    bash "${TMP_DIR}/install-agy.sh" --dir "${HOME}/.local/bin"
-fi
-
-case "$(uname -m)" in
-    x86_64) ARCH="amd64" ;;
-    aarch64|arm64) ARCH="arm64" ;;
-    *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
-esac
-
-if GH_URL=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/cli/cli/releases/latest) &&
-    GH_TAG=$(basename "${GH_URL}") &&
-    GH_VER="${GH_TAG#v}" &&
-    curl -fsSL "https://github.com/cli/cli/releases/download/${GH_TAG}/gh_${GH_VER}_linux_${ARCH}.tar.gz" | \
-        tar --strip-components=2 -C "${TMP_DIR}" -xzf - --wildcards "*/bin/gh" &&
-    chmod +x "${TMP_DIR}/gh" &&
-    mv -f "${TMP_DIR}/gh" "${HOME}/.local/bin/gh"; then
-    :
-else
-    gh --version
-    echo "GitHub CLI upgrade failed; using the installed version." >&2
-fi
-
-if command -v uv >/dev/null 2>&1; then
-    if ! uv self update; then
-        echo "uv upgrade failed; using the installed version." >&2
-    fi
-else
-    curl -fsSL https://astral.sh/uv/install.sh -o "${TMP_DIR}/install-uv.sh"
-    UV_INSTALL_DIR="${HOME}/.local/bin" UV_NO_MODIFY_PATH=1 sh "${TMP_DIR}/install-uv.sh"
-fi
-
-if ! uv tool install --upgrade git+https://github.com/juftin/spec-kit.git; then
-    specify --version
-    echo "specify upgrade failed; using the installed version." >&2
-fi
+done
 
 export DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/.dotfiles}"
 DOTFILES_URL="https://github.com/${DOTFILES_REPO:-jufty-bot/dotfiles}.git"

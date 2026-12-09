@@ -22,13 +22,10 @@ No new Google OAuth callback registration is required.
 
 ## Runtime and Storage
 
-- Herdr is pinned to **v0.9.5** and Ovis to **v0.5.9**.
-- `node:24.22.1-bookworm` provides Node, npm, Git, Bash, and download/build tools.
-  `oven/bun:1.4.4-debian` supplies Bun through a copy-only init container.
-- The runtime installer downloads Herdr and the Ovis release archive, verifies their SHA-256
-  checksums, runs `bun install --frozen-lockfile`, and builds the frontend. Both x86-64 and ARM64
-  Herdr downloads are supported. Runtime files and the frontend live on a pod-local `emptyDir`,
-  so every new pod needs Internet access to install them. Init logs show installation failures.
+- Herdr is built into `ghcr.io/juftin/home-ops/herdr` (from `docker/herdr/Dockerfile`), based on
+  `node:24.22.1-bookworm` with Bun (`oven/bun:1.4.4-debian`), pinned Herdr (**v0.9.5**), pre-built
+  Ovis (**v0.5.9**) at `/opt/herdr`, and the shared coding CLIs baked into `/opt/agent-tools/bin`.
+  Both x86-64 and ARM64 builds are verified via pinned SHA-256 checksums.
 - Kubernetes supervises the foreground Herdr and Ovis servers together. If either exits,
   the container restarts. Shutdown signals both processes and allows up to 60 seconds for saving
   state and releasing terminals. Herdr can restore saved layouts and resume supported agents;
@@ -44,19 +41,18 @@ No new Google OAuth callback registration is required.
   are blocked. Remote-PC access over SSH is limited to public addresses by this policy.
 - Ovis runs directly through `server/index.ts`, with automatic updates and anonymous
   telemetry disabled. Upgrade through Git: update versions and matching checksums in
-  `install-runtime.sh`, or image tags in `values.yaml`, then validate and branch-test.
-  The app's source updater cannot update this release archive installation.
+  `docker/herdr/Dockerfile`, then validate and rebuild the image.
+  The app's source updater cannot update this image installation.
 
 ## Coding Tools and Provider Setup
 
-The `install-agents` init container runs the shared `agent-tools` installer, installing or
-upgrading Codex, Claude Code, Antigravity, `gh`, uv, and Spec Kit (`specify`) under `/home/herdr/.local`,
-and syncing agent configuration from `jufty-bot/dotfiles`. Each pod start
-attempts upgrades; failed upgrades reuse working installed versions, while failed first
-installs prevent startup. Herdr has its own credentials, separate from the other apps.
+Codex, Claude Code, Antigravity, `gh`, uv, and Spec Kit (`specify`) are baked into
+`/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/herdr`. The `install-agents` init container
+runs the shared `agent-tools` script to sync agent configuration from `jufty-bot/dotfiles` into
+`/home/herdr` and verify the baked-in CLIs. Herdr has its own credentials, separate from the other
+apps.
 
 ```bash
-kubectl logs -n herdr deployment/herdr -c install-runtime
 kubectl logs -n herdr deployment/herdr -c install-agents
 kubectl exec -n herdr deployment/herdr -c app -- herdr --version
 kubectl exec -n herdr deployment/herdr -c app -- codex --version

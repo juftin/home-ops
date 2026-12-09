@@ -18,8 +18,9 @@ controllers:
           capabilities: {drop: ["ALL"]}
       config:
         image: &image
-          repository: ghcr.io/openclaw/openclaw
-          tag: 2026.10.7
+          repository: ghcr.io/juftin/home-ops/openclaw
+          tag: latest
+          pullPolicy: Always
         env:
           OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
           OPENCLAW_GATEWAY_TOKEN: &gatewayToken
@@ -61,8 +62,8 @@ controllers:
         image: *image
         env:
           HOME: /home/node
-          PATH: &path /home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-        command: [/bin/bash, /opt/agent-tools/install-agents.sh]
+          PATH: &path /opt/agent-tools/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        command: [/bin/bash, /opt/agent-tools-scripts/install-agents.sh]
         securityContext:
           readOnlyRootFilesystem: false
           allowPrivilegeEscalation: false
@@ -198,7 +199,7 @@ persistence:
     advancedMounts:
       openclaw:
         install-agents:
-          - path: /opt/agent-tools
+          - path: /opt/agent-tools-scripts
             readOnly: true
   tmp:
     type: emptyDir

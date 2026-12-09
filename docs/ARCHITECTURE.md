@@ -143,25 +143,27 @@ ______________________________________________________________________
 | `t3code`       | `t3code`       | T3 Code coding-agent control plane and bundled web UI              |
 | `agent-tools`  | `agent-tools`  | Shared agent installer for Paseo, OpenClaw, Herdr, Rex and T3 Code |
 
-The `agent-tools` app generates installer ConfigMaps from `install-agents.sh` in the
-`paseo`, `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app mounts its ConfigMap
-read-only in its `install-agents` init container. The script installs or upgrades Codex,
-Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit under each app's persistent `$HOME/.local` and reuses
-working installed versions if upgrades fail. It syncs agent configurations from `jufty-bot/dotfiles`
-by default. Rex uses `juftin/dotfiles` and links its Zsh, Bash, and Git configuration into the
-same home.
-The app containers include `$HOME/.local/bin` in
-`PATH`. Reloader restarts consumers when the shared ConfigMap changes; the tools and credentials
-remain isolated on each app's own PVC.
+The `agent-tools` app generates ConfigMaps from `install-agents.sh` in the
+`paseo`, `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
+built from `docker/` (`ghcr.io/juftin/home-ops/{paseo,openclaw,herdr,rex,t3code}`) with Codex,
+Claude Code, Antigravity, GitHub CLI, uv, Spec Kit, and app-specific runtimes baked into
+`/opt/agent-tools/bin` and `/opt/<app>` at build time. The lightweight `install-agents` init
+container syncs agent configurations from `jufty-bot/dotfiles` (or `juftin/dotfiles` for Rex) into
+each app's persistent `$HOME` PVC and verifies the baked-in CLIs. The app containers include
+`/opt/agent-tools/bin` and `$HOME/.local/bin` in `PATH`. Reloader restarts consumers when the shared
+ConfigMap changes; credentials and state remain isolated on each app's own PVC. Because the
+manifests track `:latest` with `pullPolicy: Always`, run `kubectl rollout restart` after image
+rebuilds if pods need to pick up new layers immediately.
 
 Paseo is served at `paseo.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium (`Admins` group).
 The daemon additionally requires a password from the `paseo` 1Password item. It trusts forwarded
 headers from the cluster pod network (`10.42.0.0/16`) so HTTPS connections use secure WebSockets.
-Relay access is disabled. Node-local PVCs persist `/home/paseo` (state, provider tools, and
+Relay access is disabled. Node-local PVCs persist `/home/paseo` (state, user-installed tools, and
 credentials) and `/workspace` (repositories and worktrees); a single replica uses `Recreate`
-to avoid overlapping agents and volume attachment conflicts. An init container installs or upgrades
-Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit in the persistent home before the daemon starts,
-reusing working installed versions if upgrades fail. Authenticate each provider before running tasks; see
+to avoid overlapping agents and volume attachment conflicts. Paseo runs from the custom
+`ghcr.io/juftin/home-ops/paseo` image with Codex, Claude Code, Antigravity, GitHub CLI, uv, and
+Spec Kit baked into `/opt/agent-tools/bin`, and a lightweight init container syncs dotfiles before
+the daemon starts. Authenticate each provider before running tasks; see
 [Paseo setup](PASEO-SETUP.md).
 
 Hermes Agent is served at `hermes.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
@@ -174,38 +176,40 @@ OpenClaw is served at `openclaw.${SECRET_DOMAIN}` through Cloudflare Tunnel and 
 (`Admins` group). Its HTTP and WebSocket gateway share port 18789; OpenClaw token authentication and
 browser device pairing remain enabled behind SSO. A node-local PVC persists `/home/node`,
 including configuration, provider credentials, sessions, and workspaces. One non-root replica
-uses `Recreate`. A first-run init container seeds the gateway configuration without overwriting
-subsequent onboarding changes. The shared agent installer makes coding CLIs and `gh` available
-before the gateway starts. See [OpenClaw setup](OPENCLAW-SETUP.md).
+uses `Recreate` with the custom `ghcr.io/juftin/home-ops/openclaw` image (which bakes in the coding
+CLIs and `gh`). A first-run init container seeds the gateway configuration without overwriting
+subsequent onboarding changes, and the shared `agent-tools` init container syncs dotfiles before
+the gateway starts. See [OpenClaw setup](OPENCLAW-SETUP.md).
 
 Herdr is served at `herdr.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
-(`Admins` group). One container supervises the headless Herdr server and Ovis. Ovis listens on
-port 7317 and connects to Herdr over a Unix socket. Pinned Node and Bun images supply the runtimes. An init container
-verifies and installs pinned Herdr and Ovis downloads, installs locked UI dependencies, and
-builds the frontend on a pod-local volume. Another init container installs the shared coding
-tools. Node-local PVCs persist `/home/herdr` (layout, transcripts, tools, credentials, and Ovis
-device/push state) and `/workspace` (repositories and worktrees). A single non-root replica uses
-`Recreate`; either process exiting restarts the pair. The UI additionally requires a token from
-the `herdr` 1Password item. Its HTTP health probe checks the Herdr socket as well as the web
-server. See [Herdr setup](HERDR-SETUP.md).
+(`Admins` group). One container supervises the headless Herdr server and Ovis from the custom
+`ghcr.io/juftin/home-ops/herdr` image, which bakes in Node, Bun, pinned Herdr and Ovis builds, and
+the shared coding CLIs. Ovis listens on port 7317 and connects to Herdr over a Unix socket. A
+lightweight init container syncs dotfiles into `/home/herdr`. Node-local PVCs persist `/home/herdr`
+(layout, transcripts, credentials, and Ovis device/push state) and `/workspace` (repositories and
+worktrees). A single non-root replica uses `Recreate`; either process exiting restarts the pair.
+The UI additionally requires a token from the `herdr` 1Password item. Its HTTP health probe checks
+the Herdr socket as well as the web server. See [Herdr setup](HERDR-SETUP.md).
 
 T3 Code is served at `t3code.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium (`Admins`
-group) and privately via Tailscale at `https://t3code.<tailnet-DNS-suffix>`. An init container
-verifies and unpacks the pinned official `pingdotgg/t3code` release onto a pod-local volume on
-`node:24.22.1-bookworm`, and the app container runs `t3 serve` on port 3773 with telemetry
-disabled and pairing-based session authentication (with startup pairing tokens redacted from
-container logs). Node-local PVCs persist `/home/node` (SQLite database, pairing state, default
-managed worktrees, coding tools, credentials, and dotfiles) and `/workspace` (repositories and
-optional configured worktrees). A single non-root replica uses `Recreate`, and the shared
-`agent-tools` init container installs coding CLIs before startup. See
+group) and privately via Tailscale at `https://t3code.<tailnet-DNS-suffix>`. The custom
+`ghcr.io/juftin/home-ops/t3code` image (built on `node:24.22.1-bookworm`) bakes in the pinned
+official `pingdotgg/t3code` release at `/opt/t3code`, Chromium's shared libraries and fonts for
+T3's headless preview browser, and the shared coding CLIs. The app container runs `t3 serve` on
+port 3773 with `T3CODE_SERVER_BROWSER_SANDBOX=0`, telemetry disabled, and pairing-based session
+authentication (with startup pairing tokens redacted from container logs). Node-local PVCs persist
+`/home/node` (SQLite database, pairing state, default managed worktrees, credentials, and dotfiles)
+and `/workspace` (repositories and optional configured worktrees). A single non-root replica uses
+`Recreate`, and the shared `agent-tools` init container syncs dotfiles before startup. See
 [T3 Code setup](T3CODE-SETUP.md).
 
-Rex runs one non-root personal server with a Unix socket and its embedded Tailscale listener.
-A node-local PVC persists `/home/node`, including Rex session state, the enrolled Tailscale
-identity, and the coding tools installed by the shared init container. New terminals use Zsh
-from the Debian runtime packages. The workload denies pod
-ingress and reaches tailnet clients through Tailscale's outbound HTTPS relays. Renovate tracks the
-stable Rex package. See [Rex setup](REX-SETUP.md).
+Rex runs one non-root personal server from the custom `ghcr.io/juftin/home-ops/rex` image (built on
+`node:24.22.1-trixie` with the pinned Rex package, Zsh, Starship, Zoxide, fzf, and the shared
+coding CLIs baked in) with a Unix socket and its embedded Tailscale listener. A node-local PVC
+persists `/home/node`, including Rex session state, the enrolled Tailscale identity, and dotfiles.
+New terminals use `/usr/bin/zsh`. The workload denies pod ingress and reaches tailnet clients
+through Tailscale's outbound HTTPS relays. Renovate tracks the stable Rex package. See
+[Rex setup](REX-SETUP.md).
 
 ### Agent isolation
 

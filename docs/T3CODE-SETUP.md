@@ -42,23 +42,24 @@ passwords.
 
 ## Runtime and Storage
 
-- T3 Code is pinned to official release **v0.1.11** from
-  [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases).
-- `docker.io/library/node:24.22.1-bookworm` provides Node, npm, Git, Bash, and curl/tar tools.
-- The `install-runtime` init container downloads the official `t3-0.1.11-linux-<arch>.tar.gz`
-  archive (supporting both x86-64 and ARM64), verifies its pinned SHA-256 checksum, and unpacks
-  the self-contained binary and web UI assets onto a pod-local `emptyDir` at `/opt/t3code`. Every
-  new pod needs Internet access to install the runtime. Upgrade through Git by updating
-  `T3CODE_VERSION` and the matching SHA-256 checksums in `install-runtime.sh`.
+- T3 Code is built into `ghcr.io/juftin/home-ops/t3code` (from `docker/t3code/Dockerfile`), based
+  on `docker.io/library/node:24.22.1-bookworm` with official release **v0.1.11** from
+  [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases) unpacked at `/opt/t3code`
+  (verified via pinned SHA-256 checksums for x86-64 and ARM64), Chromium's required shared
+  libraries and Liberation fonts baked in, and the shared coding CLIs baked into
+  `/opt/agent-tools/bin`. Upgrade through Git by updating `T3CODE_VERSION` and the matching
+  SHA-256 checksums in `docker/t3code/Dockerfile`.
 - The app container runs `/opt/t3code/t3 serve` via `start.sh` with `workingDir: /workspace`,
-  listening on `0.0.0.0:3773` with `T3CODE_HOME=/home/node/.t3` and
-  `T3CODE_TELEMETRY_ENABLED=false`. `start.sh` redacts the startup administrative pairing
-  token/URL/QR block from stdout so Alloy/Loki never retain live pairing credentials (generate
-  one-time pairing links on demand with `t3 auth pairing create`).
+  listening on `0.0.0.0:3773` with `T3CODE_HOME=/home/node/.t3`,
+  `T3CODE_SERVER_BROWSER_SANDBOX=0`, and `T3CODE_TELEMETRY_ENABLED=false`. `start.sh` redacts
+  the startup administrative pairing token/URL/QR block from stdout so Alloy/Loki never retain
+  live pairing credentials (generate one-time pairing links on demand with
+  `t3 auth pairing create`).
 - A 10 GiB `node-local` home PVC persists `/home/node` (matching UID 1000's `/etc/passwd` home so
   OpenSSH and Git over SSH persist `.ssh` cleanly): T3 Code's SQLite database, pairing state,
-  default managed worktrees (`/home/node/.t3/worktrees`), coding tools (`/home/node/.local`),
+  default managed worktrees (`/home/node/.t3/worktrees`), user-installed tools (`/home/node/.local`),
   provider credentials, and dotfiles.
+- A 512 MiB memory-backed `emptyDir` is mounted at `/dev/shm` for headless Chromium preview tabs.
 - A 20 GiB `node-local` workspace PVC persists `/workspace` for Git repositories. To store T3 Code
   managed Git worktrees on this larger volume instead of `/home/node/.t3/worktrees`, set
   **Worktrees directory** to `/workspace/worktrees` in T3 Code Settings.
@@ -78,20 +79,23 @@ Because the pod runs unprivileged without user namespaces:
 - **Codex**: Codex's Supervised and Auto sandboxes require unprivileged user namespaces. Use
   **Full access** (T3 Code's default for new threads), relying on the pod and Cilium network policy
   as the isolation boundary.
-- **Built-in browser**: T3 Code's optional built-in browser requires Chromium system libraries and
-  user namespaces that are intentionally omitted from the `node:24.22.1-bookworm` base image.
+- **Built-in browser**: The Chromium shared libraries and fonts required by `t3 browser setup` are
+  baked into `ghcr.io/juftin/home-ops/t3code`, a 512 MiB `/dev/shm` memory volume is mounted for
+  Chromium renderers, and `T3CODE_SERVER_BROWSER_SANDBOX=0` disables Chrome's user-namespace
+  sandbox so headless preview tabs run under `RuntimeDefault` seccomp.
 
 ## Coding Tools and Provider Setup
 
-The `install-agents` init container runs the shared
-[agent-tools installer](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh), installing or
-upgrading Codex, Claude Code, Antigravity (`agy`), GitHub CLI (`gh`), `uv`, and Spec Kit
-(`specify`) under `/home/node/.local` and syncing agent configuration from `jufty-bot/dotfiles`.
+Codex, Claude Code, Antigravity (`agy`), GitHub CLI (`gh`), `uv`, and Spec Kit (`specify`) are
+baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/t3code`. The `install-agents`
+init container runs the shared
+[agent-tools dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
+to sync agent configuration from `jufty-bot/dotfiles` into `/home/node` and verify all CLIs are
+available.
 
-Check installation logs and versions:
+Check initialization logs and versions:
 
 ```bash
-kubectl logs -n t3code deployment/t3code -c install-runtime
 kubectl logs -n t3code deployment/t3code -c install-agents
 kubectl exec -n t3code deployment/t3code -c app -- t3 --version
 kubectl exec -n t3code deployment/t3code -c app -- codex --version

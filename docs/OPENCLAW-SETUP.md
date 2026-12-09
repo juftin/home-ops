@@ -41,13 +41,13 @@ Do not disable device authentication to bypass pairing. See the official
 
 ## Coding Agents and GitHub CLI
 
-The `install-agents` init container runs the same
-[shared installer](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh) as Paseo. It installs
-or upgrades Codex, Claude Code, Antigravity (`agy`), the GitHub CLI (`gh`), uv, and Spec Kit (`specify`) on each pod start,
-and syncs agent configuration from `jufty-bot/dotfiles`.
-Tools live in `/home/node/.local` on the existing home PVC; `/home/node/.local/bin` is in the gateway's
-`PATH`. A failed upgrade reuses a working installed version; a failed first installation blocks startup.
-The script is supplied by the `agent-tools` ConfigMap, whose changes trigger a restart through Reloader.
+Codex, Claude Code, Antigravity (`agy`), the GitHub CLI (`gh`), uv, and Spec Kit (`specify`) are
+baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/openclaw`. The `install-agents`
+init container runs the
+[shared dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
+from the `agent-tools` ConfigMap to sync agent configuration from `jufty-bot/dotfiles` into
+`/home/node` and verify all baked-in CLIs. Changes to the `agent-tools` ConfigMap trigger a restart
+through Reloader.
 
 Check installation and tool availability:
 
@@ -73,7 +73,8 @@ Installing these CLIs makes them available to agent tools; configure OpenClaw's 
 
 ## Storage and Runtime
 
-- The official image is pinned to `ghcr.io/openclaw/openclaw:2026.10.1`.
+- The deployment uses `ghcr.io/juftin/home-ops/openclaw` (built from `docker/openclaw/Dockerfile`
+  on top of `ghcr.io/openclaw/openclaw`).
 - One replica uses `Recreate` and a 10 GiB `node-local` PVC mounted at `/home/node`.
   This persists `.openclaw` state, workspace files, and `.config/openclaw` provider credentials.
 - The container runs as UID/GID 1000, with no Kubernetes service account token or elevated privileges.

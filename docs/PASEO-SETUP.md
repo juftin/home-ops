@@ -19,17 +19,14 @@ the Secret exists. Reloader restarts the pod when the password changes.
 
 ## Provider Setup
 
-The [official image](https://paseo.sh/docs/docker) includes Paseo and Git, but no agent CLIs.
-An init container installs Codex (`@openai/codex`), Claude Code (`@anthropic-ai/claude-code`),
-Antigravity (`agy`), the GitHub CLI (`gh`), uv, and Spec Kit (`specify`) into `/home/paseo/.local` before the daemon starts,
-and syncs agent configuration from `jufty-bot/dotfiles`.
-It runs the [shared installer](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
-from the `agent-tools` ConfigMap, also used by OpenClaw. Reloader restarts both deployments
-when this ConfigMap changes; each app retains its own tools and credentials on its own PVC.
-Every pod start attempts to upgrade all tools to their latest release. If an upgrade fails, a
-working installed version is reused; a failed first installation prevents startup. All CLIs must
-pass their version checks before Paseo starts. The home PVC and `/home/paseo/.local/bin` in `PATH`
-keep the tools available across pod recreation.
+The custom `ghcr.io/juftin/home-ops/paseo` image (from `docker/paseo/Dockerfile`) layers Codex
+(`@openai/codex`), Claude Code (`@anthropic-ai/claude-code`), Antigravity (`agy`), the GitHub CLI
+(`gh`), uv, and Spec Kit (`specify`) into `/opt/agent-tools/bin` on top of the
+[official Paseo image](https://paseo.sh/docs/docker). An init container runs the
+[shared dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
+from the `agent-tools` ConfigMap to sync agent configuration from `jufty-bot/dotfiles` into
+`/home/paseo` and verify all baked-in CLIs before the daemon starts. Reloader restarts consumers
+when this ConfigMap changes; each app retains its own credentials and state on its own PVC.
 
 Check installation logs and versions:
 

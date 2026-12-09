@@ -39,10 +39,10 @@ async function refreshChecksums(repository) {
     }
 
     const app = releasePin?.app ?? "herdr";
-    const path = `kubernetes/workloads/apps/${app}/install-runtime.sh`;
+    const path = `docker/${app}/Dockerfile`;
     const installer = await readFile(path, "utf8");
     const versionVariable = releasePin?.versionVariable ?? "OVIS_VERSION";
-    const version = installer.match(new RegExp(`^${versionVariable}=([0-9]+\\.[0-9]+\\.[0-9]+)$`, "m"))?.[1];
+    const version = installer.match(new RegExp(`^ARG ${versionVariable}=([0-9]+\\.[0-9]+\\.[0-9]+)$`, "m"))?.[1];
     if (!version) {
         throw new Error(`Missing numeric ${versionVariable} in ${path}`);
     }
@@ -83,11 +83,11 @@ async function refreshChecksums(repository) {
 
     let updatedInstaller = installer;
     for (const [variable, checksum] of Object.entries(checksums)) {
-        const assignment = new RegExp(`^${variable}=[a-f0-9]{64}$`, "gm");
+        const assignment = new RegExp(`^ARG ${variable}=[a-f0-9]{64}$`, "gm");
         if ([...installer.matchAll(assignment)].length !== 1) {
-            throw new Error(`Expected one ${variable} assignment in ${path}`);
+            throw new Error(`Expected one ARG ${variable} assignment in ${path}`);
         }
-        updatedInstaller = updatedInstaller.replace(assignment, `${variable}=${checksum}`);
+        updatedInstaller = updatedInstaller.replace(assignment, `ARG ${variable}=${checksum}`);
     }
     if (updatedInstaller !== installer) {
         await writeFile(path, updatedInstaller);
