@@ -15,23 +15,20 @@ controllers:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
-      install-runtime:
+      install-agents:
         image: &image
-          repository: docker.io/library/node
-          tag: 24.22.1-bookworm
-        command: [/bin/bash, /opt/t3code-scripts/install-runtime.sh]
+          repository: ghcr.io/juftin/home-ops/t3code
+          tag: latest
+          pullPolicy: Always
+        env:
+          HOME: /home/node
+          NPM_CONFIG_PREFIX: /home/node/.local
+          PATH: &path /opt/t3code:/opt/agent-tools/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        command: [/bin/bash, /opt/agent-tools-scripts/install-agents.sh]
         securityContext: &containerSecurity
           readOnlyRootFilesystem: false
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
-      install-agents:
-        image: *image
-        env:
-          HOME: /home/node
-          NPM_CONFIG_PREFIX: /home/node/.local
-          PATH: &path /opt/t3code:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-        command: [/bin/bash, /opt/agent-tools/install-agents.sh]
-        securityContext: *containerSecurity
     containers:
       agentsview:
         image:
@@ -75,6 +72,7 @@ controllers:
           T3CODE_HOME: /home/node/.t3
           T3CODE_HOST: 0.0.0.0
           T3CODE_PORT: &port 3773
+          T3CODE_SERVER_BROWSER_SANDBOX: "0"
           T3CODE_TELEMETRY_ENABLED: "false"
         envFrom:
           - secretRef:
@@ -126,14 +124,6 @@ service:
       http:
         port: *port
 persistence:
-  runtime:
-    type: emptyDir
-    advancedMounts:
-      t3code:
-        app:
-          - path: /opt/t3code
-        install-runtime:
-          - path: /opt/t3code
   scripts:
     type: configMap
     name: t3code-scripts
@@ -142,17 +132,22 @@ persistence:
         app:
           - path: /opt/t3code-scripts
             readOnly: true
-        install-runtime:
-          - path: /opt/t3code-scripts
-            readOnly: true
   agent-tools:
     type: configMap
     name: agent-tools
     advancedMounts:
       t3code:
         install-agents:
-          - path: /opt/agent-tools
+          - path: /opt/agent-tools-scripts
             readOnly: true
+  shm:
+    type: emptyDir
+    medium: Memory
+    sizeLimit: 512Mi
+    advancedMounts:
+      t3code:
+        app:
+          - path: /dev/shm
   tmp:
     type: emptyDir
     globalMounts:
