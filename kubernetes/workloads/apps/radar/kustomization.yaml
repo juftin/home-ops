@@ -4,7 +4,7 @@ namespace: radar
 helmCharts:
   - name: radar
     repo: https://skyhook-io.github.io/helm-charts
-    version: 1.23.0
+    version: 1.23.1
     releaseName: radar
     namespace: radar
     includeCRDs: true
