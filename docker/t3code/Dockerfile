@@ -2,9 +2,9 @@
 FROM docker.io/library/node:24.22.1-bookworm
 
 # renovate: datasource=github-releases depName=pingdotgg/t3code
-ARG T3CODE_VERSION=0.1.11
-ARG T3CODE_X64_SHA256=2b691c07f5bcb5adea4a863d5324aae7db21bd6d82280cec7787836dcaa013e1
-ARG T3CODE_ARM64_SHA256=7d90a5af032fe0988a616403e0f51a6cb68eff7ed7a84bc40999cc3997dffd71
+ARG T3CODE_VERSION=0.1.15
+ARG T3CODE_X64_SHA256=ea80913cdfb6c823614cac110dc86b32dc7a9fb3369cedacea029ef08414e7a4
+ARG T3CODE_ARM64_SHA256=e7dc5bb8d5fd0059fbca314810fd12e5e42b65f4222514059e6cd1b8c4670015
 
 # System libraries and fonts required by T3 Code's headless Chromium preview browser
 # (matches `t3 browser setup`).
