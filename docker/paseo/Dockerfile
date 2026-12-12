@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM ghcr.io/getpaseo/paseo:0.17.3
+FROM ghcr.io/getpaseo/paseo:0.21.1
 
 USER root
 
