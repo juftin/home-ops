@@ -1,6 +1,6 @@
 fullnameOverride: camply
 image:
-  tag: latest
+  tag: latest-push-bridge
 annotations:
   reloader.stakater.com/auto: "true"
 database:
@@ -12,7 +12,10 @@ env:
   CAMPLY_NTFY_PUBLISH_URL: http://ntfy.ntfy.svc.cluster.local:8080
   CAMPLY_CORS_ORIGINS: '["https://camply.rocks"]'
   CAMPLY_SESSION_MAX_AGE: "43200"
+  CAMPLY_PUSH_BRIDGE_ORIGIN: https://camply.rocks
+  CAMPLY_PUSH_BRIDGE_ANDROID_APP_ID: "1:985931614173:android:e33d6e0104c192077cd834"
 backend:
+  firebaseCredentialsSecret: camply-home-ops
   env:
     CAMPLY_LOGIN_USERNAME:
       valueFrom:
