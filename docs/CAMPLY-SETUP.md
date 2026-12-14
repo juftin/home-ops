@@ -23,6 +23,7 @@ configured directly in `values.yaml` and served to the frontend via `/api/auth-c
 - **Custom Domain**: `auth.camply.rocks` (Auth0 tenant `dev-uglxu0enostnf2i6.us.auth0.com`)
 - **API Identifier (Audience)**: `https://api.camply.rocks` (RS256, **Allow Offline Access** enabled)
 - **SPA Application**: `aMv3RetG52nImpHgChpg0YY5Ufmcn9YY` (**Refresh Token Rotation** and **Reuse Detection** enabled; Allowed Callback URLs `https://camply.rocks/`, `https://camply.rocks`; Allowed Logout URLs `https://camply.rocks`, `https://camply.rocks/`; Allowed Web Origins `https://camply.rocks`)
+- **Native Mobile Application**: `hzAXabTcyi4gWS0ISe870Abi0St5XA6D` (`CAMPLY_AUTH0_MOBILE_CLIENT_ID`; Allowed Callback & Logout URLs `com.juftin.camply://auth/callback`; Allowed Origins `https://localhost`, `capacitor://localhost`)
 
 New Auth0 accounts must have a verified email address and require admin approval (`is_invited`) before
 creating or managing scans.
