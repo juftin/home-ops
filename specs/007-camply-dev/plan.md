@@ -9,4 +9,4 @@ Run the normal PR checks before merging each digest update. A digest update chan
 both the workload image and the chart's migration Job name.
 
 Verify the rendered workloads and route locally. After merge, check the public API and
-Pages-origin requests before changing the Wrangler API origin in Camply Web.
+Pages-origin requests before setting the Wrangler preview API origin in Camply Web.

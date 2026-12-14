@@ -16,12 +16,12 @@ Renovate tracks the digest of the `latest` image published from Camply Web's `ma
 digest PR passes checks and merges, Argo CD syncs the new image and runs the matching migration
 Job.
 
-Before switching Cloudflare Pages, verify that `https://camply.juftin.dev/api/health` returns
-200 and that a request from `https://camply-81r.pages.dev` passes CORS. Set
-`CAMPLY_API_ORIGIN` to `https://camply.juftin.dev` in Camply Web's
+Cloudflare Pages preview deployments use `env.preview.vars.CAMPLY_API_ORIGIN` in Camply Web's
 [`src/frontend/wrangler.jsonc`](https://github.com/juftin/camply-web/blob/main/src/frontend/wrangler.jsonc).
-After redeploying Pages, test `/api/health` and session login from the Pages URL. The dev
-origin also trusts branch and deployment subdomains of `camply-81r.pages.dev`.
+Set that preview binding to `https://camply.juftin.dev`. The top-level `vars.CAMPLY_API_ORIGIN`
+binding serves production Pages from `https://camply.rocks`. The dev origin trusts branch and
+deployment subdomains of `camply-81r.pages.dev`. After deploying a preview, test
+`/api/health` and session login from the preview URL.
 
 ## Credentials (1Password)
 
