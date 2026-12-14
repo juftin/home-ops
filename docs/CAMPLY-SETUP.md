@@ -20,7 +20,7 @@ Authentication uses `CAMPLY_AUTH_MODE: auth0` with `CAMPLY_INVITE_ONLY: "true"`.
 SPA settings (`CAMPLY_AUTH0_DOMAIN`, `CAMPLY_AUTH0_AUDIENCE`, `CAMPLY_AUTH0_CLIENT_ID`) are
 configured directly in `values.yaml` and served to the frontend via `/api/auth-config`:
 
-- **Tenant Domain**: `dev-uglxu0enostnf2i6.us.auth0.com`
+- **Custom Domain**: `auth.camply.rocks` (Auth0 tenant `dev-uglxu0enostnf2i6.us.auth0.com`)
 - **API Identifier (Audience)**: `https://api.camply.rocks` (RS256, **Allow Offline Access** enabled)
 - **SPA Application**: `aMv3RetG52nImpHgChpg0YY5Ufmcn9YY` (**Refresh Token Rotation** and **Reuse Detection** enabled; Allowed Callback URLs `https://camply.rocks/`, `https://camply.rocks`; Allowed Logout URLs `https://camply.rocks`, `https://camply.rocks/`; Allowed Web Origins `https://camply.rocks`)
 
