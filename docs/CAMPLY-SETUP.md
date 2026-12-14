@@ -10,14 +10,22 @@ Create a **Secure Note** or **Login** item named `camply-home-ops` in the 1Passw
 
 - **Title**: `camply-home-ops`
 - **POSTGRES_PASSWORD**: Strong generated password for the PostgreSQL database
-- **CAMPLY_SESSION_SECRET**: Random secret string (at least 32 characters) for session signing
-- **CAMPLY_LOGIN_USERNAME**: Username for in-app session login (e.g. `admin` or your personal username)
-- **CAMPLY_LOGIN_PASSWORD**: Password for in-app session login
 
-Authentication uses `CAMPLY_AUTH_MODE: session`. Log in with your configured `CAMPLY_LOGIN_USERNAME` and `CAMPLY_LOGIN_PASSWORD`.
-
-External Secrets synchronizes these values into `camply-home-ops` in the `camply` namespace.
+External Secrets synchronizes this value into `camply-home-ops` in the `camply` namespace.
 Reloader automatically restarts the deployments when secrets change in 1Password.
+
+## Authentication (Auth0)
+
+Authentication uses `CAMPLY_AUTH_MODE: auth0` with `CAMPLY_INVITE_ONLY: "true"`. The public Auth0
+SPA settings (`CAMPLY_AUTH0_DOMAIN`, `CAMPLY_AUTH0_AUDIENCE`, `CAMPLY_AUTH0_CLIENT_ID`) are
+configured directly in `values.yaml` and served to the frontend via `/api/auth-config`:
+
+- **Tenant Domain**: `dev-uglxu0enostnf2i6.us.auth0.com`
+- **API Identifier (Audience)**: `https://api.camply.rocks` (RS256, **Allow Offline Access** enabled)
+- **SPA Application**: `aMv3RetG52nImpHgChpg0YY5Ufmcn9YY` (**Refresh Token Rotation** and **Reuse Detection** enabled; Allowed Callback URLs `https://camply.rocks/`, `https://camply.rocks`; Allowed Logout URLs `https://camply.rocks`, `https://camply.rocks/`; Allowed Web Origins `https://camply.rocks`)
+
+New Auth0 accounts must have a verified email address and require admin approval (`is_invited`) before
+creating or managing scans.
 
 ## ntfy Notifications
 
@@ -86,7 +94,7 @@ allowing graceful connection draining before Kubernetes sends SIGTERM.
 
 - **Public Route**: Exposes `camply.rocks` through Cloudflare Tunnel and the `envoy-external`
   Gateway. Public traffic reaches the application directly, using Camply's application-level
-  authentication (session login or open access). The Cloudflare Tunnel routes traffic matching
+  Auth0 authentication with invite-only access. The Cloudflare Tunnel routes traffic matching
   `*.${SECRET_DOMAIN}` directly to `envoy-external`.
 - The HTTPRoute directs `/api` traffic to `camply-backend:8000` and all other traffic (`/`) to `camply-frontend:8080`.
 

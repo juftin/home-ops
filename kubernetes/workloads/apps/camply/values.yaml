@@ -6,29 +6,15 @@ annotations:
 database:
   existingSecret: camply-home-ops
 env:
-  CAMPLY_AUTH_MODE: session
+  CAMPLY_AUTH_MODE: auth0
+  CAMPLY_INVITE_ONLY: "true"
+  CAMPLY_AUTH0_DOMAIN: dev-uglxu0enostnf2i6.us.auth0.com
+  CAMPLY_AUTH0_AUDIENCE: https://api.camply.rocks
+  CAMPLY_AUTH0_CLIENT_ID: aMv3RetG52nImpHgChpg0YY5Ufmcn9YY
   CAMPLY_APP_URL: https://camply.rocks
   CAMPLY_NTFY_SUBSCRIPTION_URL: https://ntfy.camply.rocks
   CAMPLY_NTFY_PUBLISH_URL: http://ntfy.ntfy.svc.cluster.local:8080
   CAMPLY_CORS_ORIGINS: '["https://camply.rocks"]'
-  CAMPLY_SESSION_MAX_AGE: "43200"
-backend:
-  env:
-    CAMPLY_LOGIN_USERNAME:
-      valueFrom:
-        secretKeyRef:
-          name: camply-home-ops
-          key: CAMPLY_LOGIN_USERNAME
-    CAMPLY_LOGIN_PASSWORD:
-      valueFrom:
-        secretKeyRef:
-          name: camply-home-ops
-          key: CAMPLY_LOGIN_PASSWORD
-    CAMPLY_SESSION_SECRET:
-      valueFrom:
-        secretKeyRef:
-          name: camply-home-ops
-          key: CAMPLY_SESSION_SECRET
 worker:
   resources:
     requests:
