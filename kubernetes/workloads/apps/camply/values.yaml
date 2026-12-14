@@ -12,6 +12,7 @@ env:
   CAMPLY_AUTH0_AUDIENCE: https://api.camply.rocks
   CAMPLY_AUTH0_CLIENT_ID: aMv3RetG52nImpHgChpg0YY5Ufmcn9YY
   CAMPLY_AUTH0_MOBILE_CLIENT_ID: hzAXabTcyi4gWS0ISe870Abi0St5XA6D
+  CAMPLY_ADMIN_EMAIL: juftin@gmail.com
   CAMPLY_APP_URL: https://camply.rocks
   CAMPLY_NTFY_SUBSCRIPTION_URL: https://ntfy.camply.rocks
   CAMPLY_NTFY_PUBLISH_URL: http://ntfy.ntfy.svc.cluster.local:8080
