@@ -12,7 +12,11 @@ env:
   CAMPLY_CORS_ORIGIN_REGEX: '^https://(?:[a-z0-9-]+\.)?camply-81r\.pages\.dev$'
 backend:
   env:
-    CAMPLY_LOGIN_USERNAME: admin
+    CAMPLY_LOGIN_USERNAME:
+      valueFrom:
+        secretKeyRef:
+          name: camply-dev-login
+          key: CAMPLY_LOGIN_USERNAME
     CAMPLY_LOGIN_PASSWORD:
       valueFrom:
         secretKeyRef:

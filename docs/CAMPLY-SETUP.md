@@ -11,17 +11,17 @@ existing Cloudflare Tunnel wildcard and external Envoy Gateway. It has its own P
 Valkey, and Prometheus volumes. External Secrets generates the database password, session
 signing key, and `admin` login password once and stores them in the `camply-dev` Secret in
 the `camply-dev` namespace. Keep that Secret with the persistent database during recovery.
+The `camply-dev-login` ExternalSecret supplies the session login username.
 
 Renovate tracks the digest of the `latest` image published from Camply Web's `main`. After the
 digest PR passes checks and merges, Argo CD syncs the new image and runs the matching migration
 Job.
 
-Before switching Cloudflare Pages, verify that `https://camply.juftin.dev/api/health` returns
-200 and that a request from `https://camply-81r.pages.dev` passes CORS. Set
-`CAMPLY_API_ORIGIN` to `https://camply.juftin.dev` in Camply Web's
+Cloudflare Pages uses `vars.CAMPLY_API_ORIGIN` in Camply Web's
 [`src/frontend/wrangler.jsonc`](https://github.com/juftin/camply-web/blob/main/src/frontend/wrangler.jsonc).
-After redeploying Pages, test `/api/health` and session login from the Pages URL. The dev
-origin also trusts branch and deployment subdomains of `camply-81r.pages.dev`.
+The `https://camply.juftin.dev` binding applies to the main Pages site and PR previews.
+The dev origin trusts `camply-81r.pages.dev` and its branch and deployment subdomains.
+After deploying to Pages, test `/api/health` and session login from the Pages URL.
 
 ## Credentials (1Password)
 
