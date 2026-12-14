@@ -72,6 +72,7 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 | -------------- | -------------- |
 | `agentsview`   | `agentsview`   |
 | `camply`       | `camply`       |
+| `camply-dev`   | `camply-dev`   |
 | `echo`         | `echo`         |
 | `herdr`        | `herdr`        |
 | `agent-tools`  | `agent-tools`  |
@@ -88,6 +89,8 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
 Camply keeps its frontend, API, workers, database, cache, and Prometheus in `camply`.
+The development deployment has its own stack and data in `camply-dev` and serves
+`camply.juftin.dev` through `envoy-external`.
 Shared Gateways (`envoy-external`, `envoy-internal`) stay in `network`; Pomerium runs in `pomerium`
 (deployed via `kubernetes/workloads/network/pomerium/`) and enforces Google SSO and `Admins`/`Users`
 authorization across protected `Ingress` routes.

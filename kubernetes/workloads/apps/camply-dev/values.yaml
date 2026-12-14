@@ -1,0 +1,53 @@
+fullnameOverride: camply-dev
+image:
+  # renovate: ghcr.io/juftin/camply-web:latest
+  digest: sha256:1d9714b3ccdc29ada5a0a5843b5dc36bbfd4121b7cbd9ba15964bcf22fd8442d
+database:
+  existingSecret: camply-dev
+env:
+  CAMPLY_AUTH_MODE: session
+  CAMPLY_INVITE_ONLY: "true"
+  CAMPLY_APP_URL: https://camply.juftin.dev
+  CAMPLY_CORS_ORIGINS: '["https://camply.juftin.dev"]'
+  CAMPLY_CORS_ORIGIN_REGEX: '^https://(?:[a-z0-9-]+\.)?camply-81r\.pages\.dev$'
+backend:
+  env:
+    CAMPLY_LOGIN_USERNAME: admin
+    CAMPLY_LOGIN_PASSWORD:
+      valueFrom:
+        secretKeyRef:
+          name: camply-dev
+          key: CAMPLY_LOGIN_PASSWORD
+    CAMPLY_SESSION_SECRET:
+      valueFrom:
+        secretKeyRef:
+          name: camply-dev
+          key: CAMPLY_SESSION_SECRET
+postgresql:
+  persistence:
+    storageClass: node-local
+    size: 5Gi
+    annotations: &keep-pvc
+      argocd.argoproj.io/sync-options: Prune=false,Delete=false
+valkey:
+  persistence:
+    storageClass: node-local
+    size: 1Gi
+    annotations: *keep-pvc
+prometheus:
+  persistence:
+    storageClass: node-local
+    size: 2Gi
+    annotations: *keep-pvc
+route:
+  enabled: true
+  hostnames:
+    - camply.juftin.dev
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-external
+      namespace: network
+      sectionName: https
+tests:
+  enabled: false
