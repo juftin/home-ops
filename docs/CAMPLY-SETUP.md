@@ -47,11 +47,19 @@ Frontend, API, worker, beat, and migration Job containers use the versioned `ghc
   availability searches. `camply serve worker` defaults to this queue and concurrency 4.
 - **Beat** (`camply-beat`): Singleton scheduler running `camply serve beat --sync-providers` with `Recreate`
   strategy, enqueuing an initial provider catalog sync before starting periodic schedules.
-- **Database** (`camply-postgresql`): PostgreSQL 17 attached to persistent volume claim `camply-db-data` (10Gi `node-local`).
-- **Cache/Broker** (`camply-valkey`): Valkey instance serving as Celery message broker and result backend, attached to `camply-valkey-data` (2Gi).
-- **Monitoring** (`camply-prometheus`): Isolated Prometheus instance attached to `camply-prometheus-data` (5Gi), scraping backend and worker metrics to power Camply's built-in Admin Trends dashboard.
+- **Database** (`camply-postgresql`): PostgreSQL 17 attached to persistent volume claim `camply-db-data-longhorn` (10Gi `longhorn`, 3 replicas across nodes).
+- **Cache/Broker** (`camply-valkey`): Valkey instance serving as Celery message broker and result backend, attached to `camply-valkey-data-longhorn` (2Gi `longhorn`).
+- **Monitoring** (`camply-prometheus`): Isolated Prometheus instance attached to `camply-prometheus-data-longhorn` (5Gi `longhorn`), scraping backend and worker metrics to power Camply's built-in Admin Trends dashboard.
 
-The three volume claims (`camply-db-data`, `camply-valkey-data`, and `camply-prometheus-data`) are declared statically in `pvc.yaml` with `argocd.argoproj.io/sync-options: Prune=false` and `helm.sh/resource-policy: keep` so that ArgoCD automated pruning never destroys application state across chart updates.
+The three volume claims (`camply-db-data-longhorn`, `camply-valkey-data-longhorn`, and `camply-prometheus-data-longhorn`) are declared statically in `pvc.yaml` with `argocd.argoproj.io/sync-options: Prune=false` and `helm.sh/resource-policy: keep` so that ArgoCD automated pruning never destroys application state across chart updates. All three volumes inherit Longhorn's `default` recurring snapshot schedule (`snapshot-6h`, `snapshot-daily`, and `snapshot-cleanup` in `longhorn-system`).
+
+### Migrating PVCs from `node-local` to Longhorn
+
+Because Kubernetes `PersistentVolumeClaim.spec.storageClassName` is immutable, migrating from the original `node-local` claims (`camply-db-data`, `camply-valkey-data`, `camply-prometheus-data`) uses new `-longhorn` PVC names. Before switching `values.yaml` (or before merging to `main`):
+
+1. Pre-provision the three `-longhorn` PVCs in `camply` (from `kubernetes/workloads/apps/camply/pvc.yaml`) before merging `values.yaml`. Because `longhorn` uses `volumeBindingMode: Immediate`, Longhorn binds all three claims across nodes without interrupting the running `node-local` pods.
+2. Back up PostgreSQL cleanly (`kubectl exec -n camply deploy/camply-postgresql -- pg_dumpall -U camply > camply-pg.sql`), temporarily disable ArgoCD auto-sync on `camply` (otherwise `selfHeal: true` will scale Deployments back up), pause the Camply Deployments (`camply-backend`, `camply-worker`, `camply-beat`, `camply-postgresql`, `camply-valkey`, `camply-prometheus`), and copy the data from `camply-db-data`, `camply-valkey-data`, and `camply-prometheus-data` into `camply-db-data-longhorn`, `camply-valkey-data-longhorn`, and `camply-prometheus-data-longhorn`.
+3. Re-enable auto-sync and merge/sync `camply` in ArgoCD so `values.yaml` mounts the `-longhorn` claims (`Prune=false` preserves the original `node-local` PVCs until you verify everything and delete them manually; they will show as Orphaned Resources in ArgoCD until deleted).
 
 ## Migration Startup Barrier
 

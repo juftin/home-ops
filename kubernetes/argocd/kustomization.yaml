@@ -4,4 +4,5 @@ namespace: argocd
 resources:
   - ./appproject.yaml
   - ./appproject-kube-system.yaml
+  - ./appproject-longhorn-system.yaml
   - ./applicationset.yaml

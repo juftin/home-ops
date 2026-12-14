@@ -1,3 +1,5 @@
+preUpgradeChecker:
+  jobEnabled: false
 defaultSettings:
   defaultDataPath: /var/mnt/storage/longhorn
   defaultReplicaCount: 3

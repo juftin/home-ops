@@ -48,13 +48,13 @@ beat:
       memory: 1Gi
 postgresql:
   persistence:
-    existingClaim: camply-db-data
+    existingClaim: camply-db-data-longhorn
 valkey:
   persistence:
-    existingClaim: camply-valkey-data
+    existingClaim: camply-valkey-data-longhorn
 prometheus:
   persistence:
-    existingClaim: camply-prometheus-data
+    existingClaim: camply-prometheus-data-longhorn
 route:
   enabled: true
   hostnames:

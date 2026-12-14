@@ -28,13 +28,13 @@ ______________________________________________________________________
 
 ## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f331/512.gif" alt="🌱" width="20" height="20"> Kubernetes
 
-The cluster runs on bare metal with [Talos Linux](https://www.talos.dev/) managed via [talhelper](https://budimanjojo.github.io/talhelper/) (see [Talos & Node Provisioning](docs/TALOS.md)) and bootstrapped with Helmfile (see [Cluster Bootstrap](docs/BOOTSTRAP.md)). Workloads use node-local NVMe storage backed by `local-path-provisioner` and `VolSync`.
+The cluster runs on bare metal with [Talos Linux](https://www.talos.dev/) managed via [talhelper](https://budimanjojo.github.io/talhelper/) (see [Talos & Node Provisioning](docs/TALOS.md)) and bootstrapped with Helmfile (see [Cluster Bootstrap](docs/BOOTSTRAP.md)). Workloads use node-local NVMe storage (`local-path-provisioner`) and replicated distributed storage ([Longhorn](https://longhorn.io/)).
 
 ### Core Components
 
 - **Networking**: [Cilium](https://github.com/cilium/cilium) provides eBPF networking, Hubble observability, and `CiliumNetworkPolicy` workload isolation. [Envoy Gateway](https://github.com/envoyproxy/gateway) implements the Kubernetes Gateway API for public (`envoy-external`) and internal (`envoy-internal`) HTTP routing. [cloudflared](https://github.com/cloudflare/cloudflared) exposes public routes through a Cloudflare Tunnel, [ExternalDNS](https://github.com/kubernetes-sigs/external-dns) manages public Cloudflare DNS, [k8s-gateway](https://github.com/k8s-gateway/k8s-gateway) resolves internal LAN routes, and [Tailscale](https://tailscale.com/) provides private tailnet HTTPS access (see [Tailscale setup](docs/TAILSCALE-SETUP.md)).
 - **Identity & Security**: [Pomerium](https://www.pomerium.com/) fronts protected endpoints with Google SSO and `Admins`/`Users` authorization policies (see [Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md)). [cert-manager](https://github.com/cert-manager/cert-manager) issues TLS certificates. [External Secrets Operator](https://github.com/external-secrets/external-secrets) syncs app secrets from [1Password](https://1password.com/), while [SOPS](https://github.com/getsops/sops) with [age](https://github.com/FiloSottile/age) encrypts cluster bootstrap and shared secrets committed to Git.
-- **Storage & Data Protection**: [local-path-provisioner](https://github.com/rancher/local-path-provisioner) provisions node-local NVMe PersistentVolumes, [snapshot-controller](https://github.com/kubernetes-csi/external-snapshotter) provides CSI `VolumeSnapshot` support, and [VolSync](https://volsync.readthedocs.io/) handles asynchronous PVC backups.
+- **Storage & Data Protection**: [Longhorn](https://longhorn.io/) provides cross-node replicated block storage and recurring snapshots, [local-path-provisioner](https://github.com/rancher/local-path-provisioner) provisions node-local NVMe PersistentVolumes, [snapshot-controller](https://github.com/kubernetes-csi/external-snapshotter) provides CSI `VolumeSnapshot` support, and [VolSync](https://volsync.readthedocs.io/) handles asynchronous PVC backups.
 - **Observability**: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) runs Prometheus (30-day retention), Alertmanager (Slack notifications), and Grafana. [Loki](https://grafana.com/oss/loki/) stores pod logs for 7 days shipped by [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/), [metrics-server](https://github.com/kubernetes-sigs/metrics-server) supplies resource metrics, and [Radar](https://github.com/skyhook-io/radar) provides cluster topology, Hubble traffic, and MCP diagnostics.
 - **Automation & Operations**: [ArgoCD](https://argo-cd.readthedocs.io/) continuously reconciles cluster state from Git with GitHub push webhooks (see [webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md)), [Reloader](https://github.com/stakater/Reloader) restarts workloads on ConfigMap/Secret changes, and [Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh) distributes shared coding-agent CLIs across agent namespaces.
 
@@ -68,7 +68,7 @@ The `ApplicationSet` assigns sync waves by folder so foundational networking, ce
 ```mermaid
 graph TD
     Root["Application: home-ops-root"] --> AppSet["ApplicationSet: home-ops"]
-    AppSet --> W0["Wave 0: kube-system<br/>cilium, coredns, storage, reloader"]
+    AppSet --> W0["Wave 0: kube-system & longhorn-system<br/>cilium, coredns, longhorn, storage, reloader"]
     W0 --> W1["Wave 1: cert-manager & external-secrets<br/>TLS issuers, 1Password ClusterSecretStore"]
     W1 --> W2["Wave 2: network & tailscale<br/>envoy-gateway, pomerium, cloudflared, DNS, tailscale"]
     W2 --> W3["Wave 3: apps/*<br/>one namespace per application"]
@@ -141,7 +141,7 @@ ______________________________________________________________________
 - **[Talos & Node Provisioning](docs/TALOS.md)** — Talos Linux configuration, [provisioning new nodes](docs/TALOS.md#provisioning-a-new-node), upgrades, and decommissioning
 - **[Secrets Management](docs/SECRETS.md)** — 1Password + External Secrets Operator, SOPS + age, and local secret workflows
 - **[Networking & DNS](docs/NETWORKING.md)** — LAN IP allocation, Cilium L2, Envoy Gateway, Cloudflare, `k8s-gateway`, and `cert-manager`
-- **[Storage, Backups & DR](docs/STORAGE-AND-BACKUPS.md)** — `local-path-provisioner`, `snapshot-controller`, VolSync, and cluster disaster recovery
+- **[Storage, Backups & DR](docs/STORAGE-AND-BACKUPS.md)** — Longhorn replicated storage, `local-path-provisioner`, `snapshot-controller`, VolSync, and cluster disaster recovery
 - **[Observability](docs/OBSERVABILITY.md)** — Prometheus, Alertmanager (Slack), Grafana, Loki, Alloy, and Radar
 - **[App Access](docs/APP-ACCESS.md)** — Public, internal, Pomerium OAuth, and Tailscale routing patterns
 - **[Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md)** & **[OIDC Troubleshooting](docs/OIDC-TROUBLESHOOTING.md)** — SSO configuration and debugging
