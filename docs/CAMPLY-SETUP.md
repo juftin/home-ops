@@ -8,10 +8,12 @@ and notification scheduling.
 
 `https://camply.juftin.dev` serves the independent `camply-dev` Helm release through the
 existing Cloudflare Tunnel wildcard and external Envoy Gateway. It has its own PostgreSQL,
-Valkey, and Prometheus volumes. External Secrets generates the database password, session
-signing key, and `admin` login password once and stores them in the `camply-dev` Secret in
+Valkey, and Prometheus volumes. External Secrets generates the database password and session
+signing key once and stores them in the `camply-dev` Secret in
 the `camply-dev` namespace. Keep that Secret with the persistent database during recovery.
-The `camply-dev-login` ExternalSecret supplies the session login username.
+The `camply-dev-login` ExternalSecret supplies the session login username and password from
+the `CAMPLY_LOGIN_USERNAME` and `CAMPLY_LOGIN_PASSWORD` fields on the `camply-home-ops`
+1Password item in the **homelab** vault. Camply used these fields before moving to Auth0.
 
 Renovate tracks the digest of the `latest` image published from Camply Web's `main`. After the
 digest PR passes checks and merges, Argo CD syncs the new image and runs the matching migration

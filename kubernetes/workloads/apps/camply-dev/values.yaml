@@ -20,7 +20,7 @@ backend:
     CAMPLY_LOGIN_PASSWORD:
       valueFrom:
         secretKeyRef:
-          name: camply-dev
+          name: camply-dev-login
           key: CAMPLY_LOGIN_PASSWORD
     CAMPLY_SESSION_SECRET:
       valueFrom:
