@@ -27,6 +27,18 @@
   },
   packageRules: [
     {
+      description: "Deploy Camply Web main builds to camply-dev after CI",
+      matchManagers: ["custom.regex"],
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/juftin/camply-web"],
+      matchFileNames: ["kubernetes/workloads/apps/camply-dev/values.yaml"],
+      matchUpdateTypes: ["digest"],
+      schedule: ["at any time"],
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: false,
+    },
+    {
       description: "Refresh pinned container image checksums with version updates",
       matchManagers: ["custom.regex"],
       matchPackageNames: ["pingdotgg/t3code", "herdrdev/herdr", "devswha/ovis", "rex"],
@@ -149,6 +161,15 @@
     },
   ],
   customManagers: [
+    {
+      description: "Track the Camply development image digest",
+      customType: "regex",
+      managerFilePatterns: ["/^kubernetes/workloads/apps/camply-dev/values\\.yaml$/"],
+      matchStrings: [
+        "# renovate: (?<depName>ghcr\\.io/juftin/camply-web):(?<currentValue>latest)\\n[ \\t]+digest: (?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
     {
       description: "Process annotated dependencies",
       customType: "regex",

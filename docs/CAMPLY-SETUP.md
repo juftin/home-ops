@@ -4,6 +4,25 @@
 `https://camply.rocks` as a public web application with automated campsite search
 and notification scheduling.
 
+## Development deployment
+
+`https://camply.juftin.dev` serves the independent `camply-dev` Helm release through the
+existing Cloudflare Tunnel wildcard and external Envoy Gateway. It has its own PostgreSQL,
+Valkey, and Prometheus volumes. External Secrets generates the database password, session
+signing key, and `admin` login password once and stores them in the `camply-dev` Secret in
+the `camply-dev` namespace. Keep that Secret with the persistent database during recovery.
+
+Renovate tracks the digest of the `latest` image published from Camply Web's `main`. After the
+digest PR passes checks and merges, Argo CD syncs the new image and runs the matching migration
+Job.
+
+Before switching Cloudflare Pages, verify that `https://camply.juftin.dev/api/health` returns
+200 and that a request from `https://camply-81r.pages.dev` passes CORS. Set
+`CAMPLY_API_ORIGIN` to `https://camply.juftin.dev` in Camply Web's
+[`src/frontend/wrangler.jsonc`](https://github.com/juftin/camply-web/blob/main/src/frontend/wrangler.jsonc).
+After redeploying Pages, test `/api/health` and session login from the Pages URL. The dev
+origin also trusts branch and deployment subdomains of `camply-81r.pages.dev`.
+
 ## Credentials (1Password)
 
 Create a **Secure Note** or **Login** item named `camply-home-ops` in the 1Password **homelab** vault:
