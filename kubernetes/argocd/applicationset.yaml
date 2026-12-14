@@ -12,6 +12,8 @@ spec:
               elements:
                 - folder: kube-system
                   wave: '0'
+                - folder: longhorn-system
+                  wave: '0'
                 - folder: cert-manager
                   wave: '1'
                 - folder: external-secrets
@@ -39,7 +41,7 @@ spec:
       annotations:
         argocd.argoproj.io/sync-wave: '{{ .wave }}'
     spec:
-      project: '{{ if eq .folder "kube-system" }}kube-system{{ else }}home-ops{{ end }}'
+      project: '{{ if or (eq .folder "kube-system") (eq .folder "longhorn-system") }}{{ .folder }}{{ else }}home-ops{{ end }}'
       source:
         repoURL: https://github.com/juftin/home-ops.git
         targetRevision: refs/heads/main

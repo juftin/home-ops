@@ -19,6 +19,18 @@ talosctl --nodes 192.168.1.55 mounts | grep /var/mnt/storage
 
 ______________________________________________________________________
 
+## Longhorn Distributed Storage
+
+**[Longhorn](https://longhorn.io/)** (`kubernetes/workloads/longhorn-system/longhorn/`) provides replicated block storage across all three Talos nodes using `/var/mnt/storage/longhorn` (`siderolabs/iscsi-tools`, `siderolabs/util-linux-tools`, and `kubelet.extraMounts` for `/var/mnt/storage` configured in Talos):
+
+- **StorageClass**: `longhorn` (`persistence.defaultClass: false`, `numberOfReplicas: "3"`, `replicaSoftAntiAffinity: false`).
+- **Recurring Snapshots**: `RecurringJob` manifests in `kubernetes/workloads/longhorn-system/longhorn/recurringjobs.yaml` target the `default` group so volumes provisioned on `longhorn` automatically receive:
+  - `snapshot-6h`: every 6 hours (`0 */6 * * *`), retaining 4 snapshots
+  - `snapshot-daily`: daily at 03:00 UTC (`0 3 * * *`), retaining 7 snapshots
+  - `snapshot-cleanup`: daily at 03:30 UTC (`30 3 * * *`) to purge expired snapshot chains
+
+______________________________________________________________________
+
 ## Application transfers over NFS
 
 The Ubuntu host at `192.168.1.3` can serve two exports to the Talos nodes. Use
@@ -142,7 +154,7 @@ Two data-protection controllers are installed in `kube-system`:
 - **[VolSync](https://volsync.readthedocs.io/)** (`kubernetes/workloads/kube-system/volsync/`): Asynchronous PVC replication and backup operator (supporting Restic, Kopia, Rsync, and Rclone).
 
 > [!NOTE]
-> `VolSync` and `snapshot-controller` are deployed and ready, but per-app `ReplicationSource` / `ReplicationDestination` schedules are not yet configured for `node-local` PVCs. Because `local-path-provisioner` is not a CSI driver with native snapshots, VolSync backups against `node-local` PVCs should use `copyMethod: Direct` (or move to a CSI storage backend such as OpenEBS/Rook-Ceph when adding more nodes).
+> `VolSync` and `snapshot-controller` are deployed and ready, but per-app `ReplicationSource` / `ReplicationDestination` schedules are not yet configured for `node-local` PVCs. Because `local-path-provisioner` is not a CSI driver with native snapshots, VolSync backups against `node-local` PVCs should use `copyMethod: Direct` (or move the workload's PVC to `longhorn`, as done for `camply`).
 
 Example `ReplicationSource` using Restic with `copyMethod: Direct`:
 
