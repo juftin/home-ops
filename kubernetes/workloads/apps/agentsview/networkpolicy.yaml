@@ -37,17 +37,11 @@ spec:
             app.kubernetes.io/instance: agentsview
             app.kubernetes.io/controller: app
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: paseo
-            app.kubernetes.io/instance: paseo
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: herdr
             app.kubernetes.io/instance: herdr
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: openclaw
             app.kubernetes.io/instance: openclaw
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: hermes-agent
-            app.kubernetes.io/instance: hermes-agent
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: t3code
             app.kubernetes.io/instance: t3code

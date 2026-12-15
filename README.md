@@ -86,11 +86,9 @@ Application manifests live in `kubernetes/workloads/apps/<app>/` with a dedicate
 - **[Workspace](docs/WORKSPACE-SETUP.md)**: Admin app switcher powered by Muximux with opaque browser routes for T3 Code, AgentsView, Argo CD, Radar, and OpenClaw, plus a Rex shortcut.
 - **[T3 Code](https://github.com/pingdotgg/t3code)**: Self-hosted coding-agent control plane and web UI behind admin Google SSO and private Tailscale access ([setup](docs/T3CODE-SETUP.md)).
 - **[AgentsView](https://github.com/kenn-io/agentsview)**: Central coding-agent session archive, search, and cost dashboard with collectors for local devices and cluster agents ([setup](docs/AGENTSVIEW-SETUP.md)).
-- **[Paseo](https://github.com/getpaseo/paseo)**: Self-hosted coding-agent daemon and web UI behind admin Google SSO with private Tailscale access ([setup](docs/PASEO-SETUP.md)).
 - **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with [Ovis](https://github.com/devswha/ovis) behind admin Google SSO ([setup](docs/HERDR-SETUP.md)).
 - **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex clients with owner-only access over Tailscale ([setup](docs/REX-SETUP.md)).
 - **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI behind admin Google SSO ([setup](docs/OPENCLAW-SETUP.md)).
-- **[Hermes Agent](https://github.com/NousResearch/hermes-agent)**: Self-improving AI agent with Gateway API server and Web Dashboard behind admin Google SSO ([setup](docs/HERMES-SETUP.md)).
 - **[Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh)**: Shared init installer for Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit across agent namespaces.
 
 ### Personal & Utility Apps

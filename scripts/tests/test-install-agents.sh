@@ -49,7 +49,7 @@ for command_name in codex claude agy gh uv specify; do
 done
 export PATH="${MOCK_BIN}:/usr/bin:/bin"
 
-for app_home in paseo node rex; do
+for app_home in node rex; do
     export HOME="${TEST_DIR}/${app_home}"
     unset DOTFILES_REPO DOTFILES_DIR
     if [[ "${app_home}" == rex ]]; then

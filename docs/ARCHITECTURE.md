@@ -34,11 +34,9 @@ kubernetes/workloads/
 │   ├── echo/
 │   ├── agent-tools/
 │   ├── herdr/
-│   ├── hermes-agent/
 │   ├── lunchmoney/
 │   ├── ntfy/
 │   ├── openclaw/
-│   ├── paseo/
 │   ├── radar/
 │   ├── rex/
 │   ├── t3code/
@@ -68,23 +66,21 @@ ______________________________________________________________________
 
 Each application under `kubernetes/workloads/apps/` runs in a namespace matching its app name:
 
-| Namespace      | App            |
-| -------------- | -------------- |
-| `agentsview`   | `agentsview`   |
-| `camply`       | `camply`       |
-| `camply-dev`   | `camply-dev`   |
-| `echo`         | `echo`         |
-| `herdr`        | `herdr`        |
-| `agent-tools`  | `agent-tools`  |
-| `hermes-agent` | `hermes-agent` |
-| `lunchmoney`   | `lunchmoney`   |
-| `ntfy`         | `ntfy`         |
-| `openclaw`     | `openclaw`     |
-| `paseo`        | `paseo`        |
-| `radar`        | `radar`        |
-| `rex`          | `rex`          |
-| `t3code`       | `t3code`       |
-| `workspace`    | `workspace`    |
+| Namespace     | App           |
+| ------------- | ------------- |
+| `agentsview`  | `agentsview`  |
+| `camply`      | `camply`      |
+| `camply-dev`  | `camply-dev`  |
+| `echo`        | `echo`        |
+| `herdr`       | `herdr`       |
+| `agent-tools` | `agent-tools` |
+| `lunchmoney`  | `lunchmoney`  |
+| `ntfy`        | `ntfy`        |
+| `openclaw`    | `openclaw`    |
+| `radar`       | `radar`       |
+| `rex`         | `rex`         |
+| `t3code`      | `t3code`      |
+| `workspace`   | `workspace`   |
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
@@ -95,7 +91,7 @@ Shared Gateways (`envoy-external`, `envoy-internal`) stay in `network`; Pomerium
 (deployed via `kubernetes/workloads/network/pomerium/`) and enforces Google SSO and `Admins`/`Users`
 authorization across protected `Ingress` routes.
 Cloudflare's public wildcard DNS record is declared by `cloudflare-dns/public-wildcard`.
-Tailscale configuration (`tailscale-config`) is distributed to `paseo`, `lunchmoney`, and `t3code` (while `ntfy` and `agentsview` also expose Tailscale Ingress/Service endpoints and `rex` runs an embedded Tailscale node). The built-in `default` namespace has no repository-managed apps.
+Tailscale configuration (`tailscale-config`) is distributed to `lunchmoney` and `t3code` (while `ntfy` and `agentsview` also expose Tailscale Ingress/Service endpoints and `rex` runs an embedded Tailscale node). The built-in `default` namespace has no repository-managed apps.
 
 ______________________________________________________________________
 
@@ -136,19 +132,17 @@ ______________________________________________________________________
 
 ## Coding Agents
 
-| Namespace      | App            | Role                                                               |
-| -------------- | -------------- | ------------------------------------------------------------------ |
-| `paseo`        | `paseo`        | Coding-agent daemon and bundled web UI                             |
-| `openclaw`     | `openclaw`     | Personal AI assistant gateway and Control UI                       |
-| `hermes-agent` | `hermes-agent` | Self-improving AI agent with Gateway API and Web Dashboard         |
-| `herdr`        | `herdr`        | Persistent agent terminals and browser/phone web UI                |
-| `rex`          | `rex`          | Persistent Linux terminal sessions for native Rex clients          |
-| `t3code`       | `t3code`       | T3 Code coding-agent control plane and bundled web UI              |
-| `agent-tools`  | `agent-tools`  | Shared agent installer for Paseo, OpenClaw, Herdr, Rex and T3 Code |
+| Namespace     | App           | Role                                                         |
+| ------------- | ------------- | ------------------------------------------------------------ |
+| `openclaw`    | `openclaw`    | Personal AI assistant gateway and Control UI                 |
+| `herdr`       | `herdr`       | Persistent agent terminals and browser/phone web UI          |
+| `rex`         | `rex`         | Persistent Linux terminal sessions for native Rex clients    |
+| `t3code`      | `t3code`      | T3 Code coding-agent control plane and bundled web UI        |
+| `agent-tools` | `agent-tools` | Shared agent installer for OpenClaw, Herdr, Rex, and T3 Code |
 
 The `agent-tools` app generates ConfigMaps from `install-agents.sh` in the
-`paseo`, `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
-built from `docker/` (`ghcr.io/juftin/home-ops/{paseo,openclaw,herdr,rex,t3code}`) with Codex,
+`openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
+built from `docker/` (`ghcr.io/juftin/home-ops/{openclaw,herdr,rex,t3code}`) with Codex,
 Claude Code, Antigravity, GitHub CLI, uv, Spec Kit, and app-specific runtimes baked into
 `/opt/agent-tools/bin` and `/opt/<app>` at build time. The lightweight `install-agents` init
 container syncs agent configurations from `jufty-bot/dotfiles` (or `juftin/dotfiles` for Rex) into
@@ -157,23 +151,6 @@ each app's persistent `$HOME` PVC and verifies the baked-in CLIs. The app contai
 ConfigMap changes; credentials and state remain isolated on each app's own PVC. Because the
 manifests track `:latest` with `pullPolicy: Always`, run `kubectl rollout restart` after image
 rebuilds if pods need to pick up new layers immediately.
-
-Paseo is served at `paseo.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium (`Admins` group).
-The daemon additionally requires a password from the `paseo` 1Password item. It trusts forwarded
-headers from the cluster pod network (`10.42.0.0/16`) so HTTPS connections use secure WebSockets.
-Relay access is disabled. Node-local PVCs persist `/home/paseo` (state, user-installed tools, and
-credentials) and `/workspace` (repositories and worktrees); a single replica uses `Recreate`
-to avoid overlapping agents and volume attachment conflicts. Paseo runs from the custom
-`ghcr.io/juftin/home-ops/paseo` image with Codex, Claude Code, Antigravity, GitHub CLI, uv, and
-Spec Kit baked into `/opt/agent-tools/bin`, and a lightweight init container syncs dotfiles before
-the daemon starts. Authenticate each provider before running tasks; see
-[Paseo setup](PASEO-SETUP.md).
-
-Hermes Agent is served at `hermes.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
-(`Admins` group). The deployment exposes the Web Dashboard (port 9119) and
-OpenAI-compatible Gateway API (port 8642). A node-local PVC persists `/opt/data` (configuration,
-sessions, skills, and memory). A single replica uses `Recreate` to prevent volume attachment
-conflicts. See [Hermes setup](HERMES-SETUP.md).
 
 OpenClaw is served at `openclaw.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
 (`Admins` group). Its HTTP and WebSocket gateway share port 18789; OpenClaw token authentication and
@@ -219,20 +196,20 @@ through Tailscale's outbound HTTPS relays. Renovate tracks the stable Rex packag
 Each agent has its own pod and PVCs. All app and init containers run as non-root, drop all Linux
 capabilities, disable privilege escalation, and use RuntimeDefault seccomp. Container filesystems
 remain writable wherever the app user has permission, so agents can install tools and run builds.
-Install tools under the persistent home/data volumes (or Paseo workspace) to retain them across
+Install tools under the persistent home/data volumes to retain them across
 pod recreation; changes in the container image filesystem are ephemeral. System package installation
 with root privileges is unavailable; bake system dependencies into an image when needed.
 No Kubernetes token,
 host directories, container-runtime sockets, or host namespaces are exposed.
 
 App-local CiliumNetworkPolicies default-deny ingress and egress. Ingress permits
-`pomerium-proxy` pods in `pomerium` on each app's service ports. Paseo and T3 Code also permit
-their specific Tailscale ingress proxies, and T3 Code and OpenClaw permit the Workspace proxy.
+`pomerium-proxy` pods in `pomerium` on each app's service ports. T3 Code also permits
+its specific Tailscale ingress proxy, and T3 Code and OpenClaw permit the Workspace proxy.
 Egress permits CoreDNS on TCP/UDP 53 and public HTTP/HTTPS/SSH on TCP 80/443/22. Other cluster
 services (including the other agents), Kubernetes API, nodes, LAN, tailnet, and metadata addresses
 are blocked, with explicit exceptions for DNS and OpenClaw accessing only the Lunch Money
 application on TCP 8000 (`http://lunchmoney-app.lunchmoney.svc.cluster.local:8000`). Its PostgreSQL,
-Valkey, and scheduler pods remain inaccessible to OpenClaw. Paseo, Hermes, Herdr, and T3 Code have
+Valkey, and scheduler pods remain inaccessible to OpenClaw. Herdr and T3 Code have
 no Lunch Money exception. Existing stateful connections can
 receive replies; the ingress exception does not authorize agent-initiated connections to proxies.
 See [Cilium policy semantics](https://docs.cilium.io/en/stable/security/policy/layer3/).
@@ -245,7 +222,7 @@ accessible to that app's tools. Node-local PVCs are mounted by Kubernetes, witho
 host parent directories to the containers.
 
 After branch deployment, verify every app starts, provider requests work, OAuth access works, and
-Paseo's Tailscale connection works. From each app container, verify DNS and public HTTPS succeed;
+T3 Code's Tailscale connection works. From each app container, verify DNS and public HTTPS succeed;
 connections to `kubernetes.default.svc:443`, another agent's service, a node IP, a LAN IP, and
 `169.254.169.254:80` must fail. Test both service and direct pod addresses. Inspect pod security
 contexts and Cilium policy verdicts; rendering alone cannot prove runtime enforcement. Always
@@ -258,20 +235,18 @@ finish branch testing with `task dev:stop`.
 | `tailscale`  | `tailscale`  | Kubernetes operator and private HTTPS proxy pods                          |
 | `lunchmoney` | `lunchmoney` | Lunch Money MCP server, dashboard, PostgreSQL, Valkey, and sync scheduler |
 
-The Tailscale operator exposes Paseo through a private `Ingress` at
-`https://paseo.<tailnet-DNS-suffix>`, forwarding directly to the existing `paseo:6767` service,
-and exposes T3 Code through a private `Ingress` at `https://t3code.<tailnet-DNS-suffix>`,
-forwarding to `t3code:3773`.
+The Tailscale operator exposes T3 Code through a private `Ingress` at
+`https://t3code.<tailnet-DNS-suffix>`, forwarding directly to `t3code:3773`.
 It also exposes Lunch Money through a private `Ingress` at `https://lunchmoney.<tailnet-DNS-suffix>`,
 forwarding to the `lunchmoney:8000` service. Internally on the LAN, Lunch Money is served at
 `lunchmoney.${SECRET_DOMAIN}` via the `envoy-internal` Gateway.
 Proxies use the shared `tag:k8s`; the documented tailnet policy allows all ports and protocols
-between tailnet devices, and the daemon still requires its password.
+between tailnet devices, and T3 Code still requires its bearer token.
 This route avoids browser OAuth redirects for native clients; the public hostname retains admin
 Google SSO. The Ingress uses a userspace proxy without additional pod privileges. Operator OAuth
 credentials and the DNS suffix come from the `tailscale` 1Password item through External Secrets.
 A Tailscale-owned `ClusterExternalSecret` distributes the DNS suffix as `tailscale-config` to
-consumer namespaces; OAuth credentials stay in `tailscale`. Paseo owns only its Ingress and
+consumer namespaces; OAuth credentials stay in `tailscale`. Each consumer app owns only its Ingress and
 the environment reference to the shared configuration.
 No Funnel or Kubernetes API proxy is enabled. See [Tailscale setup](TAILSCALE-SETUP.md).
 
@@ -299,7 +274,7 @@ does not expose. See [ntfy setup](NTFY-SETUP.md).
 Public and LAN-only workloads configure HTTPRoutes and Tailscale Ingresses in their own
 `values.yaml`, using chart-native resources (such as `camply-web` or `app-template`).
 Public apps use `envoy-external` and internal LAN apps use `envoy-internal`. OAuth-protected apps
-(`agentsview`, `paseo`, `herdr`, `hermes-agent`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
+(`agentsview`, `herdr`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
 by Pomerium `Ingress` objects in `kubernetes/workloads/network/pomerium/ingresses.yaml` (with
 policies injected from SOPS-encrypted `groups.sops.yaml`) and
 explicit Cloudflare Tunnel rules pointing to `pomerium-proxy.pomerium.svc.cluster.local:443`.
@@ -315,7 +290,7 @@ See [Workspace setup](WORKSPACE-SETUP.md).
 
 AgentsView runs in `agentsview` behind admin Google SSO and bearer authentication.
 Its dashboard reads shared PostgreSQL, persisted on a 10Gi node-local PVC.
-Paseo, Herdr, OpenClaw, Hermes, and T3 Code run read-only source collectors with their own
+Herdr, OpenClaw, and T3 Code run read-only source collectors with their own
 persistent SQLite archives and push incremental updates to the database. Local
 computers and LAN devices run the same collector CLI and connect through the
 Tailscale-only PostgreSQL Service. The database has no public Gateway route.
