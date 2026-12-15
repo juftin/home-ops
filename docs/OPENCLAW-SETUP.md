@@ -68,7 +68,7 @@ kubectl exec -it -n openclaw deployment/openclaw -c app -- codex login --device-
 kubectl exec -it -n openclaw deployment/openclaw -c app -- gh auth login
 ```
 
-Each app keeps its own provider and GitHub credentials; Paseo's credentials are not shared.
+Each app keeps its own provider and GitHub credentials; other apps' credentials are not shared.
 Installing these CLIs makes them available to agent tools; configure OpenClaw's model providers separately.
 
 ## Storage and Runtime

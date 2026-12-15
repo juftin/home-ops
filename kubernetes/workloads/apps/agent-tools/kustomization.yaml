@@ -4,10 +4,6 @@ resources:
   - ./rex-namespace.yaml
 configMapGenerator:
   - name: agent-tools
-    namespace: paseo
-    files:
-      - install-agents.sh
-  - name: agent-tools
     namespace: openclaw
     files:
       - install-agents.sh

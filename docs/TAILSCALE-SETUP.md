@@ -1,7 +1,7 @@
 # Tailscale Setup
 
 Tailscale provides private tailnet HTTPS endpoints (e.g. `https://<app>.<tailnet-DNS-suffix>`) for
-cluster services including `paseo`, `t3code`, `lunchmoney`, `ntfy`, and the `agentsview` PostgreSQL
+cluster services including `t3code`, `lunchmoney`, `ntfy`, and the `agentsview` PostgreSQL
 collector database (while `rex` runs its own embedded Tailscale node). Install Tailscale on each
 client device and join the same tailnet so browser, native, and CLI clients can connect directly
 without a Pomerium OAuth redirect. Public hostnames retain Pomerium Google SSO where configured.
@@ -63,19 +63,17 @@ Create an **API Credential** item named `tailscale` in the **homelab** vault wit
 | `client_secret`        | Tailscale OAuth client secret | `tailscale/operator-oauth:client_secret`                     |
 | `TAILSCALE_DNS_SUFFIX` | Tailnet DNS suffix            | `<consumer-namespace>/tailscale-config:TAILSCALE_DNS_SUFFIX` |
 
-Keep `PASEO_PASSWORD` in the existing `paseo` item. The Tailscale app owns the operator credentials
+The Tailscale app owns the operator credentials
 and a `ClusterExternalSecret` that distributes only `TAILSCALE_DNS_SUFFIX` to consumer namespaces
-as `tailscale-config`. It currently selects `paseo`, `lunchmoney`, and `t3code`; add namespace names to its selector to
+as `tailscale-config`. It currently selects `lunchmoney` and `t3code`; add namespace names to its selector to
 share the configuration with other apps. OAuth credentials remain in the `tailscale` namespace.
 See [ClusterExternalSecret](https://external-secrets.io/latest/api/clusterexternalsecret/).
 
-Paseo imports `tailscale-config` through `envFrom`; Kubernetes expands the DNS suffix in
-`PASEO_HOSTNAMES` before starting the daemon. Paseo's own ExternalSecret manages only its daemon
-password. The tailnet hostname is never stored in Git. Reloader restarts workloads when their
-referenced Secrets change.
+Consumer apps import `tailscale-config` through `envFrom` or secret references so tailnet hostnames
+are never stored in Git. Reloader restarts workloads when their referenced Secrets change.
 
 Populate these fields before syncing the applications. Sync `home-ops-root` to register the
-`tailscale` namespace and application, then sync `tailscale` before `paseo`. ArgoCD creates the
+`tailscale` namespace and application, then sync `tailscale` before consumer apps. ArgoCD creates the
 `tailscale` namespace automatically.
 The operator waits for `operator-oauth` to exist before starting. A missing 1Password field
 causes External Secrets reconciliation to fail; check its status if the endpoint does not appear.
@@ -85,19 +83,16 @@ causes External Secrets reconciliation to fail; check its status if the endpoint
 ```bash
 kubectl get externalsecret -n tailscale tailscale
 kubectl get clusterexternalsecret tailscale-config
-kubectl get externalsecret -n paseo tailscale-config
-kubectl get externalsecret -n paseo paseo
+kubectl get externalsecret -n t3code tailscale-config
 kubectl get externalsecret -n lunchmoney tailscale-config
 kubectl rollout status deployment/operator -n tailscale
-kubectl get ingress -n paseo paseo-tailscale
+kubectl get ingress -n t3code t3code-tailscale
 ```
 
-The Ingress `ADDRESS` should show `paseo.<tailnet-DNS-suffix>`. Confirm the proxy device appears
+The Ingress `ADDRESS` should show `t3code.<tailnet-DNS-suffix>`. Confirm the proxy device appears
 in the Tailscale admin console tagged `tag:k8s`. From a device with Tailscale on,
-open `https://<Ingress-ADDRESS>` and enter the Paseo daemon password.
+open `https://<Ingress-ADDRESS>` and enter the T3 Code bearer token.
 
-For Paseo's **Add host → Direct connection**, use the Ingress address as the host, port **443**,
-**SSL enabled**, and the same daemon password. Use this address instead of `localhost`.
 Verify a provider session streams over WebSocket and the public hostname still requires Google
 login. Devices without tailnet access should not reach the private endpoint.
 

@@ -168,13 +168,11 @@ defaultPodOptions:
                   values:
                     - t3code
                     - rex
-                    - paseo
                     - herdr
                     - hermes-agent
             namespaces:
               - t3code
               - rex
-              - paseo
               - herdr
               - hermes-agent
             topologyKey: kubernetes.io/hostname

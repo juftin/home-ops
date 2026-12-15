@@ -35,7 +35,6 @@ nav = [
     { "Workspace" = "WORKSPACE-SETUP.md" },
     { "T3 Code" = "T3CODE-SETUP.md" },
     { "AgentsView" = "AGENTSVIEW-SETUP.md" },
-    { "Paseo" = "PASEO-SETUP.md" },
     { "Herdr" = "HERDR-SETUP.md" },
     { "Rex" = "REX-SETUP.md" },
     { "OpenClaw" = "OPENCLAW-SETUP.md" },

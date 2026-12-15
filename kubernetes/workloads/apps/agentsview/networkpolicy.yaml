@@ -37,9 +37,6 @@ spec:
             app.kubernetes.io/instance: agentsview
             app.kubernetes.io/controller: app
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: paseo
-            app.kubernetes.io/instance: paseo
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: herdr
             app.kubernetes.io/instance: herdr
         - matchLabels:

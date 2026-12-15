@@ -3,7 +3,7 @@
 Public and LAN-only apps use chart-native `route` (Gateway API `HTTPRoute`) and `ingress`
 (Tailscale) settings in each app's `values.yaml`. [echo](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/echo/values.yaml)
 is the public example; [Lunch Money](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/lunchmoney/values.yaml) is the
-internal Gateway and Tailscale example; [Paseo](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/paseo/values.yaml)
+internal Gateway and Tailscale example; [T3 Code](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/t3code/values.yaml)
 includes Tailscale private access alongside Pomerium SSO.
 
 ## Public or Internal (Envoy Gateway)

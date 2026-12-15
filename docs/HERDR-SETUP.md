@@ -3,7 +3,7 @@
 [Herdr](https://github.com/herdrdev/herdr) runs its headless server alongside
 [Ovis](https://github.com/devswha/ovis) at `https://herdr.${SECRET_DOMAIN}`.
 Admin Google SSO protects the hostname; the web UI also requires its own token. Agents run
-inside this pod, with repositories in `/workspace`. Existing laptop and Paseo sessions remain
+inside this pod, with repositories in `/workspace`. Existing laptop sessions remain
 separate.
 
 ## Token

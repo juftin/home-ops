@@ -27,33 +27,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: paseo
-  namespace: paseo
-  labels:
-    pomerium.io/group: admins
-  annotations:
-    ingress.pomerium.io/allow_websockets: "true"
-    ingress.pomerium.io/preserve_host_header: "true"
-spec:
-  ingressClassName: pomerium
-  rules:
-    - host: "paseo.${SECRET_DOMAIN}"
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: paseo
-                port:
-                  number: 6767
-  tls:
-    - hosts:
-        - "paseo.${SECRET_DOMAIN}"
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
   name: herdr
   namespace: herdr
   labels:
