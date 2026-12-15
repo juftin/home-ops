@@ -23,6 +23,14 @@ env:
   CAMPLY_PUSH_BRIDGE_ANDROID_APP_ID: "1:985931614173:android:e33d6e0104c192077cd834"
 backend:
   firebaseCredentialsSecret: camply-home-ops
+  env:
+    CAMPLY_AUTH0_MANAGEMENT_CLIENT_ID: kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs
+    CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET:
+      valueFrom:
+        secretKeyRef:
+          name: camply-home-ops
+          key: CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET
+    CAMPLY_AUTH0_MANAGEMENT_AUDIENCE: https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/
 worker:
   resources:
     requests:

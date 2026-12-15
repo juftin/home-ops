@@ -32,6 +32,7 @@ Create a **Secure Note** or **Login** item named `camply-home-ops` in the 1Passw
 - **Title**: `camply-home-ops`
 - **POSTGRES_PASSWORD**: Strong generated password for the PostgreSQL database
 - **FIREBASE_CREDENTIALS_JSON**: Firebase service account JSON for the Android push bridge
+- **CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET**: Client secret for the `Camply Management` Auth0 Machine-to-Machine application (`delete:users`)
 
 External Secrets synchronizes these values into `camply-home-ops` in the `camply` namespace.
 Reloader automatically restarts the deployments when secrets change in 1Password.
@@ -46,6 +47,7 @@ configured directly in `values.yaml` and served to the frontend via `/api/auth-c
 - **API Identifier (Audience)**: `https://api.camply.rocks` (RS256, **Allow Offline Access** enabled)
 - **SPA Application**: `aMv3RetG52nImpHgChpg0YY5Ufmcn9YY` (**Refresh Token Rotation** and **Reuse Detection** enabled; Allowed Callback URLs `https://camply.rocks/`, `https://camply.rocks`; Allowed Logout URLs `https://camply.rocks`, `https://camply.rocks/`; Allowed Web Origins `https://camply.rocks`)
 - **Native Mobile Application**: `hzAXabTcyi4gWS0ISe870Abi0St5XA6D` (`CAMPLY_AUTH0_MOBILE_CLIENT_ID`; Allowed Callback & Logout URLs `com.juftin.camply://auth/callback`; Allowed Origins `https://localhost`, `capacitor://localhost`)
+- **Management M2M Application**: `kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs` (`Camply Management`; authorized for `https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/` with `delete:users` scope for permanent account deletion; scoped to `backend.env` with `CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET` synced from 1Password)
 - **Bootstrap Admin**: `CAMPLY_ADMIN_EMAIL` (`juftin@gmail.com`) automatically grants administrator and invited status to the matching verified Auth0 account.
 
 New Auth0 accounts must have a verified email address and require admin approval (`is_invited`) before
