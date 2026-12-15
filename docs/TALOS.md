@@ -19,7 +19,7 @@ The `talos/` directory defines the [Talos Linux](https://www.talos.dev/) cluster
 - **Node subnet**: `192.168.1.0/24` (gateway `192.168.1.1`; enforced by `machine.kubelet.nodeIP.validSubnets` and `cluster.etcd.advertisedSubnets`)
 - **Pod / Service CIDRs**: `10.42.0.0/16` / `10.43.0.0/16`
 - **CNI & kube-proxy**: Built-in CNI (`cniConfig.name: none`), CoreDNS, and `kube-proxy` are disabled so Cilium handles networking and DNS is managed as a Helm release.
-- **Node-local storage**: Each node mounts its data disk at `/var/mnt/storage`, which `local-path-provisioner` (`node-local` default StorageClass) consumes at `/var/mnt/storage/local-path-provisioner`.
+- **Node-local and distributed storage**: Each node mounts its data disk at `/var/mnt/storage` (exposed to kubelet via `rshared` `extraMounts` in `talos/patches/global/machine-kubelet.yaml`), which `local-path-provisioner` consumes at `/var/mnt/storage/local-path-provisioner` and Longhorn consumes at `/var/mnt/storage/longhorn`.
 
 ______________________________________________________________________
 
@@ -27,14 +27,14 @@ ______________________________________________________________________
 
 Node installer images come from [Talos Image Factory](https://factory.talos.dev/).
 
-- Current schematic ID in `talos/talconfig.yaml`: `376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba` (standard bare-metal image with no extra extensions).
-- If new hardware requires system extensions (such as `siderolabs/intel-ucode`, `siderolabs/amd-ucode`, or GPU/storage drivers), build a schematic at [factory.talos.dev](https://factory.talos.dev/) and record the resulting schematic ID on that node's `talosImageURL`.
+- Current schematic ID in `talos/talconfig.yaml`: `613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245` (includes `siderolabs/iscsi-tools` and `siderolabs/util-linux-tools` for Longhorn distributed storage).
+- If new hardware requires additional system extensions (such as `siderolabs/intel-ucode`, `siderolabs/amd-ucode`, or GPU/storage drivers), build a schematic at [factory.talos.dev](https://factory.talos.dev/) and record the resulting schematic ID on that node's `talosImageURL`.
 
 Download the matching bare-metal ISO for the pinned `talosVersion` in `talos/talenv.yaml`:
 
 ```sh
 TALOS_VERSION=$(yq '.talosVersion' talos/talenv.yaml)
-SCHEMATIC_ID="376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba"
+SCHEMATIC_ID="613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245"
 
 curl -fLo "metal-amd64-${TALOS_VERSION}.iso" \
   "https://factory.talos.dev/image/${SCHEMATIC_ID}/${TALOS_VERSION}/metal-amd64.iso"

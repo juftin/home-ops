@@ -18,9 +18,10 @@ ______________________________________________________________________
   owns this route and an ExternalSecret sourcing `GITHUB_WEBHOOK_SECRET` from the `argocd`
   1Password item. See [webhook setup](ARGOCD-WEBHOOK-SETUP.md). ApplicationSet directory discovery
   continues to poll Git.
-- Argo apps are scoped by two AppProjects:
+- Argo apps are scoped by three AppProjects:
   - `home-ops` for general namespaces with orphan monitoring enabled and targeted ignore rules.
   - `kube-system` for `kube-system` (plus `cilium-secrets`) with orphan warnings disabled to avoid control-plane noise.
+  - `longhorn-system` for `longhorn-system` with orphan warnings disabled so dynamically managed Longhorn runtime objects do not trigger alerts.
 
 ______________________________________________________________________
 
@@ -44,6 +45,7 @@ kubernetes/workloads/
 ├── cert-manager/cert-manager/
 ├── external-secrets/<app>/
 ├── kube-system/<app>/
+├── longhorn-system/longhorn/
 ├── network/<app>/             # includes envoy-gateway, pomerium, cloudflare-tunnel, cloudflare-dns, k8s-gateway
 ├── observability/<app>/
 └── tailscale/tailscale/
