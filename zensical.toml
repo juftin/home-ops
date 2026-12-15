@@ -38,7 +38,6 @@ nav = [
     { "Herdr" = "HERDR-SETUP.md" },
     { "Rex" = "REX-SETUP.md" },
     { "OpenClaw" = "OPENCLAW-SETUP.md" },
-    { "Hermes Agent" = "HERMES-SETUP.md" },
     { "Radar" = "RADAR-SETUP.md" },
     { "Camply" = "CAMPLY-SETUP.md" },
     { "Lunch Money" = "LUNCHMONEY-SETUP.md" },

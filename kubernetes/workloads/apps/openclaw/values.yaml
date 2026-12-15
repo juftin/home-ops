@@ -169,12 +169,10 @@ defaultPodOptions:
                     - t3code
                     - rex
                     - herdr
-                    - hermes-agent
             namespaces:
               - t3code
               - rex
               - herdr
-              - hermes-agent
             topologyKey: kubernetes.io/hostname
   securityContext:
     seccompProfile:

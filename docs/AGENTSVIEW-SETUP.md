@@ -20,7 +20,7 @@ URL `https://agentsview.${SECRET_DOMAIN}` and these fields:
 | `AGENTSVIEW_AUTH_TOKEN` | Separate random bearer token for browser/API access        |
 
 ExternalSecrets distribute the database password into `agentsview`, `herdr`,
-`openclaw`, `hermes-agent`, and `t3code`. Only the dashboard receives the bearer
+`openclaw`, and `t3code`. Only the dashboard receives the bearer
 token. Create the item before syncing the apps: missing credentials prevent pods
 from starting. No secret values belong in Git.
 
@@ -42,7 +42,7 @@ consumers.
 
 ## Cluster collectors
 
-Herdr, OpenClaw, Hermes, and T3 Code each run an `agentsview` sidecar executing
+Herdr, OpenClaw, and T3 Code each run an `agentsview` sidecar executing
 `agentsview pg push --watch --interval 5m`. Each keeps a separate 2Gi node-local
 archive PVC and a stable machine display label. Session changes are debounced
 for 30 seconds; the five-minute sweep catches missed filesystem notifications.
@@ -61,12 +61,10 @@ has no Kubernetes API token, and no service exposes its local archive.
 | Herdr    | `.claude/projects`, `.codex/sessions`, `.gemini`, `.gemini/antigravity-cli`                                   |
 | T3 Code  | `.claude/projects`, `.codex/sessions`, `.gemini`, `.t3/userdata/providers/antigravity/<hash>/antigravity-acp` |
 | OpenClaw | `.claude/projects`, `.codex/sessions`, `.gemini`, `.gemini/antigravity-cli`, `.openclaw`                      |
-| Hermes   | `.hermes/sessions` and sibling `.hermes/state.db`                                                             |
 
 AgentsView can only ingest providers with supported on-disk formats; agent
 terminal output alone is not a session source. Missing provider roots yield no
-sessions until that provider has run. The Hermes root follows its default home
-under `/opt/data`; if that app changes `HERMES_HOME`, update the collector path.
+sessions until that provider has run.
 Do not clone collector archives between machines: their persistent installation
 IDs distinguish sources even when display names change.
 

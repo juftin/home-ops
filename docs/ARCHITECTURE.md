@@ -34,7 +34,6 @@ kubernetes/workloads/
 │   ├── echo/
 │   ├── agent-tools/
 │   ├── herdr/
-│   ├── hermes-agent/
 │   ├── lunchmoney/
 │   ├── ntfy/
 │   ├── openclaw/
@@ -67,22 +66,21 @@ ______________________________________________________________________
 
 Each application under `kubernetes/workloads/apps/` runs in a namespace matching its app name:
 
-| Namespace      | App            |
-| -------------- | -------------- |
-| `agentsview`   | `agentsview`   |
-| `camply`       | `camply`       |
-| `camply-dev`   | `camply-dev`   |
-| `echo`         | `echo`         |
-| `herdr`        | `herdr`        |
-| `agent-tools`  | `agent-tools`  |
-| `hermes-agent` | `hermes-agent` |
-| `lunchmoney`   | `lunchmoney`   |
-| `ntfy`         | `ntfy`         |
-| `openclaw`     | `openclaw`     |
-| `radar`        | `radar`        |
-| `rex`          | `rex`          |
-| `t3code`       | `t3code`       |
-| `workspace`    | `workspace`    |
+| Namespace     | App           |
+| ------------- | ------------- |
+| `agentsview`  | `agentsview`  |
+| `camply`      | `camply`      |
+| `camply-dev`  | `camply-dev`  |
+| `echo`        | `echo`        |
+| `herdr`       | `herdr`       |
+| `agent-tools` | `agent-tools` |
+| `lunchmoney`  | `lunchmoney`  |
+| `ntfy`        | `ntfy`        |
+| `openclaw`    | `openclaw`    |
+| `radar`       | `radar`       |
+| `rex`         | `rex`         |
+| `t3code`      | `t3code`      |
+| `workspace`   | `workspace`   |
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
@@ -134,14 +132,13 @@ ______________________________________________________________________
 
 ## Coding Agents
 
-| Namespace      | App            | Role                                                         |
-| -------------- | -------------- | ------------------------------------------------------------ |
-| `openclaw`     | `openclaw`     | Personal AI assistant gateway and Control UI                 |
-| `hermes-agent` | `hermes-agent` | Self-improving AI agent with Gateway API and Web Dashboard   |
-| `herdr`        | `herdr`        | Persistent agent terminals and browser/phone web UI          |
-| `rex`          | `rex`          | Persistent Linux terminal sessions for native Rex clients    |
-| `t3code`       | `t3code`       | T3 Code coding-agent control plane and bundled web UI        |
-| `agent-tools`  | `agent-tools`  | Shared agent installer for OpenClaw, Herdr, Rex, and T3 Code |
+| Namespace     | App           | Role                                                         |
+| ------------- | ------------- | ------------------------------------------------------------ |
+| `openclaw`    | `openclaw`    | Personal AI assistant gateway and Control UI                 |
+| `herdr`       | `herdr`       | Persistent agent terminals and browser/phone web UI          |
+| `rex`         | `rex`         | Persistent Linux terminal sessions for native Rex clients    |
+| `t3code`      | `t3code`      | T3 Code coding-agent control plane and bundled web UI        |
+| `agent-tools` | `agent-tools` | Shared agent installer for OpenClaw, Herdr, Rex, and T3 Code |
 
 The `agent-tools` app generates ConfigMaps from `install-agents.sh` in the
 `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
@@ -154,12 +151,6 @@ each app's persistent `$HOME` PVC and verifies the baked-in CLIs. The app contai
 ConfigMap changes; credentials and state remain isolated on each app's own PVC. Because the
 manifests track `:latest` with `pullPolicy: Always`, run `kubectl rollout restart` after image
 rebuilds if pods need to pick up new layers immediately.
-
-Hermes Agent is served at `hermes.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
-(`Admins` group). The deployment exposes the Web Dashboard (port 9119) and
-OpenAI-compatible Gateway API (port 8642). A node-local PVC persists `/opt/data` (configuration,
-sessions, skills, and memory). A single replica uses `Recreate` to prevent volume attachment
-conflicts. See [Hermes setup](HERMES-SETUP.md).
 
 OpenClaw is served at `openclaw.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
 (`Admins` group). Its HTTP and WebSocket gateway share port 18789; OpenClaw token authentication and
@@ -218,7 +209,7 @@ Egress permits CoreDNS on TCP/UDP 53 and public HTTP/HTTPS/SSH on TCP 80/443/22.
 services (including the other agents), Kubernetes API, nodes, LAN, tailnet, and metadata addresses
 are blocked, with explicit exceptions for DNS and OpenClaw accessing only the Lunch Money
 application on TCP 8000 (`http://lunchmoney-app.lunchmoney.svc.cluster.local:8000`). Its PostgreSQL,
-Valkey, and scheduler pods remain inaccessible to OpenClaw. Hermes, Herdr, and T3 Code have
+Valkey, and scheduler pods remain inaccessible to OpenClaw. Herdr and T3 Code have
 no Lunch Money exception. Existing stateful connections can
 receive replies; the ingress exception does not authorize agent-initiated connections to proxies.
 See [Cilium policy semantics](https://docs.cilium.io/en/stable/security/policy/layer3/).
@@ -283,7 +274,7 @@ does not expose. See [ntfy setup](NTFY-SETUP.md).
 Public and LAN-only workloads configure HTTPRoutes and Tailscale Ingresses in their own
 `values.yaml`, using chart-native resources (such as `camply-web` or `app-template`).
 Public apps use `envoy-external` and internal LAN apps use `envoy-internal`. OAuth-protected apps
-(`agentsview`, `herdr`, `hermes-agent`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
+(`agentsview`, `herdr`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
 by Pomerium `Ingress` objects in `kubernetes/workloads/network/pomerium/ingresses.yaml` (with
 policies injected from SOPS-encrypted `groups.sops.yaml`) and
 explicit Cloudflare Tunnel rules pointing to `pomerium-proxy.pomerium.svc.cluster.local:443`.
@@ -299,7 +290,7 @@ See [Workspace setup](WORKSPACE-SETUP.md).
 
 AgentsView runs in `agentsview` behind admin Google SSO and bearer authentication.
 Its dashboard reads shared PostgreSQL, persisted on a 10Gi node-local PVC.
-Herdr, OpenClaw, Hermes, and T3 Code run read-only source collectors with their own
+Herdr, OpenClaw, and T3 Code run read-only source collectors with their own
 persistent SQLite archives and push incremental updates to the database. Local
 computers and LAN devices run the same collector CLI and connect through the
 Tailscale-only PostgreSQL Service. The database has no public Gateway route.

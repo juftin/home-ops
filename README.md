@@ -89,7 +89,6 @@ Application manifests live in `kubernetes/workloads/apps/<app>/` with a dedicate
 - **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with [Ovis](https://github.com/devswha/ovis) behind admin Google SSO ([setup](docs/HERDR-SETUP.md)).
 - **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex clients with owner-only access over Tailscale ([setup](docs/REX-SETUP.md)).
 - **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI behind admin Google SSO ([setup](docs/OPENCLAW-SETUP.md)).
-- **[Hermes Agent](https://github.com/NousResearch/hermes-agent)**: Self-improving AI agent with Gateway API server and Web Dashboard behind admin Google SSO ([setup](docs/HERMES-SETUP.md)).
 - **[Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh)**: Shared init installer for Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit across agent namespaces.
 
 ### Personal & Utility Apps
