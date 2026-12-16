@@ -15,6 +15,8 @@ running application so it sees both mounts, including hidden application state.
 For a shared handoff directory, place the backup in `app-transfers/homeassistant/` on the
 [`/media/nas` NFS share](STORAGE-AND-BACKUPS.md#application-transfers-over-nfs).
 Copy it to the workstation you will use to upload the backup during onboarding.
+For a raw filesystem copy, use the [root-owned volume archive procedure](STORAGE-AND-BACKUPS.md#transfer-root-owned-docker-volumes)
+and include the separately mounted `configuration.yaml` when restoring `/config`.
 
 1. On the source, create and download a [full Home Assistant backup](https://www.home-assistant.io/common-tasks/general/backups/)
    including the database if you want to preserve history. Save its emergency kit separately.

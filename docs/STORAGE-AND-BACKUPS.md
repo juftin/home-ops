@@ -69,6 +69,38 @@ server's existing permissions determine which files `juftin` can read or write.
 Store archives under `/media/nas/app-transfers/<app>/`. Stop the legacy app before
 copying its filesystem directly from the appdata export.
 
+### Transfer root-owned Docker volumes
+
+The appdata export maps clients to `juftin`. Files readable only by root remain
+unreadable over NFS. To capture them, stop the source container and archive its
+data with `sudo` on the Ubuntu host. Run this as `juftin`, replacing `my-app` with
+the appdata directory name. The archive stays readable by `juftin` over NFS and
+records the files' original numeric ownership and permissions.
+
+```bash
+(
+  set -eu
+  umask 077
+  app_name=my-app
+  source_dir="$HOME/docker/homelab/appdata/$app_name"
+  transfer_dir="/media/nas/app-transfers/$app_name"
+  findmnt --mountpoint /media/nas >/dev/null
+  mkdir -p -- "$transfer_dir"
+
+  partial="$(mktemp "$transfer_dir/$app_name.XXXXXXXX.tar.partial")"
+  trap 'rm -f -- "$partial"' EXIT
+  sudo tar --create --file=- --numeric-owner --directory="$source_dir" . > "$partial"
+  tar --list --file="$partial" >/dev/null
+  archive="${partial%.partial}"
+  mv -- "$partial" "$archive"
+  printf '%s\n' "$archive"
+)
+```
+
+For a filesystem restore, run GNU tar as UID 0 in the maintenance pod and extract
+onto the destination app's empty local PVC using `--numeric-owner --same-owner --same-permissions`. Check that the destination app's runtime UID and GID match
+the source before starting it. See [GNU tar's ownership and permissions options](https://www.gnu.org/software/tar/manual/html_node/Attributes.html).
+
 In Kubernetes, declare a static NFS PersistentVolume and a prebound claim in the
 namespace of the maintenance pod. Use the appropriate export path above with
 `nfsvers=4.1`, `hard`, and a `Retain` reclaim policy. For the legacy appdata export,
