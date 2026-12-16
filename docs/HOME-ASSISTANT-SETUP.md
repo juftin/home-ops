@@ -15,8 +15,17 @@ running application so it sees both mounts, including hidden application state.
 For a shared handoff directory, place the backup in `app-transfers/homeassistant/` on the
 [`/media/nas` NFS share](STORAGE-AND-BACKUPS.md#application-transfers-over-nfs).
 Copy it to the workstation you will use to upload the backup during onboarding.
-For a raw filesystem copy, use the [root-owned volume archive procedure](STORAGE-AND-BACKUPS.md#transfer-root-owned-docker-volumes)
-and include the separately mounted `configuration.yaml` when restoring `/config`.
+For a raw filesystem copy, follow the [one-time import workflow](STORAGE-AND-BACKUPS.md#migrate-one-app-at-a-time)
+and append the separately mounted `configuration.yaml` before computing the archive's
+checksum. Run this on the Ubuntu host with `archive` set to the path printed by the
+archive procedure. The appended file is extracted last if the data directory also
+contained a `configuration.yaml`.
+
+```bash
+sudo tar --append --file="$archive" --numeric-owner \
+  --directory="$HOME/docker/homelab/apps/homeassistant" ./configuration.yaml
+sha256sum -- "$archive"
+```
 
 1. On the source, create and download a [full Home Assistant backup](https://www.home-assistant.io/common-tasks/general/backups/)
    including the database if you want to preserve history. Save its emergency kit separately.

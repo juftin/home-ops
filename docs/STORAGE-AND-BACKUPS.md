@@ -101,14 +101,37 @@ For a filesystem restore, run GNU tar as UID 0 in the maintenance pod and extrac
 onto the destination app's empty local PVC using `--numeric-owner --same-owner --same-permissions`. Check that the destination app's runtime UID and GID match
 the source before starting it. See [GNU tar's ownership and permissions options](https://www.gnu.org/software/tar/manual/html_node/Attributes.html).
 
-In Kubernetes, declare a static NFS PersistentVolume and a prebound claim in the
-namespace of the maintenance pod. Use the appropriate export path above with
-`nfsvers=4.1`, `hard`, and a `Retain` reclaim policy. For the legacy appdata export,
-set `spec.nfs.readOnly: true` on the PersistentVolume. Mount the transfer claim alongside
-the app's destination PVC in a temporary GitOps-managed pod. For a filesystem restore,
-stop the app before the maintenance pod writes into its data directory. For a native
-backup, mount the transfer claim read-only during import and use the app's restore tool.
-See [Kubernetes PersistentVolumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/).
+### Migrate one app at a time
+
+1. On the Docker host, inventory the app's actual mounts and runtime version. Check
+   for named volumes, separately mounted files, symlink targets, and external databases.
+   Map each persistent mount to its destination PVC or shared media path. Recreate
+   credentials through the destination's secret backend and review its ingress independently.
+2. Prepare the destination in GitOps with its PVC declared and its app containers stopped.
+   Confirm any previously running pod has terminated. Use an empty PVC for the import and
+   keep its definition across the import and startup revisions so Argo CD retains the claim.
+3. Stop the legacy app before taking the final export. Use the app's native export and
+   restore for settings or databases when available. For an external PostgreSQL database,
+   pause application writes and use a database-native dump while the database is running.
+   For plain directories or embedded databases, use the cold filesystem archive above.
+4. For a filesystem import, copy the [one-time Job](examples/appdata-import-job.yaml)
+   into the destination app's GitOps manifests. Set the `subPath`, archive filename,
+   SHA-256 from `sha256sum` on the source host, and destination PVC name. Use a separate
+   Job name for each PVC. If the NAS uses a custom NFSv4 root, adjust the NFS path to match.
+   The Job reads the share through a read-only mount and verifies the checksum before
+   extracting. It refuses a nonempty PVC and does not retry a failed extraction.
+5. Check the Job's completion status and logs in the app namespace. If extraction stopped
+   partway through, use a fresh empty claim for the retry and retain the failed claim until
+   you can inspect it. After a successful import, remove the temporary Job from GitOps
+   and start the destination in a new sync. Verify the app's sign-in, data, integrations,
+   and access from its intended clients before retiring the old instance.
+6. Keep the source volumes until you accept the cutover. If rolling back, stop the destination
+   first. Account for any writes since cutover before restarting the source.
+
+The Job mounts the target PVC in its own namespace. For app-native imports, follow the
+app's restore procedure. Shared media can stay on the NAS as a separate mount. See
+[Kubernetes volume types](https://kubernetes.io/docs/concepts/storage/volume-types/) and
+[PostgreSQL backup and restore](https://www.postgresql.org/docs/current/backup.html).
 
 ## Snapshots & VolSync
 
