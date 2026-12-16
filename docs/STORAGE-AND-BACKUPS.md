@@ -44,6 +44,7 @@ check its current exports and NFSv4 root first.
   export_options="sync,subtree_check,all_squash,anonuid=$(id -u),anongid=$(id -g)"
   nas_options="rw,$export_options,mountpoint"
   appdata_options="ro,$export_options"
+  sudo mkdir -p /etc/exports.d
   sudo tee /etc/exports.d/app-transfers.exports >/dev/null <<EOF
 /media/nas 192.168.1.55($nas_options) 192.168.1.179($nas_options) 192.168.1.154($nas_options)
 $legacy_appdata 192.168.1.55($appdata_options) 192.168.1.179($appdata_options) 192.168.1.154($appdata_options)
