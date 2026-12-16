@@ -11,8 +11,6 @@ mkdir -p "${BIN_DIR}"
 export PATH="${BIN_DIR}:${PATH}"
 export NPM_CONFIG_PREFIX="${PREFIX}"
 export npm_config_cache="${TMP_DIR}/npm-cache"
-export UV_INSTALL_DIR="${BIN_DIR}"
-export UV_NO_MODIFY_PATH=1
 export UV_TOOL_DIR="${PREFIX}/uv-tools"
 export UV_TOOL_BIN_DIR="${BIN_DIR}"
 export UV_PYTHON_INSTALL_DIR="${PREFIX}/uv-python"
@@ -46,8 +44,22 @@ install -m 0755 "${TMP_DIR}/gh" "${BIN_DIR}/gh"
 
 curl --fail --silent --show-error --location --retry 3 \
     --connect-timeout 15 --max-time 300 \
-    https://astral.sh/uv/install.sh -o "${TMP_DIR}/install-uv.sh"
-sh "${TMP_DIR}/install-uv.sh"
+    https://mise.run -o "${TMP_DIR}/install-mise.sh"
+MISE_INSTALL_PATH="${BIN_DIR}/mise" sh "${TMP_DIR}/install-mise.sh"
+
+mkdir -p /etc/mise
+cat > /etc/mise/config.toml <<'EOF'
+[tools]
+node = "24.22.1"
+uv = "0.13.12"
+"aqua:go-task/task" = "3.55.0"
+pnpm = "latest"
+EOF
+mise install --system
+mise reshim --system
+for command in node npm npx uv uvx task pnpm pnpx; do
+    ln -s "/usr/local/share/mise/shims/${command}" "${BIN_DIR}/${command}"
+done
 
 uv tool install git+https://github.com/juftin/spec-kit.git
 
@@ -64,5 +76,10 @@ opencode --version
 claude --version
 agy --version
 gh --version
+mise --version
 uv --version
+task --version
+node --version
+npm --version
+pnpm --version
 specify --version
