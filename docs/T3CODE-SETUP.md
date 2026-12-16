@@ -43,7 +43,7 @@ passwords.
 ## Runtime and Storage
 
 - T3 Code is built into `ghcr.io/juftin/home-ops/t3code` (from `docker/t3code/Dockerfile`), based
-  on `docker.io/library/node:24.22.1-bookworm` with official release **v0.1.11** from
+  on `docker.io/library/debian:bookworm` with official release **v0.1.11** from
   [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases) unpacked at `/opt/t3code`
   (verified via pinned SHA-256 checksums for x86-64 and ARM64), Chromium's required shared
   libraries and Liberation fonts baked in, and the shared coding CLIs baked into

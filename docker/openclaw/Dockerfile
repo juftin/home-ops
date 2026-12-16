@@ -4,6 +4,7 @@ FROM ghcr.io/openclaw/openclaw:2026.10.7
 USER root
 
 RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
+    --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
     bash /tmp/install-agent-tools.sh
 
 ENV PATH="/opt/agent-tools/bin:${PATH}"

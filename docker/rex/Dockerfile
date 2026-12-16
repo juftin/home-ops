@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/library/node:24.22.1-trixie
+FROM docker.io/library/debian:trixie
 
 # renovate: datasource=deb depName=rex repository=https://pkgs.superlogical.com/rex/apt?suite=stable&components=main&binaryArch=amd64
 ARG REX_VERSION=1.0.1
@@ -24,17 +24,19 @@ RUN set -eux; \
     printf '%s  %s\n' "${REX_SHA256}" "${TMP_DIR}/${ARCHIVE}" | sha256sum --check; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils \
         fzf \
         starship \
         zoxide \
         zsh \
         "${TMP_DIR}/${ARCHIVE}"; \
     rm -rf /var/lib/apt/lists/*; \
-    chsh -s /usr/bin/zsh node; \
+    useradd --create-home --uid 1000 --shell /usr/bin/zsh node; \
     /usr/bin/rex version; \
     /usr/bin/zsh --version
 
 RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
+    --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
     bash /tmp/install-agent-tools.sh && \
     printf '\nexport PATH="/opt/agent-tools/bin:${HOME}/.local/bin:${PATH}"\n' >> /etc/zsh/zshenv
 

@@ -1,0 +1,13 @@
+[tools]
+node = "24.22.1"
+python = "3.15.2"
+uv = "0.13.12"
+"aqua:go-task/task" = "3.55.0"
+pnpm = "latest"
+bun = "1.4.4"
+codex = "latest"
+"aqua:anomalyco/opencode" = "latest"
+claude = "latest"
+agy = "latest"
+gh = "latest"
+"pypi:git+https://github.com/juftin/spec-kit.git" = { version = "main", python = "3.15.2" }
