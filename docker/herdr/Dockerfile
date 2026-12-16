@@ -2,7 +2,7 @@
 FROM docker.io/library/debian:bookworm
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils \
+        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils zsh \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 1000 --shell /bin/bash node
 

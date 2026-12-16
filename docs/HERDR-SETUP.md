@@ -48,7 +48,7 @@ No new Google OAuth callback registration is required.
 
 Codex, OpenCode, Claude Code, Antigravity, `gh`, uv, and Spec Kit (`specify`) are baked into
 `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/herdr`. The `install-agents` init container
-runs the shared `agent-tools` script to sync agent configuration from `jufty-bot/dotfiles` into
+runs the shared `agent-tools` script to bootstrap `jufty-bot/dotfiles` into
 `/home/herdr` and verify the baked-in CLIs. Herdr has its own credentials, separate from the other
 apps.
 

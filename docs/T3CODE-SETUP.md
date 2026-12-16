@@ -90,7 +90,7 @@ Codex, OpenCode, Claude Code, Antigravity (`agy`), GitHub CLI (`gh`), `uv`, and 
 baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/t3code`. The `install-agents`
 init container runs the shared
 [agent-tools dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
-to sync agent configuration from `jufty-bot/dotfiles` into `/home/node` and verify all CLIs are
+to bootstrap `jufty-bot/dotfiles` into `/home/node` and verify all CLIs are
 available.
 
 Check initialization logs and versions:

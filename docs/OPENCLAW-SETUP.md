@@ -45,7 +45,7 @@ Codex, OpenCode, Claude Code, Antigravity (`agy`), the GitHub CLI (`gh`), uv, an
 baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/openclaw`. The `install-agents`
 init container runs the
 [shared dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
-from the `agent-tools` ConfigMap to sync agent configuration from `jufty-bot/dotfiles` into
+from the `agent-tools` ConfigMap to bootstrap `jufty-bot/dotfiles` into
 `/home/node` and verify all baked-in CLIs. Changes to the `agent-tools` ConfigMap trigger a restart
 through Reloader.
 

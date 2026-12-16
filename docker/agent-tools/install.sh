@@ -44,4 +44,5 @@ pnpm --version
 fzf --version
 starship --version
 zoxide --version
+zsh --version
 specify --version
