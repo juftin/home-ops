@@ -8,7 +8,7 @@ mkdir -p "${HOME}/.local/bin"
 
 # Remove legacy pre-migration binaries from $HOME/.local/bin when superseded by
 # the baked-in image tools so dotfiles prepending $HOME/.local/bin cannot shadow them.
-for tool in codex claude agy gh uv specify; do
+for tool in codex opencode claude agy gh uv specify; do
     if [[ -x "${AGENT_TOOLS_BIN_DIR}/${tool}" && ( -e "${HOME}/.local/bin/${tool}" || -L "${HOME}/.local/bin/${tool}" ) ]]; then
         rm -f "${HOME}/.local/bin/${tool}"
     fi
@@ -34,6 +34,7 @@ if [ -f "${DOTFILES_DIR}/bootstrap/bootstrap.sh" ]; then
 fi
 
 codex --version
+opencode --version
 claude --version
 agy --version
 gh --version

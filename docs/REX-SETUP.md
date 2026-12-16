@@ -30,7 +30,7 @@ session layout survive a pod replacement.
 
 ## Coding agents
 
-Codex, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit are baked into `/opt/agent-tools/bin`
+Codex, OpenCode, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit are baked into `/opt/agent-tools/bin`
 inside the custom `ghcr.io/juftin/home-ops/rex` image. Both Zsh and Bash sessions can use these
 commands directly. The `agent-tools` Argo CD application creates the `rex` namespace before syncing
 its dotfiles-sync ConfigMap. Argo CD retains the namespace and its data if the shared ConfigMap is

@@ -17,7 +17,7 @@ set -euo pipefail
 command_name="${0##*/}"
 echo "${command_name} $*" >> "${MOCK_LOG}"
 case "${command_name}" in
-    codex|claude|agy|gh|uv|specify)
+    codex|opencode|claude|agy|gh|uv|specify)
         echo "${command_name} fixture-version"
         ;;
     git)
@@ -44,7 +44,7 @@ EOF
 chmod +x "${MOCK_BIN}/mock"
 
 ln -s mock "${MOCK_BIN}/git"
-for command_name in codex claude agy gh uv specify; do
+for command_name in codex opencode claude agy gh uv specify; do
     ln -s "${MOCK_BIN}/mock" "${AGENT_TOOLS_BIN_DIR}/${command_name}"
 done
 export PATH="${MOCK_BIN}:/usr/bin:/bin"

@@ -19,6 +19,7 @@ export UV_PYTHON_INSTALL_DIR="${PREFIX}/uv-python"
 export UV_CACHE_DIR="${TMP_DIR}/uv-cache"
 
 npm install --global --prefix "${PREFIX}" @openai/codex@latest
+npm install --global --prefix "${PREFIX}" @opencode/cli@latest --allow-scripts=@opencode/cli
 npm install --global --prefix "${PREFIX}" @anthropic-ai/claude-code@latest --allow-scripts=@anthropic-ai/claude-code
 
 curl --fail --silent --show-error --location --retry 3 \
@@ -59,6 +60,7 @@ export PATH="/opt/agent-tools/bin:${HOME}/.local/bin:${PATH}"
 EOF
 
 codex --version
+opencode --version
 claude --version
 agy --version
 gh --version
