@@ -18,7 +18,7 @@ mkdir -p /etc/mise
 install -m 0644 /tmp/agent-mise.toml /etc/mise/config.toml
 mise install --system
 mise reshim --system
-for command in node npm npx python python3 uv uvx task pnpm pnpx bun codex opencode claude agy gh specify; do
+for command in node npm npx python python3 uv uvx task pnpm pnpx bun codex opencode claude agy gh specify fzf starship zoxide; do
     ln -s "/usr/local/share/mise/shims/${command}" "${BIN_DIR}/${command}"
 done
 
@@ -41,4 +41,7 @@ task --version
 node --version
 npm --version
 pnpm --version
+fzf --version
+starship --version
+zoxide --version
 specify --version

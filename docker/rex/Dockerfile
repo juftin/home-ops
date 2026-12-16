@@ -10,7 +10,7 @@ RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils \
-        fzf starship zoxide zsh; \
+        zsh; \
     ARCH="$(dpkg --print-architecture)"; \
     case "${ARCH}" in \
         amd64) REX_SHA256="${REX_AMD64_SHA256}" ;; \

@@ -10,4 +10,7 @@ codex = "latest"
 claude = "latest"
 agy = "latest"
 gh = "latest"
+fzf = "latest"
+starship = "latest"
+zoxide = "latest"
 "pypi:git+https://github.com/juftin/spec-kit.git" = { version = "main", python = "3.15.2" }
