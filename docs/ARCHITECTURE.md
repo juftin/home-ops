@@ -142,7 +142,7 @@ ______________________________________________________________________
 
 The `agent-tools` app generates ConfigMaps from `install-agents.sh` in the
 `openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
-built from `docker/` (`ghcr.io/juftin/home-ops/{openclaw,herdr,rex,t3code}`) with Codex,
+built from `docker/` (`ghcr.io/juftin/home-ops/{openclaw,herdr,rex,t3code}`) with Codex, OpenCode,
 Claude Code, Antigravity, GitHub CLI, uv, Spec Kit, and app-specific runtimes baked into
 `/opt/agent-tools/bin` and `/opt/<app>` at build time. The lightweight `install-agents` init
 container syncs agent configurations from `jufty-bot/dotfiles` (or `juftin/dotfiles` for Rex) into

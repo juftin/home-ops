@@ -86,7 +86,7 @@ Because the pod runs unprivileged without user namespaces:
 
 ## Coding Tools and Provider Setup
 
-Codex, Claude Code, Antigravity (`agy`), GitHub CLI (`gh`), `uv`, and Spec Kit (`specify`) are
+Codex, OpenCode, Claude Code, Antigravity (`agy`), GitHub CLI (`gh`), `uv`, and Spec Kit (`specify`) are
 baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/t3code`. The `install-agents`
 init container runs the shared
 [agent-tools dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
