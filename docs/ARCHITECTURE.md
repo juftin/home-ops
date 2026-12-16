@@ -66,21 +66,22 @@ ______________________________________________________________________
 
 Each application under `kubernetes/workloads/apps/` runs in a namespace matching its app name:
 
-| Namespace     | App           |
-| ------------- | ------------- |
-| `agentsview`  | `agentsview`  |
-| `camply`      | `camply`      |
-| `camply-dev`  | `camply-dev`  |
-| `echo`        | `echo`        |
-| `herdr`       | `herdr`       |
-| `agent-tools` | `agent-tools` |
-| `lunchmoney`  | `lunchmoney`  |
-| `ntfy`        | `ntfy`        |
-| `openclaw`    | `openclaw`    |
-| `radar`       | `radar`       |
-| `rex`         | `rex`         |
-| `t3code`      | `t3code`      |
-| `workspace`   | `workspace`   |
+| Namespace       | App             |
+| --------------- | --------------- |
+| `agentsview`    | `agentsview`    |
+| `camply`        | `camply`        |
+| `camply-dev`    | `camply-dev`    |
+| `echo`          | `echo`          |
+| `herdr`         | `herdr`         |
+| `homeassistant` | `homeassistant` |
+| `agent-tools`   | `agent-tools`   |
+| `lunchmoney`    | `lunchmoney`    |
+| `ntfy`          | `ntfy`          |
+| `openclaw`      | `openclaw`      |
+| `radar`         | `radar`         |
+| `rex`           | `rex`           |
+| `t3code`        | `t3code`        |
+| `workspace`     | `workspace`     |
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
@@ -92,6 +93,10 @@ Shared Gateways (`envoy-external`, `envoy-internal`) stay in `network`; Pomerium
 authorization across protected `Ingress` routes.
 Cloudflare's public wildcard DNS record is declared by `cloudflare-dns/public-wildcard`.
 Tailscale configuration (`tailscale-config`) is distributed to `lunchmoney` and `t3code` (while `ntfy` and `agentsview` also expose Tailscale Ingress/Service endpoints and `rex` runs an embedded Tailscale node). The built-in `default` namespace has no repository-managed apps.
+
+Home Assistant keeps its configuration and recorder database on a node-local PVC. Its HTTPS
+Ingress is served by the Tailscale operator and Cilium restricts backend access to its proxy.
+See [Home Assistant setup](HOME-ASSISTANT-SETUP.md).
 
 ______________________________________________________________________
 

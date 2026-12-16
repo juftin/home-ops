@@ -1,0 +1,19 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: homeassistant-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: homeassistant
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tailscale
+            tailscale.com/parent-resource: homeassistant-tailscale
+            tailscale.com/parent-resource-ns: homeassistant
+            tailscale.com/parent-resource-type: ingress
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
