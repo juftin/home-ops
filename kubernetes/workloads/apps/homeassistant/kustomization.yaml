@@ -9,3 +9,8 @@ helmCharts:
     valuesFile: ./values.yaml
 resources:
   - ./networkpolicy.yaml
+configMapGenerator:
+  - name: homeassistant-config
+    namespace: homeassistant
+    files:
+      - configuration.yaml

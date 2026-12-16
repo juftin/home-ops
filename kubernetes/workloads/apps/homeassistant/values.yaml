@@ -10,25 +10,9 @@ controllers:
         command: [/bin/sh, -ec]
         args:
           - |
-            if [ ! -e /config/configuration.yaml ]; then
-              touch /config/automations.yaml /config/scripts.yaml /config/scenes.yaml
-              cat > /config/configuration.yaml <<'CONFIG'
-            default_config:
-            automation: !include automations.yaml
-            script: !include scripts.yaml
-            scene: !include scenes.yaml
-            http:
-              ip_ban_enabled: true
-              login_attempts_threshold: 5
-              use_x_forwarded_for: true
-              trusted_proxies:
-                - 10.42.0.0/16
-            recorder:
-              purge_keep_days: 90
-              auto_purge: true
-              auto_repack: true
-            CONFIG
-            fi
+            for f in /config/automations.yaml /config/scripts.yaml /config/scenes.yaml; do
+              [ -e "$f" ] || touch "$f"
+            done
         securityContext: &securityContext
           allowPrivilegeEscalation: false
     containers:
@@ -72,6 +56,15 @@ persistence:
     size: 20Gi
     globalMounts:
       - path: /config
+  configuration:
+    type: configMap
+    name: homeassistant-config
+    advancedMounts:
+      homeassistant:
+        app:
+          - path: /config/configuration.yaml
+            subPath: configuration.yaml
+            readOnly: true
 ingress:
   tailscale:
     suffix: tailscale
