@@ -1,7 +1,7 @@
 fullnameOverride: camply-dev
 image:
   # renovate: ghcr.io/juftin/camply-web:latest
-  digest: sha256:1d9714b3ccdc29ada5a0a5843b5dc36bbfd4121b7cbd9ba15964bcf22fd8442d
+  digest: sha256:56d43d0819c731d3bae8a8aa0064711c28273c75cd524c200e7b134593ee8837
 database:
   existingSecret: camply-dev
 env:
