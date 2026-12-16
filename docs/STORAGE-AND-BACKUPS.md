@@ -21,29 +21,33 @@ ______________________________________________________________________
 
 ## Application transfers over NFS
 
-The Ubuntu host at `192.168.1.3` can serve a dedicated transfer directory from its RAID.
-Store app backups or cold filesystem archives there, then restore each archive into the
-destination app's local storage. Keep running SQLite databases on local storage.
+The Ubuntu host at `192.168.1.3` can serve two exports to the Talos nodes. Use
+`/media/nas` for writable transfers and `~/docker/homelab/appdata` for read-only access
+to the legacy Docker data. Restore backups or cold filesystem copies into the destination
+app's local storage. Keep running SQLite databases on local storage.
 
 ### Prepare the Ubuntu host
 
-Run this on `juftin@192.168.1.3`. Confirm `/media/storage` is the mounted RAID
-before proceeding. If the host already serves NFS, check its current exports and NFSv4
-root before adding this export.
+Run this as `juftin` on `192.168.1.3`. The setup checks that the RAID is mounted at
+`/media/nas` and the legacy appdata directory exists. If the host already serves NFS,
+check its current exports and NFSv4 root first.
 
 ```bash
 (
   set -eu
-  findmnt --mountpoint /media/storage
+  legacy_appdata="$HOME/docker/homelab/appdata"
+  test "$(id -un)" = juftin
+  findmnt --mountpoint /media/nas
+  test -d "$legacy_appdata"
   sudo apt-get install nfs-kernel-server
-  sudo install -d -m 0700 -o juftin -g "$(id -gn juftin)" /media/storage/app-transfers
 
-  transfer_uid="$(id -u juftin)"
-  transfer_gid="$(id -g juftin)"
-  export_options="rw,sync,subtree_check,all_squash,anonuid=$transfer_uid,anongid=$transfer_gid,mountpoint=/media/storage"
-  printf '/media/storage/app-transfers %s(%s) %s(%s) %s(%s)\n' \
-    192.168.1.55 "$export_options" 192.168.1.179 "$export_options" \
-    192.168.1.154 "$export_options" | sudo tee /etc/exports.d/app-transfers.exports
+  export_options="sync,subtree_check,all_squash,anonuid=$(id -u),anongid=$(id -g)"
+  nas_options="rw,$export_options,mountpoint"
+  appdata_options="ro,$export_options"
+  sudo tee /etc/exports.d/app-transfers.exports >/dev/null <<EOF
+/media/nas 192.168.1.55($nas_options) 192.168.1.179($nas_options) 192.168.1.154($nas_options)
+$legacy_appdata 192.168.1.55($appdata_options) 192.168.1.179($appdata_options) 192.168.1.154($appdata_options)
+EOF
   sudo exportfs -rav
   sudo exportfs -v
 )
@@ -57,15 +61,18 @@ See [Ubuntu's NFS guide](https://ubuntu.com/server/docs/service-nfs/) and
 
 ### Mount and transfer
 
-From a permitted Linux client with NFS tools, the mount target for an export with the
-default NFSv4 root is `192.168.1.3:/media/storage/app-transfers`. If the server has a
-custom NFSv4 root, use the path relative to that root. Verify the mount and test writing a
-disposable file before transferring an archive. Use a subdirectory per application, such
-as `homeassistant/`.
+With the default NFSv4 root and `juftin` home directory, the mount targets are
+`192.168.1.3:/media/nas` and `192.168.1.3:/home/juftin/docker/homelab/appdata`.
+If the server has a custom NFSv4 root, use paths relative to that root. Verify that the
+NAS share can write a disposable file and that the appdata share is read-only. The
+server's existing permissions determine which files `juftin` can read or write.
+Store archives under `/media/nas/app-transfers/<app>/`. Stop the legacy app before
+copying its filesystem directly from the appdata export.
 
 In Kubernetes, declare a static NFS PersistentVolume and a prebound claim in the
-namespace of the maintenance pod. Use the server and export path above with
-`nfsvers=4.1`, `hard`, and a `Retain` reclaim policy. Mount the transfer claim alongside
+namespace of the maintenance pod. Use the appropriate export path above with
+`nfsvers=4.1`, `hard`, and a `Retain` reclaim policy. For the legacy appdata export,
+set `spec.nfs.readOnly: true` on the PersistentVolume. Mount the transfer claim alongside
 the app's destination PVC in a temporary GitOps-managed pod. For a filesystem restore,
 stop the app before the maintenance pod writes into its data directory. For a native
 backup, mount the transfer claim read-only during import and use the app's restore tool.

@@ -12,8 +12,8 @@ The [legacy Compose service](https://github.com/juftin/homelab/tree/main/apps/ho
 bind-mounts `configuration.yaml` separately from its data directory. Take the backup from the
 running application so it sees both mounts, including hidden application state.
 
-For a shared handoff directory, place the backup in `homeassistant/` on the
-[private NFS transfer share](STORAGE-AND-BACKUPS.md#application-transfers-over-nfs).
+For a shared handoff directory, place the backup in `app-transfers/homeassistant/` on the
+[`/media/nas` NFS share](STORAGE-AND-BACKUPS.md#application-transfers-over-nfs).
 Copy it to the workstation you will use to upload the backup during onboarding.
 
 1. On the source, create and download a [full Home Assistant backup](https://www.home-assistant.io/common-tasks/general/backups/)
