@@ -41,6 +41,7 @@ nav = [
     { "Radar" = "RADAR-SETUP.md" },
     { "Camply" = "CAMPLY-SETUP.md" },
     { "Lunch Money" = "LUNCHMONEY-SETUP.md" },
+    { "Home Assistant" = "HOME-ASSISTANT-SETUP.md" },
     { "ntfy" = "NTFY-SETUP.md" },
   ] },
 ]

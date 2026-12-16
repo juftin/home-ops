@@ -1,0 +1,85 @@
+controllers:
+  homeassistant:
+    replicas: 1
+    strategy: Recreate
+    initContainers:
+      seed-config:
+        image: &image
+          repository: ghcr.io/home-assistant/home-assistant
+          tag: '2026.12.2'
+        command: [/bin/sh, -ec]
+        args:
+          - |
+            if [ ! -e /config/configuration.yaml ]; then
+              touch /config/automations.yaml /config/scripts.yaml /config/scenes.yaml
+              cat > /config/configuration.yaml <<'CONFIG'
+            default_config:
+            automation: !include automations.yaml
+            script: !include scripts.yaml
+            scene: !include scenes.yaml
+            http:
+              ip_ban_enabled: true
+              login_attempts_threshold: 5
+              use_x_forwarded_for: true
+              trusted_proxies:
+                - 10.42.0.0/16
+            recorder:
+              purge_keep_days: 90
+              auto_purge: true
+              auto_repack: true
+            CONFIG
+            fi
+        securityContext: &securityContext
+          allowPrivilegeEscalation: false
+    containers:
+      app:
+        image: *image
+        env:
+          TZ: America/Denver
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: &port 8123
+              periodSeconds: 10
+              failureThreshold: 90
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: *port
+        securityContext: *securityContext
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    seccompProfile: {type: RuntimeDefault}
+service:
+  app:
+    ports:
+      http:
+        port: *port
+persistence:
+  config:
+    storageClass: node-local
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    globalMounts:
+      - path: /config
+ingress:
+  tailscale:
+    suffix: tailscale
+    className: tailscale
+    defaultBackend:
+      service:
+        name: homeassistant
+        port:
+          number: *port
+    tls:
+      - hosts: [homeassistant]

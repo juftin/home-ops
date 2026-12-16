@@ -96,6 +96,7 @@ Application manifests live in `kubernetes/workloads/apps/<app>/` with a dedicate
 - **[Camply](https://github.com/juftin/camply)**: The campsite finder ⛺️ for recreation.gov and beyond, with frontend, API backend, Celery worker/beat, and PostgreSQL ([setup](docs/CAMPLY-SETUP.md)).
 - **[Camply Dev](https://camply.juftin.dev)**: Camply Web builds from `main` for development and Cloudflare Pages ([setup](docs/CAMPLY-SETUP.md#development-deployment)).
 - **[Lunch Money](https://github.com/juftin/lunchmoney-app)**: MCP server and financial dashboard with PostgreSQL, Valkey, and scheduled sync, accessible on LAN and Tailscale ([setup](docs/LUNCHMONEY-SETUP.md)).
+- **[Home Assistant](https://www.home-assistant.io/)**: Home automation with private Tailscale HTTPS access ([setup and migration](docs/HOME-ASSISTANT-SETUP.md)).
 - **[ntfy](https://github.com/binwiederhier/ntfy)**: Self-hosted pub-sub push notifications with public subscriptions and publishing restricted to cluster and Tailscale traffic ([setup](docs/NTFY-SETUP.md)).
 - **[echo](https://github.com/mendhak/docker-http-https-echo)**: Simple HTTP/HTTPS echo server for testing.
 
