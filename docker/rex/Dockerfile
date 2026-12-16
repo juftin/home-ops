@@ -7,6 +7,10 @@ ARG REX_AMD64_SHA256=184bdd3c16baac8f9aa5b9624b129962ad3e9e6b717b13a6388be1ee07a
 ARG REX_ARM64_SHA256=17e27134ab9568cac696ab0661597b4d7789d606fb035dc684b6e2d9e86f280a
 
 RUN set -eux; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils \
+        fzf starship zoxide zsh; \
     ARCH="$(dpkg --print-architecture)"; \
     case "${ARCH}" in \
         amd64) REX_SHA256="${REX_AMD64_SHA256}" ;; \
@@ -22,13 +26,7 @@ RUN set -eux; \
         "https://pkgs.superlogical.com/rex/apt/pool/main/r/rex/${ARCHIVE}" \
         -o "${TMP_DIR}/${ARCHIVE}"; \
     printf '%s  %s\n' "${REX_SHA256}" "${TMP_DIR}/${ARCHIVE}" | sha256sum --check; \
-    apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils \
-        fzf \
-        starship \
-        zoxide \
-        zsh \
         "${TMP_DIR}/${ARCHIVE}"; \
     rm -rf /var/lib/apt/lists/*; \
     useradd --create-home --uid 1000 --shell /usr/bin/zsh node; \
