@@ -3,6 +3,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: pomerium-data
   namespace: pomerium
+  annotations:
+    argocd.argoproj.io/sync-options: "Delete=false,Prune=false"
 spec:
   accessModes:
     - ReadWriteOnce

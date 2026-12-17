@@ -1,0 +1,43 @@
+authentik:
+  existingSecret:
+    secretName: authentik-env
+blueprints:
+  configMaps:
+    - authentik-blueprints
+server:
+  automountServiceAccountToken: false
+  replicas: 2
+  deploymentAnnotations:
+    reloader.stakater.com/auto: "true"
+worker:
+  automountServiceAccountToken: false
+  deploymentAnnotations:
+    reloader.stakater.com/auto: "true"
+serviceAccount:
+  create: false
+postgresql:
+  enabled: true
+  auth:
+    username: postgres
+    existingSecret: authentik-db
+  primary:
+    networkPolicy:
+      enabled: false
+    persistence:
+      size: 8Gi
+    extraEnvVars:
+      - name: POSTGRES_DB
+        value: authentik
+      - name: AUTHENTIK_DB_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: authentik-db
+            key: authentik-password
+    initdb:
+      scripts:
+        01-authentik-role.sh: |
+          psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set ON_ERROR_STOP=1 <<'SQL'
+          \getenv app_password AUTHENTIK_DB_PASSWORD
+          CREATE ROLE authentik LOGIN PASSWORD :'app_password';
+          ALTER DATABASE authentik OWNER TO authentik;
+          SQL

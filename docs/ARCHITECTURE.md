@@ -69,6 +69,7 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 | Namespace       | App             |
 | --------------- | --------------- |
 | `agentsview`    | `agentsview`    |
+| `authentik`     | `authentik`     |
 | `camply`        | `camply`        |
 | `camply-dev`    | `camply-dev`    |
 | `echo`          | `echo`          |

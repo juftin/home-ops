@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: authentik
+resources:
+  - ./externalsecret.yaml
+  - ./httproute.yaml
+  - ./networkpolicy.yaml
+  - ./protected-httproute.yaml
+helmCharts:
+  - name: authentik
+    repo: https://charts.goauthentik.io
+    version: 2026.11.0
+    releaseName: authentik
+    namespace: authentik
+    valuesFile: ./values.yaml
+configMapGenerator:
+  - name: authentik-blueprints
+    files:
+      - ./blueprint.yaml
+generatorOptions:
+  disableNameSuffixHash: true
