@@ -1,3 +1,6 @@
+[settings]
+system_shims_dir = "/opt/agent-tools/bin"
+
 [tools]
 node = "24.22.1"
 python = "3.15.2"
@@ -13,4 +16,3 @@ gh = "latest"
 fzf = "latest"
 starship = "latest"
 zoxide = "latest"
-"pypi:git+https://github.com/juftin/spec-kit.git" = { version = "main", python = "3.15.2" }
