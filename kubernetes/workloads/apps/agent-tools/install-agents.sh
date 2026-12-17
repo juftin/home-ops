@@ -28,7 +28,7 @@ else
 fi
 
 if [ -f "${DOTFILES_DIR}/bootstrap/bootstrap.sh" ]; then
-    if ! bash "${DOTFILES_DIR}/bootstrap/bootstrap.sh" --agents; then
+    if ! bash "${DOTFILES_DIR}/bootstrap/bootstrap.sh"; then
         echo "Dotfiles agent configuration incomplete or skipped." >&2
     fi
 fi

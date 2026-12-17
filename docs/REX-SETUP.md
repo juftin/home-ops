@@ -40,12 +40,13 @@ Rex's persistent home.
 ## Dotfiles
 
 Rex opens new terminals in Zsh by default. Run `bash -l` to switch to a Bash login shell.
-Zsh, Starship, zoxide, and fzf are baked into `ghcr.io/juftin/home-ops/rex` from Debian packages.
+Zsh is installed from Debian packages. Starship, zoxide, and fzf are installed by mise using
+`docker/agent-tools/mise.toml`.
 
 The dotfiles bootstrap checks out `juftin/dotfiles` in `~/.local/share/dotfiles` and runs its
-agent bootstrap. It initializes Oh My Zsh, the three upstream Zsh plugin submodules, and
+full bootstrap. It initializes Oh My Zsh, the three upstream Zsh plugin submodules, and
 Oh My Bash. It links the upstream shell, Git, Starship, direnv, and Neovim configuration
-into the persistent home. Existing shell and tool configuration files are preserved.
+into the persistent home. The upstream bootstrap backs up existing configuration files before linking.
 See [upstream installation](https://juftin.com/dotfiles/dotfiles/installation/).
 
 ## Storage and upgrades

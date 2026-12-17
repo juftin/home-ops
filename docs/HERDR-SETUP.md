@@ -23,7 +23,7 @@ No new Google OAuth callback registration is required.
 ## Runtime and Storage
 
 - Herdr is built into `ghcr.io/juftin/home-ops/herdr` (from `docker/herdr/Dockerfile`), based on
-  `node:24.22.1-bookworm` with Bun (`oven/bun:1.4.4-debian`), pinned Herdr (**v0.9.5**), pre-built
+  `debian:bookworm` with mise-managed Bun, pinned Herdr (**v0.9.5**), pre-built
   Ovis (**v0.5.9**) at `/opt/herdr`, and the shared coding CLIs baked into `/opt/agent-tools/bin`.
   Both x86-64 and ARM64 builds are verified via pinned SHA-256 checksums.
 - Kubernetes supervises the foreground Herdr and Ovis servers together. If either exits,
@@ -48,7 +48,7 @@ No new Google OAuth callback registration is required.
 
 Codex, OpenCode, Claude Code, Antigravity, `gh`, uv, and Spec Kit (`specify`) are baked into
 `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/herdr`. The `install-agents` init container
-runs the shared `agent-tools` script to sync agent configuration from `jufty-bot/dotfiles` into
+runs the shared `agent-tools` script to bootstrap `jufty-bot/dotfiles` into
 `/home/herdr` and verify the baked-in CLIs. Herdr has its own credentials, separate from the other
 apps.
 

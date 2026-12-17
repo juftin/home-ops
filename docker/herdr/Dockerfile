@@ -1,9 +1,16 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/oven/bun:1.4.4-debian AS bun
+FROM docker.io/library/debian:bookworm
 
-FROM docker.io/library/node:24.22.1-bookworm
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils zsh \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 --shell /bin/bash node
 
-COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
+    --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
+    bash /tmp/install-agent-tools.sh
+
+ENV PATH="/opt/herdr/bin:/opt/agent-tools/bin:${PATH}"
 
 # renovate: datasource=github-releases depName=herdrdev/herdr
 ARG HERDR_VERSION=0.9.5
@@ -40,8 +47,4 @@ RUN set -eux; \
     printf 'export PATH="/opt/herdr/bin:${PATH}"\n' > /etc/profile.d/herdr.sh; \
     /opt/herdr/bin/herdr --version
 
-RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
-    bash /tmp/install-agent-tools.sh
-
-ENV PATH="/opt/herdr/bin:/opt/agent-tools/bin:${PATH}"
 USER node

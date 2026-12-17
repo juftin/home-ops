@@ -43,7 +43,7 @@ passwords.
 ## Runtime and Storage
 
 - T3 Code is built into `ghcr.io/juftin/home-ops/t3code` (from `docker/t3code/Dockerfile`), based
-  on `docker.io/library/node:24.22.1-bookworm` with official release **v0.1.11** from
+  on `docker.io/library/debian:bookworm` with official release **v0.1.11** from
   [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases) unpacked at `/opt/t3code`
   (verified via pinned SHA-256 checksums for x86-64 and ARM64), Chromium's required shared
   libraries and Liberation fonts baked in, and the shared coding CLIs baked into
@@ -90,7 +90,7 @@ Codex, OpenCode, Claude Code, Antigravity (`agy`), GitHub CLI (`gh`), `uv`, and 
 baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/t3code`. The `install-agents`
 init container runs the shared
 [agent-tools dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
-to sync agent configuration from `jufty-bot/dotfiles` into `/home/node` and verify all CLIs are
+to bootstrap `jufty-bot/dotfiles` into `/home/node` and verify all CLIs are
 available.
 
 Check initialization logs and versions:

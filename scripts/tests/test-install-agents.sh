@@ -69,7 +69,7 @@ for app_home in node rex; do
     test ! -e "${HOME}/.local/bin/codex"
     test -x "${HOME}/.local/bin/my-custom-tool"
     grep -Fxq "git clone --depth 1 https://github.com/${expected_dotfiles_repo}.git ${expected_dotfiles_dir}" "${MOCK_LOG}"
-    grep -q 'bootstrap --agents' "${MOCK_LOG}"
+    grep -Fxq 'bootstrap ' "${MOCK_LOG}"
 
     # A second start pulls updates instead of re-cloning.
     bash "${INSTALLER}" > "${TEST_DIR}/upgrade.log" 2>&1
