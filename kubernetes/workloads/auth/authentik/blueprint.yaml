@@ -50,6 +50,22 @@ entries:
       target: !KeyOf google-authentication
       stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
       order: 20
+  - model: authentik_brands.brand
+    identifiers:
+      domain: authentik-default
+    attrs:
+      branding_title: Home Ops
+      branding_logo: /static/dist/assets/home-ops/terminal.png
+      branding_favicon: /static/dist/assets/home-ops/terminal.png
+      branding_custom_css: |
+        ak-brand-links li[data-kind="text"]:last-child {
+          display: none;
+        }
+  - model: authentik_flows.flow
+    identifiers:
+      slug: default-authentication-flow
+    attrs:
+      title: Sign in to Home Ops
   - model: authentik_sources_oauth.oauthsource
     id: google
     identifiers:
@@ -69,8 +85,23 @@ entries:
     identifiers:
       name: default-authentication-identification
     attrs:
+      user_fields: []
+      password_stage: null
+      passwordless_flow: null
+      recovery_flow: null
+      enrollment_flow: null
+      webauthn_stage: null
+      enable_remember_me: false
+      pretend_user_exists: false
+      show_source_labels: true
       sources:
         - !KeyOf google
+  - model: authentik_flows.flowstagebinding
+    state: absent
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+      stage: !Find [authentik_stages_password.passwordstage, [name, default-authentication-password]]
+      order: 20
   - model: authentik_policies_expression.expressionpolicy
     id: google-approved
     identifiers:

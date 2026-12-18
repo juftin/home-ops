@@ -20,6 +20,8 @@ spec:
                   wave: '2'
                 - folder: tailscale
                   wave: '2'
+                - folder: auth
+                  wave: '3'
                 - folder: apps
                   wave: '3'
                 - folder: observability
@@ -33,7 +35,7 @@ spec:
     metadata:
       name: '{{ .path.basename }}'
       labels:
-        home-ops.io/namespace: '{{ if eq .folder "apps" }}{{ .path.basename }}{{ else }}{{ .folder }}{{ end }}'
+        home-ops.io/namespace: '{{ if or (eq .folder "apps") (eq .folder "auth") }}{{ .path.basename }}{{ else }}{{ .folder }}{{ end }}'
       annotations:
         argocd.argoproj.io/sync-wave: '{{ .wave }}'
     spec:
@@ -46,7 +48,7 @@ spec:
           name: kustomize-substitute-secret-domain
       destination:
         server: https://kubernetes.default.svc
-        namespace: '{{ if eq .folder "apps" }}{{ .path.basename }}{{ else }}{{ .folder }}{{ end }}'
+        namespace: '{{ if or (eq .folder "apps") (eq .folder "auth") }}{{ .path.basename }}{{ else }}{{ .folder }}{{ end }}'
       ignoreDifferences:
         - group: gateway.networking.k8s.io
           kind: HTTPRoute
