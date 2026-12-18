@@ -55,8 +55,9 @@ entries:
       domain: authentik-default
     attrs:
       branding_title: Home Ops
-      branding_logo: /static/dist/assets/home-ops/terminal.png
-      branding_favicon: /static/dist/assets/home-ops/terminal.png
+      branding_logo: /static/dist/assets/home-ops/juftin.png
+      branding_favicon: /static/dist/assets/home-ops/juftin.png
+      branding_default_flow_background: /static/dist/assets/home-ops/glass-background.jpg
       branding_custom_css: |
         :root,
         :host {
