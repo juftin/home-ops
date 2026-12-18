@@ -40,13 +40,13 @@ configMaps:
             access_log off;
             return 200 "ok";
           }
-          location = /404.html {
-            internal;
-            root /usr/share/nginx/html;
-          }
           location / {
-            error_page 404 /404.html;
+            error_page 404 @page;
             return 404;
+          }
+          location @page {
+            root /usr/share/nginx/html;
+            rewrite ^ /404.html break;
           }
         }
   html:
