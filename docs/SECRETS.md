@@ -63,6 +63,8 @@ kubectl describe externalsecret <name> -n <namespace>
 
 ### Rotating a 1Password Secret
 
+For Authentik's database credentials, use the [coordinated PostgreSQL rotation](AUTHENTIK-MIGRATION.md#rotate-postgresql-credentials).
+
 Update the field in 1Password. ESO polls every `refreshInterval` (typically `1h`), or force an immediate sync:
 
 ```sh

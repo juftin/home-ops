@@ -1,0 +1,22 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: authentik-protected
+spec:
+  parentRefs:
+    - name: envoy-external
+      namespace: network
+      sectionName: https
+  hostnames:
+    - "agentsview.${SECRET_DOMAIN}"
+    - "herdr.${SECRET_DOMAIN}"
+    - "openclaw.${SECRET_DOMAIN}"
+    - "t3code.${SECRET_DOMAIN}"
+    - "workspace.${SECRET_DOMAIN}"
+    - "argocd.${SECRET_DOMAIN}"
+    - "grafana.${SECRET_DOMAIN}"
+    - "radar.${SECRET_DOMAIN}"
+  rules:
+    - backendRefs:
+        - name: authentik-server
+          port: 80
