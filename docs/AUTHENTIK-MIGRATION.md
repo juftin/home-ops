@@ -28,7 +28,9 @@ and leaves private Tailscale routes and the Argo CD webhook on their existing pa
    Copy the existing Pomerium access lists within your secret-management workflow. Enter only
    Google accounts you intend to authorize. Authentik checks the verified Google address on sign-in.
    Its application policies check the same allowlists again at authorization. Browser sign-in
-   uses Google only. If Google sign-in is unavailable, an operator with cluster access can generate
+   uses Google only. Protected apps start Google sign-in automatically. The Authentik homepage
+   presents a Home Ops sign-in button for direct visits. If Google sign-in is unavailable, an
+   operator with cluster access can generate
    a ten-minute recovery link for the local `akadmin` account:
 
    ```bash
