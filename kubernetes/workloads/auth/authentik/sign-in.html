@@ -1,0 +1,95 @@
+{% extends "if/flow.html" %}
+
+{% block title %}{% if flow.slug == "default-authentication-flow" and not safe_mode %}Sign in · Home Ops{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block head %}
+{{ block.super }}
+{% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.home_ops_continue != "1" %}
+<style>
+  @font-face {
+    font-family: "Press Start 2P";
+    src: url("/static/dist/assets/home-ops/press-start-2p.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  .home-ops-sign-in {
+    color-scheme: dark;
+    display: grid;
+    place-items: center;
+    min-block-size: 100svh;
+    padding: 1.25rem;
+    background: #0a130f;
+    color: #e5f4e7;
+    font: 1rem/1.55 system-ui, sans-serif;
+  }
+
+  .home-ops-console {
+    inline-size: min(100%, 29rem);
+    padding: clamp(1.5rem, 7vw, 3rem);
+    border: 1px solid #385746;
+    border-radius: .75rem;
+    background: #101f18;
+  }
+
+  .home-ops-console img {
+    display: block;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: 1.25rem;
+  }
+
+  .home-ops-console h1 {
+    margin: 0 0 1rem;
+    color: #a7ffa2;
+    font: clamp(1rem, 4vw, 1.4rem)/1.45 "Press Start 2P", monospace;
+  }
+
+  .home-ops-console p {
+    margin: 0 0 1.5rem;
+    color: #bcd7c3;
+  }
+
+  .home-ops-google {
+    display: flex;
+    min-block-size: 3rem;
+    align-items: center;
+    justify-content: center;
+    padding: .55rem 1rem;
+    border-radius: .25rem;
+    background: #a7ffa2;
+    color: #102019;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .home-ops-google:hover {
+    background: #cdffcb;
+    color: #102019;
+  }
+
+  .home-ops-google:focus-visible {
+    outline: 2px solid #e5f4e7;
+    outline-offset: 4px;
+  }
+</style>
+{% endif %}
+{% endblock %}
+
+{% block body %}
+{% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.home_ops_continue != "1" %}
+<main class="home-ops-sign-in">
+  <section class="home-ops-console" aria-labelledby="home-ops-heading">
+    <img src="/static/dist/assets/home-ops/terminal.png" alt="" width="48" height="48">
+    <h1 id="home-ops-heading">Home Ops</h1>
+    <p>Sign in with an approved Google account.</p>
+    {% for message in messages %}
+    <p role="status">{{ message }}</p>
+    {% endfor %}
+    <a class="home-ops-google" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}home_ops_continue=1">Continue with Google</a>
+  </section>
+</main>
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}

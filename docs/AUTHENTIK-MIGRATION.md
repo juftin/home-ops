@@ -27,8 +27,16 @@ and leaves private Tailscale routes and the Argo CD webhook on their existing pa
 
    Copy the existing Pomerium access lists within your secret-management workflow. Enter only
    Google accounts you intend to authorize. Authentik checks the verified Google address on sign-in.
-   Its application policies check the same allowlists again at authorization. The local recovery
-   login can administer Authentik and has no Google-protected app access by default.
+   Its application policies check the same allowlists again at authorization. Browser sign-in
+   uses Google only. If Google sign-in is unavailable, an operator with cluster access can generate
+   a ten-minute recovery link for the local `akadmin` account:
+
+   ```bash
+   kubectl -n authentik exec -it deployment/authentik-worker -c worker -- ak create_recovery_key 10 akadmin
+   ```
+
+   Treat the link like a credential. The local recovery account can administer Authentik and has no
+   Google-protected app access by default.
 
 ## Preflight and cutover
 
@@ -40,7 +48,7 @@ reconciliation and the phase's checks before advancing.
    network allowances. Cloudflare still sends the protected hostnames to Pomerium. Check both
    ExternalSecrets, the bound PostgreSQL claim, Authentik server and worker readiness, and the
    **Home Ops access** blueprint in the admin UI. Test approved and denied Google sign-in
-   through `auth.<your-domain>`, and confirm the local recovery login. To exercise the protected
+   through `auth.<your-domain>`, and confirm the cluster recovery procedure. To exercise the protected
    routes before switching Cloudflare, use an authorized LAN client with a temporary resolver
    override for the protected hostnames pointing to the Envoy external listener. Leave the
    Authentik and Google login hostnames on normal DNS. Check the routes and access matrix.

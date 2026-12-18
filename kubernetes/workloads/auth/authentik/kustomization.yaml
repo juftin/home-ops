@@ -17,5 +17,13 @@ configMapGenerator:
   - name: authentik-blueprints
     files:
       - ./blueprint.yaml
-generatorOptions:
-  disableNameSuffixHash: true
+    options:
+      disableNameSuffixHash: true
+  - name: authentik-sign-in
+    files:
+      - flow.html=./sign-in.html
+  - name: authentik-brand-assets
+    files:
+      - press-start-2p.woff2=./branding/press-start-2p-400-latin.woff2
+      - ./branding/terminal.png
+      - ./branding/OFL.txt
