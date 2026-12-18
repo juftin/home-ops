@@ -25,7 +25,7 @@ nodes:
           - mountpoint: /var/mnt/storage
     networkInterfaces:
       - deviceSelector:
-          hardwareAddr: "50:81:40:85:1c:7c"
+          hardwareAddr: "c0:18:03:65:4f:52"
         dhcp: false
         addresses:
           - "192.168.1.55/24"
