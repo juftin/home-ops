@@ -1,0 +1,72 @@
+controllers:
+  error-pages:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/tarampampam/error-pages
+          tag: 4.2.8
+        env:
+          TEMPLATE_NAME: lost-in-space
+          SEND_SAME_HTTP_CODE: "true"
+          SHOW_DETAILS: "false"
+          HOMEPAGE_URL: https://auth.${SECRET_DOMAIN}/
+          ADD_CODE: "404=Not found|This address does not point to an app."
+        probes:
+          liveness: &health
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: &port 8080
+          readiness: *health
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+service:
+  app:
+    ports:
+      http:
+        port: *port
+route:
+  app:
+    annotations:
+      external-dns.alpha.kubernetes.io/controller: none
+    parentRefs:
+      - name: envoy-external
+        namespace: network
+        sectionName: https
+    rules:
+      - matches:
+          - method: GET
+            headers:
+              - name: Accept
+                type: RegularExpression
+                value: '.*text/html.*'
+          - method: HEAD
+            headers:
+              - name: Accept
+                type: RegularExpression
+                value: '.*text/html.*'
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplaceFullPath
+                replaceFullPath: /404.html
+        backendRefs:
+          - identifier: app
+            port: http
