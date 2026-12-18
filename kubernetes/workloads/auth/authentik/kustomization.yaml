@@ -27,4 +27,4 @@ configMapGenerator:
       - ./branding/glass-sign-in.css
       - ./branding/glass-background.jpg
       - ./branding/glassmorphism-LICENSE.txt
-      - ./branding/terminal.png
+      - ./branding/juftin.png
