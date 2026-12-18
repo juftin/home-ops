@@ -23,6 +23,11 @@
   box-shadow: 0 16px 48px rgb(0 0 0 / 28%);
 }
 
+.home-ops-logo {
+  display: block;
+  margin-block-end: 1.2rem;
+}
+
 .home-ops-glass h1 {
   margin: 0 0 .6rem;
   font-size: clamp(1.75rem, 5vw, 2.3rem);

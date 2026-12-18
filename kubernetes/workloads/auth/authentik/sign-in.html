@@ -13,6 +13,7 @@
 {% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.next|default:"/" == "/" and request.GET.home_ops_continue != "1" %}
 <main class="home-ops-sign-in">
   <section class="home-ops-glass" aria-labelledby="home-ops-heading">
+    <img class="home-ops-logo" src="/static/dist/assets/home-ops/juftin.png" alt="" width="48" height="48">
     <h1 id="home-ops-heading">Home Ops</h1>
     <p>Sign in with an approved Google account.</p>
     {% for message in messages %}
