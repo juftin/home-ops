@@ -14,7 +14,7 @@ cniConfig:
 nodes:
   - hostname: "hp-elitedesk-800-g6-1"
     ipAddress: "192.168.1.55"
-    installDisk: "/dev/nvme1n1"
+    installDisk: "/dev/disk/by-id/nvme-SK_hynix_PC711_HFS256GDE9X073N_FDA6N620710906J67"
     machineSpec:
       secureboot: false
     talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
@@ -37,13 +37,13 @@ nodes:
           ip: "192.168.1.145"
   - hostname: "hp-elitedesk-800-g6-2"
     ipAddress: "192.168.1.179"
-    installDisk: "/dev/nvme1n1"
+    installDisk: "/dev/disk/by-id/nvme-SK_hynix_PC711_HFS256GDE9X073N_CSA4N699710404N4Q"
     machineSpec:
       secureboot: false
     talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
     controlPlane: true
     machineDisks:
-      - device: /dev/nvme0n1
+      - device: /dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b644543c3
         partitions:
           - mountpoint: /var/mnt/storage
     networkInterfaces:
@@ -60,13 +60,13 @@ nodes:
           ip: "192.168.1.145"
   - hostname: "hp-elitedesk-800-g6-3"
     ipAddress: "192.168.1.154"
-    installDisk: "/dev/nvme0n1"
+    installDisk: "/dev/disk/by-id/nvme-eui.00000000000000018ce38e0500e0bf6a"
     machineSpec:
       secureboot: false
     talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
     controlPlane: true
     machineDisks:
-      - device: /dev/nvme1n1
+      - device: /dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b6445432f
         partitions:
           - mountpoint: /var/mnt/storage
     networkInterfaces:

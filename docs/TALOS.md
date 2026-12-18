@@ -61,10 +61,10 @@ Use this workflow to add a new bare-metal node to the **existing** cluster.
 
 ### 2. Inspect Hardware (Disks & Network Interface)
 
-Query the node over the insecure maintenance API to collect the exact OS disk path, data disk `/dev/disk/by-id/...` path, and primary NIC MAC address:
+Query the node over the insecure maintenance API to identify the OS disk, data disk, and primary NIC MAC address. Use the persistent `/dev/disk/by-id/` paths for both disks.
 
 ```sh
-# List disks and persistent /dev/disk/by-id identifiers
+# List disks with their serial numbers and WWIDs
 talosctl --nodes <DHCP_IP> get disks --insecure
 
 # List network interfaces and MAC addresses (hardwareAddr)
@@ -85,7 +85,7 @@ Add a new entry under `nodes:` in `talos/talconfig.yaml`:
 ```yaml
   - hostname: hp-elitedesk-800-g6-2
     ipAddress: 192.168.1.56
-    installDisk: /dev/nvme1n1
+    installDisk: /dev/disk/by-id/nvme-REPLACE_WITH_OS_DISK_ID
     machineSpec:
       secureboot: false
     talosImageURL: factory.talos.dev/installer/<schematic-id>
