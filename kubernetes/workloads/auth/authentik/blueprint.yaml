@@ -58,14 +58,8 @@ entries:
       branding_logo: /static/dist/assets/home-ops/terminal.png
       branding_favicon: /static/dist/assets/home-ops/terminal.png
       branding_custom_css: |
-        @import url("https://fonts.googleapis.com/css?family=Press+Start+2P");
         :root,
         :host {
-          --pf-global--FontFamily--sans-serif: "Press Start 2P", cursive;
-          --pf-global--FontFamily--heading--sans-serif: "Press Start 2P", cursive;
-          --pf-global--FontFamily--monospace: "Press Start 2P", cursive;
-          --pf-global--FontSize--md: .75rem;
-          --pf-global--FontSize--sm: .65rem;
           --pf-global--BackgroundColor--100: #000;
           --pf-global--BackgroundColor--200: #050505;
           --pf-global--BackgroundColor--dark-100: #000;
