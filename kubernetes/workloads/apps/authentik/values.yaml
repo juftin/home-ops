@@ -9,6 +9,14 @@ server:
   replicas: 2
   deploymentAnnotations:
     reloader.stakater.com/auto: "true"
+  volumes:
+    - name: sign-in-template
+      configMap:
+        name: authentik-sign-in
+  volumeMounts:
+    - name: sign-in-template
+      mountPath: /templates/if
+      readOnly: true
 worker:
   automountServiceAccountToken: false
   deploymentAnnotations:

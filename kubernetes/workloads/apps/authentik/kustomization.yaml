@@ -17,5 +17,8 @@ configMapGenerator:
   - name: authentik-blueprints
     files:
       - ./blueprint.yaml
-generatorOptions:
-  disableNameSuffixHash: true
+    options:
+      disableNameSuffixHash: true
+  - name: authentik-sign-in
+    files:
+      - flow.html=./sign-in.html
