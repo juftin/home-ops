@@ -5,16 +5,16 @@
 {% block head %}
 {{ block.super }}
 {% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.next|default:"/" == "/" and request.GET.home_ops_continue != "1" %}
-<link rel="stylesheet" href="/static/dist/assets/home-ops/glass-sign-in.css">
+<link rel="stylesheet" href="/static/dist/assets/home-ops/retro-sign-in.css">
 {% endif %}
 {% endblock %}
 
 {% block body %}
 {% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.next|default:"/" == "/" and request.GET.home_ops_continue != "1" %}
 <main class="home-ops-sign-in">
-  <section class="home-ops-glass" aria-labelledby="home-ops-heading">
+  <section class="home-ops-retro" aria-labelledby="home-ops-heading">
     <h1 id="home-ops-heading">Home Ops</h1>
-    <p>Sign in with an approved Google account.</p>
+    <p>Sign in with an approved Google account<span class="home-ops-cursor">_</span></p>
     {% for message in messages %}
     <p role="status">{{ message }}</p>
     {% endfor %}

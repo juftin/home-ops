@@ -95,7 +95,7 @@ Shared Gateways (`envoy-external`, `envoy-internal`) stay in `network`; Pomerium
 (deployed via `kubernetes/workloads/network/pomerium/`) and enforces Google SSO and `Admins`/`Users`
 authorization across protected `Ingress` routes.
 Cloudflare's public wildcard DNS record is declared by `cloudflare-dns/public-wildcard`.
-The `network/error-pages` app serves the Lost in Space page with an HTTP 404 for unmatched browser
+The `network/error-pages` app serves the retro terminal page with an HTTP 404 for unmatched browser
 navigations on the public HTTPS listener.
 Tailscale configuration (`tailscale-config`) is distributed to `lunchmoney` and `t3code` (while `ntfy` and `agentsview` also expose Tailscale Ingress/Service endpoints and `rex` runs an embedded Tailscale node). The built-in `default` namespace has no repository-managed apps.
 

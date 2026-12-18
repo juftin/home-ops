@@ -128,7 +128,7 @@ ______________________________________________________________________
 Traffic reaches cluster workloads through four well-defined paths (see [App access](docs/APP-ACCESS.md)):
 
 - **Public apps (`envoy-external`)**: Cloudflare Tunnel routes public hostnames to the `envoy-external` Gateway; `cloudflare-dns` syncs public DNS records automatically.
-- **Lost in Space 404**: [error-pages](https://github.com/tarampampam/error-pages) serves the retro fallback when a browser requests an unmatched HTTPS route on the public gateway.
+- **Retro 404**: a small nginx page serves the retro fallback when a browser requests an unmatched HTTPS route on the public gateway.
 - **OAuth-protected apps (`pomerium`)**: Explicit Cloudflare Tunnel rules forward protected hostnames to `pomerium-proxy`, which enforces Google SSO and `Admins`/`Users` PPL policies before proxying to backend Services.
 - **Internal LAN apps (`envoy-internal`)**: `k8s-gateway` serves split-horizon LAN DNS pointing directly at the `envoy-internal` Gateway.
 - **Private tailnet apps (`tailscale`)**: The Tailscale Kubernetes operator exposes native-client and admin services over HTTPS at `https://<app>.<tailnet-DNS-suffix>` without public exposure.
