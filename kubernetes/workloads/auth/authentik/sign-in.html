@@ -1,21 +1,45 @@
 {% extends "if/flow.html" %}
 
-{% block title %}{% if flow.slug == "default-authentication-flow" and not safe_mode %}Sign in · Home Ops{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block title %}{% if flow.slug == "default-authentication-flow" and not safe_mode %}home-ops{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block head_before %}
+{% if not safe_mode %}
+<style>html,body{background:#000!important;color:#54fe55!important;margin:0;}</style>
+{% endif %}
+{{ block.super }}
+{% endblock %}
+
+{% block interface_stylesheet %}
+{% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.next|default:"/" == "/" and request.GET.home_ops_continue != "1" %}
+<link rel="stylesheet" href="/static/dist/assets/home-ops/retro-sign-in.css">
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}
 
 {% block head %}
-{{ block.super }}
 {% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.next|default:"/" == "/" and request.GET.home_ops_continue != "1" %}
-<link rel="stylesheet" href="/static/dist/assets/home-ops/glass-sign-in.css">
+{% else %}
+{{ block.super }}
+{% if not safe_mode %}
+<style>
+  :root, :root[data-theme="dark"] {
+    --ak-global--background-image: none !important;
+  }
+  html, body {
+    background: #000 !important;
+    color: #54fe55 !important;
+  }
+</style>
+{% endif %}
 {% endif %}
 {% endblock %}
 
 {% block body %}
 {% if flow.slug == "default-authentication-flow" and not safe_mode and request.GET.next|default:"/" == "/" and request.GET.home_ops_continue != "1" %}
 <main class="home-ops-sign-in">
-  <section class="home-ops-glass" aria-labelledby="home-ops-heading">
-    <img class="home-ops-logo" src="/static/dist/assets/home-ops/juftin.png" alt="" width="48" height="48">
-    <h1 id="home-ops-heading">Home Ops</h1>
-    <p>Sign in with an approved Google account.</p>
+  <section class="home-ops-retro" aria-labelledby="home-ops-heading">
+    <h1 id="home-ops-heading">home-ops<span class="home-ops-cursor">_</span></h1>
     {% for message in messages %}
     <p role="status">{{ message }}</p>
     {% endfor %}

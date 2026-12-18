@@ -55,10 +55,54 @@ entries:
       domain: authentik-default
     attrs:
       branding_title: Home Ops
-      branding_logo: /static/dist/assets/home-ops/juftin.png
-      branding_favicon: /static/dist/assets/home-ops/juftin.png
-      branding_default_flow_background: /static/dist/assets/home-ops/glass-background.jpg
+      branding_logo: /static/dist/assets/home-ops/terminal.png
+      branding_favicon: /static/dist/assets/home-ops/terminal.png
       branding_custom_css: |
+        :root,
+        :host {
+          --pf-global--BackgroundColor--100: #000;
+          --pf-global--BackgroundColor--200: #050505;
+          --pf-global--BackgroundColor--dark-100: #000;
+          --pf-global--BackgroundColor--dark-200: #050505;
+          --pf-global--BackgroundColor--dark-300: #0a0a0a;
+          --pf-global--Color--100: #54fe55;
+          --pf-global--Color--200: #9ca3af;
+          --pf-global--primary-color--100: #54fe55;
+          --pf-global--primary-color--200: #54fe55;
+          --pf-global--link--Color: #54fe55;
+          --pf-global--link--Color--hover: #fff;
+          --pf-global--BorderColor--100: #54fe55;
+          --pf-global--BorderRadius--sm: 0;
+          --pf-global--BorderRadius--lg: 0;
+          --ak-dark-background: #000;
+          --ak-dark-background-darker: #000;
+          --ak-dark-background-light: #050505;
+          --ak-dark-foreground: #54fe55;
+        }
+        body,
+        .pf-c-login,
+        .pf-c-login__main,
+        .pf-c-page {
+          background: #000 !important;
+          color: #54fe55;
+          text-shadow: 0 0 6px;
+        }
+        .pf-c-button,
+        .pf-c-form-control,
+        .pf-c-card,
+        .pf-c-login__main {
+          border-radius: 0 !important;
+        }
+        .pf-c-button.pf-m-primary {
+          background: transparent;
+          border: 2px solid #54fe55;
+          color: #54fe55;
+          box-shadow: 0 0 8px rgb(84 254 85 / 75%);
+        }
+        .pf-c-button.pf-m-primary:hover {
+          background: #54fe55;
+          color: #000;
+        }
         ak-brand-links li[data-kind="text"]:last-child {
           display: none;
         }

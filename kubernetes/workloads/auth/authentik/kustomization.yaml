@@ -24,7 +24,5 @@ configMapGenerator:
       - flow.html=./sign-in.html
   - name: authentik-brand-assets
     files:
-      - ./branding/glass-sign-in.css
-      - ./branding/glass-background.jpg
-      - ./branding/glassmorphism-LICENSE.txt
-      - ./branding/juftin.png
+      - ./branding/retro-sign-in.css
+      - ./branding/terminal.png

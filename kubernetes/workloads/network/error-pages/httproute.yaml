@@ -1,0 +1,33 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: error-pages
+  annotations:
+    external-dns.kubernetes.io/controller: none
+spec:
+  parentRefs:
+    - name: envoy-external
+      namespace: network
+      sectionName: https
+  rules:
+    - matches:
+        - method: GET
+          path: &any-path
+            type: PathPrefix
+            value: /
+          headers:
+            - name: Accept
+              type: RegularExpression
+              value: '.*text/html.*'
+        - method: HEAD
+          path: *any-path
+          headers:
+            - name: Accept
+              type: RegularExpression
+              value: '.*text/html.*'
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: error-pages-404
