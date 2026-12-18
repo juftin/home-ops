@@ -4,12 +4,21 @@ metadata:
   name: authentik
 spec:
   parentRefs:
-    - name: envoy-external
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-external
       namespace: network
       sectionName: https
   hostnames:
     - "auth.${SECRET_DOMAIN}"
   rules:
-    - backendRefs:
-        - name: authentik-server
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: authentik-server
           port: 80
+          weight: 1

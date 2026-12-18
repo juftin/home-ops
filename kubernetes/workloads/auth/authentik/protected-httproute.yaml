@@ -4,7 +4,9 @@ metadata:
   name: authentik-protected
 spec:
   parentRefs:
-    - name: envoy-external
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-external
       namespace: network
       sectionName: https
   hostnames:
@@ -17,6 +19,13 @@ spec:
     - "grafana.${SECRET_DOMAIN}"
     - "radar.${SECRET_DOMAIN}"
   rules:
-    - backendRefs:
-        - name: authentik-server
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: authentik-server
           port: 80
+          weight: 1
