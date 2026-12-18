@@ -1,5 +1,7 @@
 controllers:
   error-pages:
+    annotations:
+      reloader.stakater.com/auto: "true"
     containers:
       app:
         image:
