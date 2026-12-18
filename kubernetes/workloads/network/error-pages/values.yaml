@@ -52,11 +52,15 @@ route:
     rules:
       - matches:
           - method: GET
+            path: &any-path
+              type: PathPrefix
+              value: /
             headers:
               - name: Accept
                 type: RegularExpression
                 value: '.*text/html.*'
           - method: HEAD
+            path: *any-path
             headers:
               - name: Accept
                 type: RegularExpression
