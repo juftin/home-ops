@@ -41,6 +41,7 @@ kubernetes/workloads/
 │   ├── rex/
 │   ├── t3code/
 │   └── workspace/
+├── auth/authentik/
 ├── cert-manager/cert-manager/
 ├── external-secrets/<app>/
 ├── kube-system/<app>/
@@ -69,7 +70,6 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 | Namespace       | App             |
 | --------------- | --------------- |
 | `agentsview`    | `agentsview`    |
-| `authentik`     | `authentik`     |
 | `camply`        | `camply`        |
 | `camply-dev`    | `camply-dev`    |
 | `echo`          | `echo`          |
@@ -83,6 +83,8 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 | `rex`           | `rex`           |
 | `t3code`        | `t3code`        |
 | `workspace`     | `workspace`     |
+
+Authentik is deployed from `kubernetes/workloads/auth/authentik/` into the `authentik` namespace.
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
