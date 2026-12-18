@@ -17,13 +17,13 @@ spec:
           <title>404 Not Found</title>
           <style>
             @import url("https://fonts.googleapis.com/css?family=Press+Start+2P");
-            html, body { width: 100%; height: 100%; margin: 0; }
+            html, body { width: 100vw; height: 100vh; margin: 0; }
             * { font-family: 'Press Start 2P', cursive; box-sizing: border-box; }
             #app {
               padding: 1rem;
               background: #000;
               display: flex;
-              height: 100%;
+              height: 100vh;
               justify-content: center;
               align-items: center;
               color: #54FE55;
