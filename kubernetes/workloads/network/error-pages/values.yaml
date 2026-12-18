@@ -9,6 +9,8 @@ controllers:
           TEMPLATE_NAME: lost-in-space
           SEND_SAME_HTTP_CODE: "true"
           SHOW_DETAILS: "false"
+          HOMEPAGE_URL: https://auth.${SECRET_DOMAIN}/
+          ADD_CODE: "404=Not found|This address does not point to an app."
         probes:
           liveness: &health
             enabled: true
