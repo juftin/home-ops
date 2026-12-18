@@ -144,6 +144,7 @@ ______________________________________________________________________
 - **[Secrets Management](docs/SECRETS.md)** — 1Password + External Secrets Operator, SOPS + age, and local secret workflows
 - **[Networking & DNS](docs/NETWORKING.md)** — LAN IP allocation, Cilium L2, Envoy Gateway, Cloudflare, `k8s-gateway`, and `cert-manager`
 - **[Storage, Backups & DR](docs/STORAGE-AND-BACKUPS.md)** — `local-path-provisioner`, `snapshot-controller`, VolSync, and cluster disaster recovery
+- **[Cluster HA & Redundancy Plan](docs/CLUSTER-HA-PLAN.md)** — Phased rollout for replicated storage, workload HA, and disaster recovery
 - **[Observability](docs/OBSERVABILITY.md)** — Prometheus, Alertmanager (Slack), Grafana, Loki, Alloy, and Radar
 - **[App Access](docs/APP-ACCESS.md)** — Public, internal, Pomerium OAuth, and Tailscale routing patterns
 - **[Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md)** & **[OIDC Troubleshooting](docs/OIDC-TROUBLESHOOTING.md)** — SSO configuration and debugging

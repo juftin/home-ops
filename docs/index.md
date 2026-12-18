@@ -15,6 +15,7 @@ Documentation for [juftin/home-ops](https://github.com/juftin/home-ops) — a Gi
 - **[App Access](APP-ACCESS.md)** — Public, internal LAN, Pomerium OAuth, and Tailscale routing patterns
 - **[Secrets Management](SECRETS.md)** — 1Password + External Secrets Operator, SOPS + age, and local secret workflows
 - **[Storage, Backups & DR](STORAGE-AND-BACKUPS.md)** — `local-path-provisioner`, `snapshot-controller`, VolSync, and disaster recovery
+- **[Cluster HA & Redundancy Plan](CLUSTER-HA-PLAN.md)** — Phased rollout for replicated storage, workload HA, and disaster recovery
 - **[Observability](OBSERVABILITY.md)** — Prometheus, Alertmanager (Slack), Grafana, Loki, Alloy, and Radar
 - **[Authentication](GOOGLE-OAUTH-SETUP.md)** — Pomerium Google SSO (`Admins`/`Users`), onboarding checklists, and troubleshooting
 
