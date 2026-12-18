@@ -45,6 +45,7 @@ task dev:validate   # renders ArgoCD app manifests (kustomize + helm + SOPS) —
 - **Always use a git worktree for feature work** — never `git checkout -b` in the main working tree;
   create a worktree so the main tree stays on `main` and work is fully isolated.
 - **Never store plaintext secrets** — all `*.sops.yaml` files must be SOPS-encrypted (`sops --encrypt --in-place <file>`). Never leave decrypted secrets uncommitted.
+- **Use persistent device IDs for Talos disks.** Set `installDisk` and `machineDisks[].device` to `/dev/disk/by-id/` paths so boot-time device enumeration cannot change which disk a config targets.
 - **Do not use `kubectl apply` to test changes** — ArgoCD will reconcile drift from Git and overwrite
   direct applies. Use the branch testing workflow instead.
 - **Always run `task lint` before committing** — `yamlfmt` and `mdformat` auto-fix files in place;
