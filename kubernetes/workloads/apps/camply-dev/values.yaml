@@ -1,6 +1,8 @@
 fullnameOverride: camply-dev
 image:
   tag: latest
+frontend:
+  replicas: 0 # TEMP Phase 3 migration pause
 database:
   existingSecret: camply-dev
 env:
@@ -10,6 +12,7 @@ env:
   CAMPLY_CORS_ORIGINS: '["https://camply.juftin.dev"]'
   CAMPLY_CORS_ORIGIN_REGEX: '^https://(?:[a-z0-9-]+\.)?camply-81r\.pages\.dev$'
 backend:
+  replicas: 0 # TEMP Phase 3 migration pause
   env:
     CAMPLY_LOGIN_USERNAME:
       valueFrom:
@@ -26,18 +29,25 @@ backend:
         secretKeyRef:
           name: camply-dev
           key: CAMPLY_SESSION_SECRET
+worker:
+  replicas: 0 # TEMP Phase 3 migration pause
+beat:
+  enabled: false # TEMP Phase 3 migration pause
 postgresql:
+  enabled: false # TEMP Phase 3 migration pause
   persistence:
     storageClass: node-local
     size: 5Gi
     annotations: &keep-pvc
       argocd.argoproj.io/sync-options: Prune=false,Delete=false
 valkey:
+  enabled: false # TEMP Phase 3 migration pause
   persistence:
     storageClass: node-local
     size: 1Gi
     annotations: *keep-pvc
 prometheus:
+  enabled: false # TEMP Phase 3 migration pause
   persistence:
     storageClass: node-local
     size: 2Gi
