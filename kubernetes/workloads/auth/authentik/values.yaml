@@ -6,7 +6,7 @@ blueprints:
     - authentik-blueprints
 server:
   automountServiceAccountToken: false
-  replicas: 0 # TEMP CNPG cutover pause
+  replicas: 2
   priorityClassName: system-cluster-critical
   topologySpreadConstraints:
     - maxSkew: 1
@@ -36,7 +36,6 @@ server:
       mountPath: /web/dist/assets/home-ops
       readOnly: true
 worker:
-  replicas: 0 # TEMP CNPG cutover pause
   automountServiceAccountToken: false
   deploymentAnnotations:
     reloader.stakater.com/auto: "true"
@@ -45,7 +44,9 @@ worker:
 serviceAccount:
   create: false
 postgresql:
-  enabled: true
+  # Retired by CNPG cutover (Phase 4): Authentik now uses authentik-cnpg-rw.
+  # Embedded claim data-authentik-postgresql-longhorn retained for rollback.
+  enabled: false
   auth:
     username: postgres
     existingSecret: authentik-db

@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: authentik
 resources:
   - ./cnpg-cluster.yaml
+  - ./cnpg-secretstore.yaml
   - ./scheduledbackup.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml
