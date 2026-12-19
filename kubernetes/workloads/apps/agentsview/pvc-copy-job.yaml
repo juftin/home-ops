@@ -1,0 +1,91 @@
+# TEMPORARY Phase 3 migration Job — not in kustomization.yaml resources, so ArgoCD
+# never syncs it. Applied once with kubectl while AgentsView is paused via GitOps
+# values, then deleted and this file reverted.
+# Pinned to g6-1 because the source node-local PVs are node-affinity pinned there;
+# the Longhorn volumes attach anywhere.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agentsview-pvc-copy
+  namespace: agentsview
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: hp-elitedesk-800-g6-1
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: copy
+          image: docker.io/library/debian:13-slim
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              copy_pair() {
+                src="$1"; dst="$2"; label="$3"
+                existing="$(find "$dst" -mindepth 1 -maxdepth 1 ! -name lost+found -print -quit)"
+                if [ -n "$existing" ]; then
+                  echo "Destination $label is not empty: $existing" >&2
+                  exit 1
+                fi
+                for entry in "$src"/* "$src"/.[!.]*; do
+                  [ -e "$entry" ] || continue
+                  [ "$(basename "$entry")" = lost+found ] && continue
+                  cp -a "$entry" "$dst/"
+                done
+                src_files="$(find "$src" -path "$src/lost+found" -prune -o -type f -print | wc -l)"
+                dst_files="$(find "$dst" -path "$dst/lost+found" -prune -o -type f -print | wc -l)"
+                src_bytes="$(find "$src" -path "$src/lost+found" -prune -o -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
+                dst_bytes="$(find "$dst" -path "$dst/lost+found" -prune -o -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
+                echo "$label: files src=$src_files dst=$dst_files bytes src=$src_bytes dst=$dst_bytes"
+                if [ "$src_files" != "$dst_files" ] || [ "$src_bytes" != "$dst_bytes" ]; then
+                  echo "Mismatch for $label" >&2
+                  exit 1
+                fi
+              }
+              copy_pair /src-db /dst-db postgresql
+              rm -f /dst-db/postmaster.pid
+              copy_pair /src-data /dst-data data
+              echo 'All copies verified.'
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, FSETID]
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: src-db
+              mountPath: /src-db
+              readOnly: true
+            - name: dst-db
+              mountPath: /dst-db
+            - name: src-data
+              mountPath: /src-data
+              readOnly: true
+            - name: dst-data
+              mountPath: /dst-data
+      volumes:
+        - name: src-db
+          persistentVolumeClaim:
+            claimName: agentsview-db-data
+        - name: dst-db
+          persistentVolumeClaim:
+            claimName: agentsview-db-data-longhorn
+        - name: src-data
+          persistentVolumeClaim:
+            claimName: agentsview-data
+        - name: dst-data
+          persistentVolumeClaim:
+            claimName: agentsview-data-longhorn
