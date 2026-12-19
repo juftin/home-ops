@@ -290,17 +290,15 @@ service:
         port: 6379
 persistence:
   db-data:
-    storageClass: node-local
+    existingClaim: lunchmoney-db-data-longhorn
     accessMode: ReadWriteOnce
-    size: 5Gi
     advancedMounts:
       db:
         app:
           - path: /var/lib/postgresql/data
   valkey-data:
-    storageClass: node-local
+    existingClaim: lunchmoney-valkey-data-longhorn
     accessMode: ReadWriteOnce
-    size: 1Gi
     advancedMounts:
       valkey:
         app:
