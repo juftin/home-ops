@@ -48,3 +48,20 @@ spec:
   concurrency: 1
   groups:
     - default
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-daily
+  namespace: longhorn-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  name: backup-daily
+  task: backup
+  cron: "30 2 * * *"
+  retain: 7
+  concurrency: 1
+  groups:
+    - backup-only

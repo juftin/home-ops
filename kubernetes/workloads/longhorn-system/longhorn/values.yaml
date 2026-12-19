@@ -7,8 +7,10 @@ defaultSettings:
   replicaSoftAntiAffinity: false
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
 persistence:
-  defaultClass: false
+  defaultClass: true
   defaultClassReplicaCount: 3
+defaultBackupStore:
+  backupTarget: nfs://192.168.1.3:/media/nas
 longhornUI:
   replicas: 2
 metrics:
