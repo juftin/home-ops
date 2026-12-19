@@ -144,8 +144,9 @@ spec:
             - port: "5432"
               protocol: TCP
     # Kubernetes API (instance manager watches/secrets). The API server runs
-    # as a static pod on the control-plane hosts, hence the host entity too.
-    - toEntities: [cluster, host]
+    # as a static pod on the control-plane hosts; the kube-apiserver reserved
+    # entity covers the kubernetes.default service specifically.
+    - toEntities: [kube-apiserver, cluster, host]
       toPorts:
         - ports:
             - port: "443"
