@@ -1,2 +1,5 @@
 annotations:
   reloader.stakater.com/auto: "true"
+operatorConfig:
+  securityContext:
+    allowPrivilegeEscalation: false
