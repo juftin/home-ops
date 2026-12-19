@@ -4,7 +4,7 @@ namespace: agentsview
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
-    version: 5.3.0
+    version: 5.4.0
     releaseName: agentsview
     namespace: agentsview
     includeCRDs: true
