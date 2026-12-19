@@ -20,19 +20,19 @@ ______________________________________________________________________
 
 ## Baseline (verified on `main`)
 
-| Area | Current state | Evidence |
-| --- | --- | --- |
-| Nodes | 3 × `controlPlane: true`, L2 VIP `192.168.1.145`, schedulable control planes, one 2.5 GbE NIC each, one `/var/mnt/storage` data disk each | `talos/talconfig.yaml`, `talos/patches/controller/cluster.yaml` |
-| Storage | `node-local` is the default class; ~20 PVCs node-pinned; no replication, no storage tiers | `kubernetes/workloads/kube-system/local-path-provisioner/values.yaml`, [Storage, Backups & DR](STORAGE-AND-BACKUPS.md) |
-| Longhorn | Chart files staged with `defaultReplicaCount: 3`, but `longhorn-system` is **not** in the ApplicationSet; `persistence.defaultClass: false`; Talos extensions and kubelet `extraMounts` absent | `kubernetes/workloads/longhorn-system/longhorn/values.yaml`, `kubernetes/argocd/applicationset.yaml` |
-| Backups | `snapshot-controller` and `volsync` installed; no `ReplicationSource`, `ReplicationDestination`, `VolumeSnapshotClass`, or off-node backup target | [Storage, Backups & DR](STORAGE-AND-BACKUPS.md) |
-| Scheduling | Zero `PodDisruptionBudget`, `topologySpreadConstraints`, `priorityClass`, or HPA manifests; one `podAntiAffinity` (OpenClaw) | `kubernetes/workloads/` |
-| Replicas | Multi-replica: cloudflared (2), Envoy data-plane (2 per Gateway), Authentik server (2), CoreDNS (2), ESO webhook (2). Everything else is single | `kubernetes/workloads/*/values.yaml` |
-| GitOps | `argo-cd` chart bootstrapped with non-HA defaults; single `repo-server` runs the SOPS/CMP sidecar | `bootstrap/helmfile.d/templates/values.yaml.gotmpl` |
-| Observability | `kubeEtcd.enabled: false`; no etcd quorum alerts; Prometheus 30Gi and Loki 10Gi on `node-local`; Alertmanager ephemeral | `kubernetes/workloads/observability/kube-prometheus-stack/values.yaml`, [Observability](OBSERVABILITY.md) |
-| Ingress | One Cloudflare Tunnel ID fronted by 2 connectors; wildcard → `envoy-external` → `HTTPRoute/authentik-protected` → `authentik-server`; single fail-closed auth upstream, single `node-local` Authentik PostgreSQL | `kubernetes/workloads/network/cloudflare-tunnel/values.yaml`, `kubernetes/workloads/auth/authentik/protected-httproute.yaml`, [Authentik migration](AUTHENTIK-MIGRATION.md) |
-| Network | Cilium L2 announcements only (no BGP/ClusterMesh), one elected announcer per LB IP, `spec.interfaces` commented out | `kubernetes/workloads/kube-system/cilium/networks.yaml`, [Networking & DNS](NETWORKING.md) |
-| Docs | Hardware tables say 1 node; LAN IP table missing `.149`, `.154`, `.179`; `ARCHITECTURE.md` / `APP-ACCESS.md` still describe 8 explicit Pomerium tunnel rules | `README.md`, `docs/index.md`, `docs/NETWORKING.md`, `docs/ARCHITECTURE.md` |
+| Area          | Current state                                                                                                                                                                                                    | Evidence                                                                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nodes         | 3 × `controlPlane: true`, L2 VIP `192.168.1.145`, schedulable control planes, one 2.5 GbE NIC each, one `/var/mnt/storage` data disk each                                                                        | `talos/talconfig.yaml`, `talos/patches/controller/cluster.yaml`                                                                                                             |
+| Storage       | `node-local` is the default class; ~20 PVCs node-pinned; no replication, no storage tiers                                                                                                                        | `kubernetes/workloads/kube-system/local-path-provisioner/values.yaml`, [Storage, Backups & DR](STORAGE-AND-BACKUPS.md)                                                      |
+| Longhorn      | Chart files staged with `defaultReplicaCount: 3`, but `longhorn-system` is **not** in the ApplicationSet; `persistence.defaultClass: false`; Talos extensions and kubelet `extraMounts` absent                   | `kubernetes/workloads/longhorn-system/longhorn/values.yaml`, `kubernetes/argocd/applicationset.yaml`                                                                        |
+| Backups       | `snapshot-controller` and `volsync` installed; no `ReplicationSource`, `ReplicationDestination`, `VolumeSnapshotClass`, or off-node backup target                                                                | [Storage, Backups & DR](STORAGE-AND-BACKUPS.md)                                                                                                                             |
+| Scheduling    | Zero `PodDisruptionBudget`, `topologySpreadConstraints`, `priorityClass`, or HPA manifests; one `podAntiAffinity` (OpenClaw)                                                                                     | `kubernetes/workloads/`                                                                                                                                                     |
+| Replicas      | Multi-replica: cloudflared (2), Envoy data-plane (2 per Gateway), Authentik server (2), CoreDNS (2), ESO webhook (2). Everything else is single                                                                  | `kubernetes/workloads/*/values.yaml`                                                                                                                                        |
+| GitOps        | `argo-cd` chart bootstrapped with non-HA defaults; single `repo-server` runs the SOPS/CMP sidecar                                                                                                                | `bootstrap/helmfile.d/templates/values.yaml.gotmpl`                                                                                                                         |
+| Observability | `kubeEtcd.enabled: false`; no etcd quorum alerts; Prometheus 30Gi and Loki 10Gi on `node-local`; Alertmanager ephemeral                                                                                          | `kubernetes/workloads/observability/kube-prometheus-stack/values.yaml`, [Observability](OBSERVABILITY.md)                                                                   |
+| Ingress       | One Cloudflare Tunnel ID fronted by 2 connectors; wildcard → `envoy-external` → `HTTPRoute/authentik-protected` → `authentik-server`; single fail-closed auth upstream, single `node-local` Authentik PostgreSQL | `kubernetes/workloads/network/cloudflare-tunnel/values.yaml`, `kubernetes/workloads/auth/authentik/protected-httproute.yaml`, [Authentik migration](AUTHENTIK-MIGRATION.md) |
+| Network       | Cilium L2 announcements only (no BGP/ClusterMesh), one elected announcer per LB IP, `spec.interfaces` commented out                                                                                              | `kubernetes/workloads/kube-system/cilium/networks.yaml`, [Networking & DNS](NETWORKING.md)                                                                                  |
+| Docs          | Hardware tables say 1 node; LAN IP table missing `.149`, `.154`, `.179`; `ARCHITECTURE.md` / `APP-ACCESS.md` still describe 8 explicit Pomerium tunnel rules                                                     | `README.md`, `docs/index.md`, `docs/NETWORKING.md`, `docs/ARCHITECTURE.md`                                                                                                  |
 
 ______________________________________________________________________
 
@@ -71,11 +71,11 @@ ______________________________________________________________________
 Three classes, chosen per workload. The third tier pays for scheduled backups instead of 3×
 replication on data that is large, cold, or reconstructible.
 
-| Class | Backing | Live replicas | Backup | Use for |
-| --- | --- | --- | --- | --- |
-| `node-local` | `local-path-provisioner` (host path, node-pinned) | 1 | None | Scratch, caches, ephemeral data |
-| `longhorn` | Longhorn CSI | 3 (strict anti-affinity) | `RecurringJob` snapshots (Phase 1) | Live state that must survive a node loss with no restore step: Authentik, Camply, Lunch Money, and AgentsView databases; app homes |
-| `longhorn-backup` | Longhorn CSI | 1 | Scheduled off-node backup (Phase 3) | Cold or bulk data: agent workspaces, Home Assistant config/history, Loki/Prometheus history, archives, media |
+| Class             | Backing                                           | Live replicas            | Backup                              | Use for                                                                                                                            |
+| ----------------- | ------------------------------------------------- | ------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `node-local`      | `local-path-provisioner` (host path, node-pinned) | 1                        | None                                | Scratch, caches, ephemeral data                                                                                                    |
+| `longhorn`        | Longhorn CSI                                      | 3 (strict anti-affinity) | `RecurringJob` snapshots (Phase 1)  | Live state that must survive a node loss with no restore step: Authentik, Camply, Lunch Money, and AgentsView databases; app homes |
+| `longhorn-backup` | Longhorn CSI                                      | 1                        | Scheduled off-node backup (Phase 3) | Cold or bulk data: agent workspaces, Home Assistant config/history, Loki/Prometheus history, archives, media                       |
 
 `longhorn-backup` is a `StorageClass` with `provisioner: driver.longhorn.io`,
 `numberOfReplicas: "1"`, and `recurringJobSelector` referencing a dedicated `RecurringJob` group
@@ -116,15 +116,15 @@ ______________________________________________________________________
 
 ## Access prerequisites
 
-| Capability | How to obtain | Needed from |
-| --- | --- | --- |
-| `age.key` | Restore from 1Password to the repo root | Phase 0 |
-| `kubeconfig` | `task decrypt` (needs `age.key`) | Phase 0 |
-| `talos/clusterconfig/talosconfig` | `task talos:generate-config` | Phase 0 |
-| Pinned tools and hooks | `mise install`, `pre-commit install` | Phase 0 |
-| 1Password vault, Cloudflare, Google admin | Operator credentials (human-in-the-loop) | Phases 3–5 |
-| Ubuntu NAS `192.168.1.3:/media/nas` or an S3/R2 bucket | Backup target for Phase 3 | Phase 3 |
-| Console / physical access to the three nodes | Talos config apply, upgrades, UPS work | Phases 1, 5 |
+| Capability                                             | How to obtain                            | Needed from |
+| ------------------------------------------------------ | ---------------------------------------- | ----------- |
+| `age.key`                                              | Restore from 1Password to the repo root  | Phase 0     |
+| `kubeconfig`                                           | `task decrypt` (needs `age.key`)         | Phase 0     |
+| `talos/clusterconfig/talosconfig`                      | `task talos:generate-config`             | Phase 0     |
+| Pinned tools and hooks                                 | `mise install`, `pre-commit install`     | Phase 0     |
+| 1Password vault, Cloudflare, Google admin              | Operator credentials (human-in-the-loop) | Phases 3–5  |
+| Ubuntu NAS `192.168.1.3:/media/nas` or an S3/R2 bucket | Backup target for Phase 3                | Phase 3     |
+| Console / physical access to the three nodes           | Talos config apply, upgrades, UPS work   | Phases 1, 5 |
 
 The worktree used for feature work must symlink `age.key` and `kubeconfig` via
 `task dev:worktree:create` — worktrees do not share gitignored files.
@@ -153,15 +153,162 @@ ______________________________________________________________________
 
 ## Roadmap at a glance
 
-| Phase | Title | Source / PR | Cluster access |
-| --- | --- | --- | --- |
-| 0 | Access & baseline | New docs/PR as needed | Read-only cluster |
-| 1 | Finish the Longhorn rollout | Rebase [PR #354](https://github.com/juftin/home-ops/pull/354) | Full, incl. Talos |
-| 2 | Scheduling safety net, ArgoCD HA, etcd alerts | New PR (optionally with [PR #288](https://github.com/juftin/home-ops/pull/288)) | Full |
-| 3 | Storage tiers, generalization & off-node backups | One PR per app group | Full, 1Password/NAS |
-| 4 | Control-plane DR, auth path, image mirror | Several PRs | Full, maintenance window |
-| 5 | Observability HA & edge redundancy | Several PRs | Full, physical access |
-| 6 | Validation & sign-off | Docs PR | Full |
+| Phase | Title                                            | Source / PR                                                                     | Cluster access           |
+| ----- | ------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------ |
+| 0     | Access & baseline                                | New docs/PR as needed                                                           | Read-only cluster        |
+| 1     | Finish the Longhorn rollout                      | Rebase [PR #354](https://github.com/juftin/home-ops/pull/354)                   | Full, incl. Talos        |
+| 2     | Scheduling safety net, ArgoCD HA, etcd alerts    | New PR (optionally with [PR #288](https://github.com/juftin/home-ops/pull/288)) | Full                     |
+| 3     | Storage tiers, generalization & off-node backups | One PR per app group                                                            | Full, 1Password/NAS      |
+| 4     | Control-plane DR, auth path, image mirror        | Several PRs                                                                     | Full, maintenance window |
+| 5     | Observability HA & edge redundancy               | Several PRs                                                                     | Full, physical access    |
+| 6     | Validation & sign-off                            | Docs PR                                                                         | Full                     |
+
+______________________________________________________________________
+
+## Cluster inspection & per-application decisions
+
+This plan was authored Git-only. The executing agent must replace every assumption here with
+observed cluster state in Phase 0, then use that evidence to make a recorded decision for **each
+application**. No app changes storage class, replica count, backup schedule, or routing until its
+decision row below is filled in the corresponding phase PR.
+
+### Inspection checklist (read-only, Phase 0)
+
+```bash
+# Nodes, disks, NICs, control plane
+kubectl get nodes -o wide
+talosctl --nodes <IP> health
+talosctl --nodes <IP> get members
+talosctl --nodes <IP> etcd members
+talosctl --nodes <IP> mounts | grep /var/mnt/storage
+talosctl --nodes <IP> get disks
+talosctl --nodes <IP> get links          # negotiated speed, MAC, MTU
+
+# GitOps and control plane
+kubectl get applications,appprojects -n argocd
+kubectl -n argocd get deploy,statefulset,pods
+kubectl get pods -n longhorn-system
+kubectl get storageclass,volumesnapshotclass
+
+# Storage and data
+kubectl get pvc,pv -A
+kubectl get pv -A -o yaml                # nodeAffinity: which node each node-local PV is pinned to
+kubectl -n longhorn-system get volumes,replicas,recurringjobs,backuptargets,engines
+kubectl -A get replicationsources,replicationdestinations,volumesnapshots
+
+# Workloads and scheduling
+kubectl -A get deploy,statefulset,daemonset -o wide
+kubectl get pdb -A
+kubectl describe deploy <name> -n <ns>   # affinity, spread, priorityClass, probes, resources
+kubectl -A get configmap,secret          # names only — never print secret values
+
+# Networking, ingress, DNS
+kubectl get ciliumloadbalancerippool,ciliuml2announcementpolicy
+kubectl -A get gateway,httproute,ingress,svc
+kubectl get ciliumnetworkpolicy,networkpolicy -A
+kubectl -A get externalsecret,clustersecretstore,clusterexternalsecret
+
+# Observability
+kubectl -A get servicemonitor,podmonitor,prometheusrule
+kubectl -A get events --field-selector type=Warning
+```
+
+```bash
+# Performance and backup-path baselines (see Phase 0 steps 5-6)
+iperf3 -s / iperf3 -c <peer-node-ip>                  # node-to-node 2.5 GbE
+iperf3 -c 192.168.1.3                                # backup path to the NAS
+fio --name=baseline --rw=randrw --bs=4k --ioengine=libaio --iodepth=16 --size=1G
+# plus: DNS lookup latency, image pull time, etcd peer/fsync latency baseline
+```
+
+Longhorn CRDs are `longhorn.io/v1beta2`; adjust resource names if the installed chart version
+differs. Use `kubectl describe`/`get -o yaml` rather than printing secret data. Never use
+`kubectl apply` to test anything — ArgoCD is the source of truth.
+
+**Radar MCP** (read-only, via `kubectl --kubeconfig kubeconfig port-forward -n radar svc/radar 9280:9280`): `get_cluster_overview` + `issues`, then `diagnose` for any failing workload,
+`get_rightsizing` (`{"scope": "cluster"}`) + `top_resources`, `get_cluster_audit` (`severity: high`), `get_prometheus_rules` (`state: firing`), and `get_events` (`type: Warning`). Do not use
+Radar's write tools.
+
+### Questions the inspection must answer
+
+1. Is Longhorn actually reconciled — `Application` healthy, `longhorn` StorageClass present, 3
+   healthy replicas per volume, managers on all nodes, and any backup target configured?
+2. Do all three nodes have the `iscsi-tools`/`util-linux-tools` extensions and kubelet
+   `extraMounts`? Are etcd members/quorum healthy, and is the 2.5 GbE link negotiated at full
+   speed on each NIC? What are the NIC names for `spec.interfaces` and the NAS NIC speed?
+3. What is the actual PVC usage versus declared size? Which claims are genuinely stateful versus
+   scratch, which node is each `node-local` PV pinned to, and are any claims `Pending` or unbound?
+4. Which workloads have PDBs, topology spread, priority classes, probes, and resource
+   requests/limits? Which are `Recreate` singletons? What is the etcd latency baseline, which node
+   announces each LB IP, and which LAN IPs are free (including `.149`, `.154`, `.179`)?
+5. What is the live ingress/auth path — is the Authentik cutover complete, is Pomerium still
+   serving `oauth`, what do the `CiliumNetworkPolicy` allowlists permit, and which Tailscale
+   routes exist? What is the ArgoCD HA state, are SOPS/CMP sidecars on every `repo-server`, and
+   are ExternalSecrets synced?
+6. Is the NAS reachable and writable from all three node IPs at the measured speed, and when is
+   an off-peak backup window actually quiet on this cluster?
+
+### Current application state (verified on `main`)
+
+| App / namespace                                                | Persistent state (current)                                   | Shape / access                                                                       | Plan default                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `agentsview`                                                   | 1Gi app + 10Gi PostgreSQL, `node-local`                      | 1 replica; admin SSO                                                                 | DB → `longhorn`; Longhorn-only under D3                         |
+| `camply`                                                       | 10Gi PostgreSQL, 2Gi Valkey, 5Gi Prometheus, `node-local`    | Chart defaults; public `camply.rocks`                                                | Phase 1 / #354 → `longhorn`; D3 CNPG second                     |
+| `camply-dev`                                                   | 5Gi PostgreSQL, 1Gi Valkey, 2Gi Prometheus, `node-local`     | Dev stack; `camply.juftin.dev` via `envoy-external`                                  | → `longhorn`; dev-specific RPO                                  |
+| `echo`                                                         | None                                                         | 1 replica, `RollingUpdate`; test app                                                 | Stateless → scale + PDB                                         |
+| `herdr`                                                        | 5Gi home, 20Gi workspace, 2Gi agentsview-data, `node-local`  | 1 replica `Recreate`; admin SSO                                                      | Workspace → `longhorn-backup` (D8); home → `longhorn`           |
+| `homeassistant`                                                | 20Gi config, `node-local`                                    | 1 replica `Recreate`; Tailscale + Cilium restriction                                 | → `longhorn` (D8 minimal)                                       |
+| `agent-tools`                                                  | ConfigMaps only                                              | Shared installer, stateless                                                          | No state decision                                               |
+| `lunchmoney`                                                   | 5Gi PostgreSQL, 1Gi Valkey, `node-local`                     | 4 × 1 replica; LAN + Tailscale                                                       | DB → `longhorn`; Longhorn-only under D3                         |
+| `ntfy`                                                         | 5Gi SQLite cache, `node-local`                               | 1 replica `Recreate`; public subscriptions                                           | → `longhorn` (D8 minimal)                                       |
+| `openclaw`                                                     | 10Gi home, 2Gi agentsview-data, `node-local`                 | 1 replica `Recreate`; only repo `podAntiAffinity`; admin SSO                         | → `longhorn`                                                    |
+| `radar`                                                        | 1Gi SQLite timeline, `node-local`                            | 1 replica; admin SSO + MCP                                                           | → `longhorn` (D8 minimal)                                       |
+| `rex`                                                          | 10Gi home, `node-local`                                      | 1 replica `Recreate`; embedded Tailscale                                             | → `longhorn`                                                    |
+| `t3code`                                                       | 10Gi home, 20Gi workspace, 2Gi agentsview-data, `node-local` | 1 replica `Recreate`; admin SSO + Tailscale                                          | Workspace → `longhorn-backup` (D8); home → `longhorn`           |
+| `workspace`                                                    | None (Muximux)                                               | Admin SSO; proxies other app Services                                                | Stateless → scale + PDB                                         |
+| `auth/authentik`                                               | 8Gi PostgreSQL (implicit default `node-local`)               | Server 2 replicas; embedded proxy is the single fail-closed upstream for 8 hostnames | D3 → CNPG first; → `longhorn`                                   |
+| `network/pomerium`                                             | 1Gi `pomerium-data`, `node-local`                            | 1 replica `Recreate`; LB `.149`; legacy auth path                                    | Retirement branch (Phase 4), retain PVC through rollback window |
+| `network/cloudflare-tunnel`                                    | ConfigMap rules only                                         | 2 connectors, one tunnel ID                                                          | Stateless → PDB/spread                                          |
+| `network/cloudflare-dns`                                       | None                                                         | `external-dns`, 1 replica                                                            | Stateless → scale + PDB                                         |
+| `network/k8s-gateway`                                          | None                                                         | LAN DNS `.146`, 1 replica                                                            | Stateless → scale + second resolver IP (Phase 5)                |
+| `network/envoy-gateway`                                        | None                                                         | Controller 1 replica; Envoy data plane 2                                             | Stateless → PDB/spread; optional outlier detection              |
+| `network/error-pages`                                          | None                                                         | Static 404 app                                                                       | Stateless                                                       |
+| `cert-manager/cert-manager`                                    | None                                                         | 1 replica                                                                            | Stateless → scale + PDB                                         |
+| `external-secrets/onepassword`                                 | `emptyDir` cache                                             | Connect 1 replica (spec decision D7)                                                 | Keep single                                                     |
+| `external-secrets/external-secrets`                            | None                                                         | Controller 1 (`leaderElect`), webhook 2                                              | Stateless → scale + PDB                                         |
+| `kube-system/cilium`                                           | None                                                         | Agent DaemonSet, operator 1                                                          | Operator → scale + PDB                                          |
+| `kube-system/coredns`                                          | None                                                         | 2 replicas, no PDB/anti-affinity                                                     | PDB + spread + priority                                         |
+| `kube-system/local-path-provisioner`                           | Host path `/var/mnt/storage`                                 | Default class `node-local`                                                           | Keep for scratch only                                           |
+| `kube-system/reloader`                                         | None                                                         | 1 replica                                                                            | Stateless; optional annotation scoping                          |
+| `kube-system/snapshot-controller`, `volsync`, `metrics-server` | None                                                         | Controllers                                                                          | Keep; VSC added in Phase 2                                      |
+| `longhorn-system/longhorn`                                     | `/var/mnt/storage/longhorn`                                  | UI 1 replica; not in ApplicationSet                                                  | Phase 1 wiring; UI → scale                                      |
+| `observability/kube-prometheus-stack`                          | 30Gi Prometheus, `node-local`; Alertmanager ephemeral        | 1 Prometheus; scrape everything                                                      | Prometheus 30Gi → `longhorn-backup` (D8); HA in Phase 5         |
+| `observability/loki`                                           | 10Gi, `node-local`                                           | `SingleBinary`, `replication_factor: 1`                                              | → `longhorn-backup` (D8); Phase 5 HA                            |
+| `observability/alloy`                                          | None                                                         | DaemonSet                                                                            | No state decision                                               |
+| `tailscale/tailscale`                                          | None                                                         | Operator + userspace proxies                                                         | Stateless; private ingress paths                                |
+
+### Per-application decision record (fill one row per app)
+
+| App     | Tier                                                  | Replicas & PDB                        | Backup schedule / RPO / RTO                | Ingress & policy changes                        | Evidence & sign-off                  |
+| ------- | ----------------------------------------------------- | ------------------------------------- | ------------------------------------------ | ----------------------------------------------- | ------------------------------------ |
+| `<app>` | `longhorn` / `longhorn-backup` / `node-local` scratch | Replica count, `minAvailable`, spread | Cron, retention, measured RPO/RTO or `n/a` | Route, tunnel rule, `CiliumNetworkPolicy`, auth | Phase 0 inspection result + approval |
+
+Apply these rules uniformly when filling rows:
+
+- **Stateless infrastructure** → 2–3 replicas, `minAvailable: 1` PDB, topology spread on
+  `kubernetes.io/hostname`, and a system priority class. Never set `minAvailable` equal to the
+  replica count.
+- **Databases and live state** → `longhorn` (3 replicas, snapshots); CNPG only under D3
+  (Authentik first, then Camply). Everything else stays Longhorn-only.
+- **Cold/bulk data** → `longhorn-backup` (1 replica, off-peak scheduled backup), limited to the D8
+  minimal set. Record RPO/RTO before moving any additional workload onto this tier.
+- **SQLite / single-writer apps** → exactly one replica with `Recreate`; replicated storage gives
+  reattachment, not active-active.
+- **Any new ingress path** → update the relevant `CiliumNetworkPolicy` allowlists and keep explicit
+  `cloudflare-tunnel` rules before the wildcard rule.
+- **Secrets** → `ExternalSecret` + 1Password; no plaintext, no printed secret values.
+- **Per-app acceptance** → `Application` Synced/Healthy, pods Ready, probes pass, routes work,
+  data parity verified, and a restore drill where the tier requires one.
 
 ______________________________________________________________________
 
@@ -186,9 +333,17 @@ ______________________________________________________________________
    `fio` on `node-local` (and later on both Longhorn classes), image pull time, and DNS lookup
    latency. Every optional optimization in [Optional backlog](#optional-backlog-performance-efficiency--failover-extras)
    needs a before/after number.
+6. Measure the **backup path** before choosing any backup cadence: `iperf3` from each Talos node (or
+   a pod) to `192.168.1.3`, plus the NAS NIC speed and NFS export options on the Ubuntu host. A
+   1 GbE NAS caps backups near ~110 MB/s, and the docs' `sync` export adds fsync latency; both
+   share the same LAN and switch as Longhorn replication and etcd peer traffic.
+7. Run the full [Cluster inspection & per-application decisions](#cluster-inspection--per-application-decisions)
+   checklist and attach the results to the Phase 0 PR. Every later decision is made against this
+   recorded evidence, not against assumptions in this plan.
 
-**Verify:** `task dev:validate:ci` passes; the cluster and performance baselines are attached to
-the Phase 0 PR; the etcd snapshot file exists and is readable on the NAS.
+**Verify:** `task dev:validate:ci` passes; the cluster, performance, and backup-path baselines and
+the inspection results are attached to the Phase 0 PR; the etcd snapshot file exists and is readable
+on the NAS.
 
 **Rollback:** none — read-only plus docs.
 
@@ -283,9 +438,12 @@ schedule-backed-up class, and make data recoverable off-cluster with Longhorn-na
 2. Create the `longhorn-backup` class and its dedicated backup job group as described in
    [Storage tiers](#storage-tiers), configure `defaultBackupStore.backupTarget` for
    `192.168.1.3:/media/nas` and its `backupTargetCredentialSecret` (1Password → `ExternalSecret` →
-   `longhorn-system`). Verify the class exists, `recurringJobSelector` resolves, and a first backup
-   lands on the NAS. Snapshots from Phase 1 live on the same three nodes and are **not** a
-   substitute. Off-site durability is deliberately deferred to Phase 5.
+   `longhorn-system`). **Backups must run off-peak** (proposed daily 03:00) so they do not compete
+   with replication, ingress, and etcd peer traffic on the shared 2.5 GbE link; confirm the window
+   against the Phase 0 backup-path baseline before setting the cron. Verify the class exists,
+   `recurringJobSelector` resolves, and a first backup lands on the NAS. Snapshots from Phase 1 live
+   on the same three nodes and are **not** a substitute. Off-site durability is deliberately
+   deferred to Phase 5.
 3. Make `longhorn` the default StorageClass (`persistence.defaultClass: true`,
    `defaultClassReplicaCount: 3`) and keep `node-local` for scratch workloads. Confirm the
    capacity math: 3 replicas means roughly one third of raw capacity is usable, and replica
@@ -410,19 +568,20 @@ ______________________________________________________________________
 
 ## Acceptance matrix
 
-| Scenario | Expected result | Proven by |
-| --- | --- | --- |
-| One node powered off | etcd keeps quorum; DNS, ingress, auth, GitOps keep serving | Phases 2, 6 |
-| One node drained for upgrade | PDBs throttle evictions; no simultaneous loss of DNS/ingress/auth | Phases 2, 6 |
-| Stateful app pod on a failed node (`longhorn` class) | Reschedules on a surviving node with a healthy Longhorn volume | Phases 3, 6 |
-| `longhorn-backup` volume lost with its node | Restored from the last off-node backup within the recorded RPO/RTO; no live failover expected | Phases 3, 6 |
-| Every `longhorn-backup` PVC | `recurringJobSelector` attaches the backup job; backups land on the target | Phase 3 |
-| One data disk lost | Longhorn rebuilds the third replica; an alert fires | Phases 2, 3 |
-| Accidental deletion / bad upgrade | Restore from etcd snapshot or off-node backup succeeds | Phases 3, 4 |
-| PostgreSQL primary lost | Automatic failover with quorum-based synchronous replication | Phase 4 |
-| `repo-server` pod lost | SOPS/CMP rendering continues; Applications stay Synced | Phase 2 |
-| External registry unreachable | Image layers served from the local mirror | Phase 4 |
-| SQLite / single-writer apps | Still exactly one replica; no split-brain | All phases |
+| Scenario                                             | Expected result                                                                                             | Proven by   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------- |
+| One node powered off                                 | etcd keeps quorum; DNS, ingress, auth, GitOps keep serving                                                  | Phases 2, 6 |
+| One node drained for upgrade                         | PDBs throttle evictions; no simultaneous loss of DNS/ingress/auth                                           | Phases 2, 6 |
+| Stateful app pod on a failed node (`longhorn` class) | Reschedules on a surviving node with a healthy Longhorn volume                                              | Phases 3, 6 |
+| `longhorn-backup` volume lost with its node          | Restored from the last off-node backup within the recorded RPO/RTO; no live failover expected               | Phases 3, 6 |
+| Every `longhorn-backup` PVC                          | `recurringJobSelector` attaches the backup job; backups land on the target                                  | Phase 3     |
+| One data disk lost                                   | Longhorn rebuilds the third replica; an alert fires                                                         | Phases 2, 3 |
+| Longhorn rebuild or backup window under way          | etcd peer/fsync latency stays within the Phase 0 baseline, quorum holds, and ingress plus auth keep serving | Phases 3, 6 |
+| Accidental deletion / bad upgrade                    | Restore from etcd snapshot or off-node backup succeeds                                                      | Phases 3, 4 |
+| PostgreSQL primary lost                              | Automatic failover with quorum-based synchronous replication                                                | Phase 4     |
+| `repo-server` pod lost                               | SOPS/CMP rendering continues; Applications stay Synced                                                      | Phase 2     |
+| External registry unreachable                        | Image layers served from the local mirror                                                                   | Phase 4     |
+| SQLite / single-writer apps                          | Still exactly one replica; no split-brain                                                                   | All phases  |
 
 ______________________________________________________________________
 
@@ -434,17 +593,17 @@ first, off-site question deferred to Phase 5), D3 (hybrid CNPG: Authentik first,
 any `node-local` leftovers and future cross-cluster replication. **Still open**: D4, D5, D6, D7,
 and D10, plus the optional-backlog go/no-go calls.
 
-| ID | Decision | Options | Resolution |
-| --- | --- | --- | --- |
-| D2 | Backup target | Ubuntu NAS `192.168.1.3:/media/nas` vs Cloudflare R2 / S3 | **Decided: NAS first.** Fast local restores, no new credentials or cost; off-site durability revisited in Phase 5 item 6. |
-| D3 | PostgreSQL strategy | Longhorn-only vs CloudNativePG | **Decided: hybrid.** CNPG 3-instance clusters for Authentik first, then Camply; Lunch Money and AgentsView stay Longhorn-only unless a drill shows a gap. |
-| D4 | Spegel mirror | Deploy vs skip | Open. Recommendation: deploy; containerd is already prepped. Blocks Phase 4. |
-| D5 | Second tunnel / break-glass path | Add vs accept Cloudflare/Google dependency | Open. Recommendation: second tunnel yes; break-glass needs a fail-closed auth spec change. Blocks Phase 5. |
-| D6 | Hardware | UPS, second switch, spare node, NIC bonding | Open. Recommendation: UPS first, defer the rest; decide before Phase 5 item 5 using Phase 3/4 results. |
-| D7 | 1Password Connect replicas | Keep single (current spec) vs spec change to 2 | Open. Recommendation: keep single; ESO caches Secrets. Not an availability blocker. |
-| D8 | Which workloads use `longhorn-backup` | Minimal cold data vs all cold data vs everything on `longhorn` | **Decided: minimal.** Agent workspaces (`herdr`, `t3code`) and observability history (Prometheus, Loki) only; databases, auth, app homes, Home Assistant, `ntfy`, Radar, and `pomerium` stay on `longhorn`. |
-| D9 | Remaining `node-local` PVCs | Scratch/ephemeral vs VolSync `ReplicationSource` vs migrate all | **Decided: migrate all.** Phase 3 moves the whole inventory; VolSync only if a claim genuinely cannot move. Closes G2 cleanly. |
-| D10 | etcd metrics scrape | `kubeEtcd` chart config vs custom `ServiceMonitor` | Open. Recommendation: custom `ServiceMonitor` for the Talos etcd endpoint (`:2381`); verify scrape targets in Phase 2. Blocks Phase 2 step 4. |
+| ID  | Decision                              | Options                                                         | Resolution                                                                                                                                                                                                  |
+| --- | ------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D2  | Backup target                         | Ubuntu NAS `192.168.1.3:/media/nas` vs Cloudflare R2 / S3       | **Decided: NAS first.** Fast local restores, no new credentials or cost; off-site durability revisited in Phase 5 item 6.                                                                                   |
+| D3  | PostgreSQL strategy                   | Longhorn-only vs CloudNativePG                                  | **Decided: hybrid.** CNPG 3-instance clusters for Authentik first, then Camply; Lunch Money and AgentsView stay Longhorn-only unless a drill shows a gap.                                                   |
+| D4  | Spegel mirror                         | Deploy vs skip                                                  | Open. Recommendation: deploy; containerd is already prepped. Blocks Phase 4.                                                                                                                                |
+| D5  | Second tunnel / break-glass path      | Add vs accept Cloudflare/Google dependency                      | Open. Recommendation: second tunnel yes; break-glass needs a fail-closed auth spec change. Blocks Phase 5.                                                                                                  |
+| D6  | Hardware                              | UPS, second switch, spare node, NIC bonding                     | Open. Recommendation: UPS first, defer the rest; decide before Phase 5 item 5 using Phase 3/4 results.                                                                                                      |
+| D7  | 1Password Connect replicas            | Keep single (current spec) vs spec change to 2                  | Open. Recommendation: keep single; ESO caches Secrets. Not an availability blocker.                                                                                                                         |
+| D8  | Which workloads use `longhorn-backup` | Minimal cold data vs all cold data vs everything on `longhorn`  | **Decided: minimal.** Agent workspaces (`herdr`, `t3code`) and observability history (Prometheus, Loki) only; databases, auth, app homes, Home Assistant, `ntfy`, Radar, and `pomerium` stay on `longhorn`. |
+| D9  | Remaining `node-local` PVCs           | Scratch/ephemeral vs VolSync `ReplicationSource` vs migrate all | **Decided: migrate all.** Phase 3 moves the whole inventory; VolSync only if a claim genuinely cannot move. Closes G2 cleanly.                                                                              |
+| D10 | etcd metrics scrape                   | `kubeEtcd` chart config vs custom `ServiceMonitor`              | Open. Recommendation: custom `ServiceMonitor` for the Talos etcd endpoint (`:2381`); verify scrape targets in Phase 2. Blocks Phase 2 step 4.                                                               |
 
 ### Still to settle before execution
 
@@ -455,8 +614,9 @@ measured improvement, and are tracked in [Optional backlog](#optional-backlog-pe
 rather than as numbered decisions.
 
 **Values to fill in during their phases** — no design decision needed, but acceptance criteria are
-qualitative without them: `longhorn-backup` backup cron and retention (this sets RPO), target
-RPO/RTO numbers for the acceptance matrix, etcd snapshot schedule and retention,
+qualitative without them: `longhorn-backup` backup cron and retention (this sets RPO, and the cron
+**must be off-peak**), target RPO/RTO numbers for the acceptance matrix, etcd snapshot schedule and
+retention,
 `VolumeSnapshotClass`/class/group names, the second LAN DNS resolver IP, the NIC name for
 `spec.interfaces`, `minAvailable` per PDB, a capacity budget (3× replication with 200%
 overprovisioning), and the rollback-window duration.
@@ -477,19 +637,19 @@ ______________________________________________________________________
 Not part of the required phases. Each is independently reversible and needs a before/after benchmark
 from Phase 0.
 
-| Option | Category | Gain | Cost / risk | Suggested phase |
-| --- | --- | --- | --- | --- |
-| Longhorn rebuild tuning (`replica-rebuild-concurrent-sync-limit` > 1 for scale rebuilding, `replica-replenishment-wait-interval`, `concurrent-replica-rebuild-per-node-limit`) | Failover speed | Shorter degraded-volume window after a disk/node loss | More CPU and disk I/O on source/destination replicas during rebuild; a short wait interval (default 600s) can trigger full rebuilds instead of reusing failed replicas; high per-node rebuild limit (default 5) can overload a node | Phase 3 |
-| `dataLocality: best-effort` on the 3-replica class | Speed | Co-locates a replica with its workload pod | `strict-local` requires `numberOfReplicas: 1`, ignores CSI topology, and a displaced replica is marked Stopped — avoid on `longhorn-backup` when failover matters | Phase 3 |
-| Off-node backup group for the `longhorn` class too | Redundancy | Protects 3-replica volumes from corruption, accidental deletion, and site loss | Extra backup traffic/storage; the selector must then also list the snapshot jobs explicitly (job-group gotcha above) | Phase 3 |
-| Jumbo MTU (9000) on the storage LAN | Speed | Better Longhorn replication throughput over 2.5 GbE | All NICs and the switch must support it; PMTUD problems on the Cloudflare Tunnel/internet path; touches Talos `networkInterfaces[].mtu` and Cilium MTU | Phase 5 |
-| NodeLocal DNSCache via Cilium `localRedirectPolicies` (already enabled) | Speed / DNS resilience | Lower DNS latency; cached answers survive a CoreDNS restart | Interacts with the fixed CoreDNS ClusterIP `10.43.0.10`, `autopath`, and `serve_stale`; test carefully | Phase 5 |
-| Envoy `BackendTrafficPolicy` outlier detection / circuit breaking, `envoyDeployment.replicas: 3` with topology spread | Failover | Faster ejection of unhealthy backends; one Envoy pod per node | More Envoy pods; retries (2 on reset) and `drainTimeout: 180s` are already tuned | Phase 5 |
-| Rolling upgrade runbook: `task talos:upgrade-node` / `task talos:upgrade-k8s` one node at a time with PDB and etcd quorum checks | Failover | Turns upgrades into a repeatable failover exercise instead of a correlated outage | Console access and a maintenance window | Phase 6 |
-| Radar `get_rightsizing` (`scope: cluster`) + `top_resources` | Efficiency | Right-size requests/limits; find limit conflicts and 7-day OOM patterns | Read-only analysis, no new components | Phase 0 / 6 |
-| Scope `reloader.stakater.com/auto` annotations | Efficiency / availability | Avoids needless `Recreate` restarts of singleton apps on unrelated ConfigMap/Secret changes | Per-app annotation review | Phase 2 |
-| Consolidate per-app Prometheus/Valkey (`camply`, `camply-dev`) into the platform stack | Efficiency | Fewer duplicate stateful workloads and PVCs | Larger refactor touching app charts; defer | Phase 5+ |
-| Recording rules / retention tuning instead of tightening `serviceMonitorSelectorNilUsesHelmValues: false` | Efficiency | Lower scrape and cardinality cost | Narrowing the selector risks missing monitors | Phase 5 |
+| Option                                                                                                                                                                         | Category                  | Gain                                                                                        | Cost / risk                                                                                                                                                                                                                         | Suggested phase |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Longhorn rebuild tuning (`replica-rebuild-concurrent-sync-limit` > 1 for scale rebuilding, `replica-replenishment-wait-interval`, `concurrent-replica-rebuild-per-node-limit`) | Failover speed            | Shorter degraded-volume window after a disk/node loss                                       | More CPU and disk I/O on source/destination replicas during rebuild; a short wait interval (default 600s) can trigger full rebuilds instead of reusing failed replicas; high per-node rebuild limit (default 5) can overload a node | Phase 3         |
+| `dataLocality: best-effort` on the 3-replica class                                                                                                                             | Speed                     | Co-locates a replica with its workload pod                                                  | `strict-local` requires `numberOfReplicas: 1`, ignores CSI topology, and a displaced replica is marked Stopped — avoid on `longhorn-backup` when failover matters                                                                   | Phase 3         |
+| Off-node backup group for the `longhorn` class too                                                                                                                             | Redundancy                | Protects 3-replica volumes from corruption, accidental deletion, and site loss              | Extra backup traffic/storage; the selector must then also list the snapshot jobs explicitly (job-group gotcha above)                                                                                                                | Phase 3         |
+| Jumbo MTU (9000) on the storage LAN                                                                                                                                            | Speed                     | Better Longhorn replication throughput over 2.5 GbE                                         | All NICs and the switch must support it; PMTUD problems on the Cloudflare Tunnel/internet path; touches Talos `networkInterfaces[].mtu` and Cilium MTU                                                                              | Phase 5         |
+| NodeLocal DNSCache via Cilium `localRedirectPolicies` (already enabled)                                                                                                        | Speed / DNS resilience    | Lower DNS latency; cached answers survive a CoreDNS restart                                 | Interacts with the fixed CoreDNS ClusterIP `10.43.0.10`, `autopath`, and `serve_stale`; test carefully                                                                                                                              | Phase 5         |
+| Envoy `BackendTrafficPolicy` outlier detection / circuit breaking, `envoyDeployment.replicas: 3` with topology spread                                                          | Failover                  | Faster ejection of unhealthy backends; one Envoy pod per node                               | More Envoy pods; retries (2 on reset) and `drainTimeout: 180s` are already tuned                                                                                                                                                    | Phase 5         |
+| Rolling upgrade runbook: `task talos:upgrade-node` / `task talos:upgrade-k8s` one node at a time with PDB and etcd quorum checks                                               | Failover                  | Turns upgrades into a repeatable failover exercise instead of a correlated outage           | Console access and a maintenance window                                                                                                                                                                                             | Phase 6         |
+| Radar `get_rightsizing` (`scope: cluster`) + `top_resources`                                                                                                                   | Efficiency                | Right-size requests/limits; find limit conflicts and 7-day OOM patterns                     | Read-only analysis, no new components                                                                                                                                                                                               | Phase 0 / 6     |
+| Scope `reloader.stakater.com/auto` annotations                                                                                                                                 | Efficiency / availability | Avoids needless `Recreate` restarts of singleton apps on unrelated ConfigMap/Secret changes | Per-app annotation review                                                                                                                                                                                                           | Phase 2         |
+| Consolidate per-app Prometheus/Valkey (`camply`, `camply-dev`) into the platform stack                                                                                         | Efficiency                | Fewer duplicate stateful workloads and PVCs                                                 | Larger refactor touching app charts; defer                                                                                                                                                                                          | Phase 5+        |
+| Recording rules / retention tuning instead of tightening `serviceMonitorSelectorNilUsesHelmValues: false`                                                                      | Efficiency                | Lower scrape and cardinality cost                                                           | Narrowing the selector risks missing monitors                                                                                                                                                                                       | Phase 5         |
 
 ### Already tuned — don't regress
 
@@ -511,15 +671,15 @@ ______________________________________________________________________
 
 ## Existing work to reuse
 
-| PR / branch | Use in this plan |
-| --- | --- |
-| [PR #354](https://github.com/juftin/home-ops/pull/354) `replicate-camply-pvc` (draft, conflicting) | Base of Phase 1 — rebase, do not rewrite from scratch |
-| [PR #346](https://github.com/juftin/home-ops/pull/346) `docs-talos-provisioning` | Provisioning notes for Phase 1/5 node work |
-| [PR #276](https://github.com/juftin/home-ops/pull/276) single-app ArgoCD branch testing | Reduces blast radius for Phases 1–3 |
-| [PR #288](https://github.com/juftin/home-ops/pull/288) argo-cd 10.x chart | Vehicle for Phase 2 ArgoCD HA values |
-| [PR #292](https://github.com/juftin/home-ops/pull/292) kube-prometheus-stack 93.x | Vehicle for Phase 5 observability HA |
-| [PR #311](https://github.com/juftin/home-ops/pull/311) Postgres 19 | Coordinate with Phase 4 CNPG work |
-| `authentik-retire-pomerium` (local branch, unmerged) | Phase 4 auth-path simplification |
+| PR / branch                                                                                                                 | Use in this plan                                                            |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [PR #354](https://github.com/juftin/home-ops/pull/354) `replicate-camply-pvc` (draft, conflicting)                          | Base of Phase 1 — rebase, do not rewrite from scratch                       |
+| [PR #346](https://github.com/juftin/home-ops/pull/346) `docs-talos-provisioning`                                            | Provisioning notes for Phase 1/5 node work                                  |
+| [PR #276](https://github.com/juftin/home-ops/pull/276) single-app ArgoCD branch testing                                     | Reduces blast radius for Phases 1–3                                         |
+| [PR #288](https://github.com/juftin/home-ops/pull/288) argo-cd 10.x chart                                                   | Vehicle for Phase 2 ArgoCD HA values                                        |
+| [PR #292](https://github.com/juftin/home-ops/pull/292) kube-prometheus-stack 93.x                                           | Vehicle for Phase 5 observability HA                                        |
+| [PR #311](https://github.com/juftin/home-ops/pull/311) Postgres 19                                                          | Coordinate with Phase 4 CNPG work                                           |
+| `authentik-retire-pomerium` (local branch, unmerged)                                                                        | Phase 4 auth-path simplification                                            |
 | [PR #339](https://github.com/juftin/home-ops/pull/339) / [PR #340](https://github.com/juftin/home-ops/pull/340) Gitea / ARC | Defer until Phase 3 lands — they add more single-replica `node-local` state |
 
 ______________________________________________________________________
