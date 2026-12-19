@@ -97,9 +97,7 @@ persistence:
     globalMounts:
       - path: /tmp
   home:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 10Gi
+    existingClaim: rex-longhorn
     advancedMounts:
       rex:
         app:

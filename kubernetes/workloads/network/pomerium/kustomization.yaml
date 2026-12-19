@@ -79,7 +79,7 @@ patches:
             volumes:
               - name: data
                 persistentVolumeClaim:
-                  claimName: pomerium-data
+                  claimName: pomerium-data-longhorn
   - target:
       version: v1
       kind: Service

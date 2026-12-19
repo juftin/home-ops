@@ -82,9 +82,7 @@ serviceMonitor:
       - port: metrics
 persistence:
   data:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 5Gi
+    existingClaim: ntfy-longhorn
     globalMounts:
       - path: /var/lib/ntfy
   tmp:

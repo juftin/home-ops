@@ -51,9 +51,7 @@ service:
         port: *port
 persistence:
   config:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 20Gi
+    existingClaim: homeassistant-longhorn
     globalMounts:
       - path: /config
   configuration:
