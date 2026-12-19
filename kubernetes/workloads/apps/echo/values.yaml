@@ -55,3 +55,16 @@ route:
       - name: envoy-external
         namespace: network
         sectionName: https
+ingress:
+  tailscale:
+    suffix: tailscale
+    className: tailscale
+    annotations:
+      tailscale.com/proxy-group: ingress-proxies
+    defaultBackend:
+      service:
+        name: echo
+        port:
+          number: *port
+    tls:
+      - hosts: [ingress-proxy-pilot]
