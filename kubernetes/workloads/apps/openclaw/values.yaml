@@ -1,6 +1,6 @@
 controllers:
   openclaw:
-    replicas: 1
+    replicas:  0  # TEMP Phase 3 migration pause
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
