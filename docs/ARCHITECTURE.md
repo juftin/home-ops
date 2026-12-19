@@ -49,6 +49,7 @@ kubernetes/workloads/
 ├── longhorn-system/longhorn/
 ├── network/<app>/             # includes envoy-gateway, pomerium, cloudflare-tunnel, cloudflare-dns, k8s-gateway
 ├── observability/<app>/
+├── spegel/spegel/               # peer-to-peer registry mirror
 └── tailscale/tailscale/
 ```
 
@@ -87,6 +88,8 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 | `workspace`     | `workspace`     |
 
 Authentik is deployed from `kubernetes/workloads/auth/authentik/` into the `authentik` namespace.
+
+Spegel runs from `kubernetes/workloads/spegel/spegel/` in the PSA-privileged `spegel` namespace; its DaemonSet serves already-pulled image layers from peers so pod restarts do not depend on upstream registries.
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 

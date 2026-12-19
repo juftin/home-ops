@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spegel
+  labels:
+    # Spegel mounts the node containerd socket/content store and writes
+    # registry mirror hosts.toml files; Talos PSA must allow privileged.
+    pod-security.kubernetes.io/enforce: privileged
