@@ -167,13 +167,13 @@ spec:
     # as static pods on the control-plane hosts; allow via the kube-apiserver
     # reserved entity and directly by the static pods' labels.
     - toEntities: [kube-apiserver, cluster, host]
-    - toEndpoints:
-        - matchLabels:
-            k8s-app: kube-apiserver
       toPorts:
         - ports:
             - port: "443"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s-app: kube-apiserver
       toPorts:
         - ports:
             - port: "443"
