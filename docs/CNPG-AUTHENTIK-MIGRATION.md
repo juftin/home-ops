@@ -1,0 +1,29 @@
+# CNPG migration — Authentik PostgreSQL
+
+Authentik's PostgreSQL is the fail-closed upstream for every protected app. This runbook moves it from the chart's embedded single-instance PostgreSQL (on a Longhorn volume) to a 3-instance CloudNativePG cluster with quorum-based synchronous replication, per HA plan decision D3 (Authentik first, then Camply; Lunch Money and AgentsView stay Longhorn-only unless a drill shows a gap).
+
+## Staged state (deployed by the operator PR)
+
+- CloudNativePG operator in `cnpg-system` (2 replicas, leader-elect, `minAvailable: 1` PDB).
+- `Cluster/authentik-cnpg` in the `authentik` namespace: 3 instances, 8Gi `longhorn` volumes, `synchronous: {method: any, number: 1, failoverQuorum: true}`, PodMonitor enabled. It starts **empty** — Authentik still uses the embedded PostgreSQL. Nothing user-facing changes in this stage.
+- `ScheduledBackup/authentik-cnpg-volume-snapshot`: daily 01:30 volume snapshots via the `longhorn` `VolumeSnapshotClass`. WAL archiving via the barman-cloud plugin to the SeaweedFS backupstore is a follow-up; snapshots on Longhorn volumes are the staged backup until then.
+
+## Cutover (separate PR, maintenance window)
+
+The cutover is deliberately a second change so the staged cluster can be verified empty-to-healthy before any data moves. Authentik reaches its database purely from environment (`AUTHENTIK_POSTGRESQL__HOST/NAME/USER/PASSWORD` in the `authentik-env`/`authentik-db` ExternalSecrets), so the flip is small.
+
+1. **Verify the staged cluster**: `kubectl -n authentik get cluster authentik-cnpg` shows 3 ready instances across 3 nodes; `kubectl -n cnpg-system get pods` shows the operator; a manual `ScheduledBackup` (or the first scheduled run) completes and a test restore into a scratch PVC succeeds.
+2. **Check versions**: record the source PostgreSQL major version (`SELECT version();` on the embedded instance) and the CNPG image major. The migration below uses dump/restore, which tolerates a major-version difference; do not use logical replication unless majors match.
+3. **Dump**: from a maintenance pod or the embedded primary, take `pg_dump` of the `authentik` database (custom format). Authentik is briefly unavailable only if writes must stop for a consistent final dump — plan the window accordingly.
+4. **Restore** into the CNPG cluster as the `authentik` owner (credentials in the generated `authentik-cnpg-app` secret): `pg_restore --no-owner --role=authentik` after creating the extensions Authentik needs. Verify table counts and that Authentik version/migration state matches the source.
+5. **Flip env in Git** (the cutover PR):
+   - `externalsecret.yaml`: `AUTHENTIK_POSTGRESQL__HOST: authentik-cnpg-rw`; password source switches to the CNPG-generated `authentik-cnpg-app` secret (`password` key) instead of the 1Password-sourced `authentik-db` key. Keep the 1Password fields untouched for rollback.
+   - `values.yaml`: `postgresql.enabled: false` (retire the embedded instance in the same sync).
+6. **Verify**: Authentik server/worker pods Ready on the new host, sign-in works, protected apps authorize, `authentik-cnpg-rw` stays primary. Test failover by deleting the primary pod and confirming quorum promotion without writes being acknowledged by only one node.
+7. **Rollback window**: keep the embedded PostgreSQL claim (`data-authentik-postgresql-longhorn`, `Prune=false` via its existing annotations where applicable) and the `authentik-db` secret until the new path has soaked. Rollback is reverting the cutover PR (env host + `postgresql.enabled`) — the old data is stale by however long the new cluster served writes, so roll back only within the window or accept a reverse dump/restore.
+
+## Follow-ups
+
+- Barman-cloud plugin + `ObjectStore` on the SeaweedFS S3 backupstore (`s3://longhorn-backups@us-east-1/` with a `cnpg-authentik/` destination path) for WAL archiving and point-in-time recovery, once snapshot restores are proven.
+- Repeat this runbook for Camply (D3 second) once Authentik has soaked.
+- Delete the retained embedded PostgreSQL claim after the rollback window closes.

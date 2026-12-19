@@ -14,6 +14,8 @@ spec:
                   wave: '0'
                 - folder: longhorn-system
                   wave: '0'
+                - folder: cnpg-system
+                  wave: '1'
                 - folder: cert-manager
                   wave: '1'
                 - folder: external-secrets
