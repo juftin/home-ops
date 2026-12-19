@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./recurringjobs.yaml
+  - ./snapshotclass.yaml
 helmCharts:
   - name: longhorn
     repo: https://charts.longhorn.io

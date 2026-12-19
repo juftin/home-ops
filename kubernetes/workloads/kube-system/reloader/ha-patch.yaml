@@ -1,0 +1,19 @@
+# Reloader chart hardcodes replicas: 1; patch to 2 + spread/priority (Phase 2 HA).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reloader
+  namespace: kube-system
+spec:
+  replicas: 2
+  template:
+    spec:
+      priorityClassName: system-cluster-critical
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: reloader
+              app.kubernetes.io/instance: reloader

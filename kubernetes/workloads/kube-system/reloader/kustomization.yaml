@@ -8,3 +8,7 @@ helmCharts:
     namespace: kube-system
     includeCRDs: true
     valuesFile: ./values.yaml
+resources:
+  - ./pdb.yaml
+patchesStrategicMerge:
+  - ./ha-patch.yaml

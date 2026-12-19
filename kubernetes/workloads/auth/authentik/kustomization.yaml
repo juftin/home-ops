@@ -6,6 +6,7 @@ resources:
   - ./httproute.yaml
   - ./networkpolicy.yaml
   - ./protected-httproute.yaml
+  - ./pdb.yaml
 helmCharts:
   - name: authentik
     repo: https://charts.goauthentik.io

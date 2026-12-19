@@ -1,4 +1,14 @@
 fullnameOverride: k8s-gateway
+replicaCount: 2
+priorityClassName: system-cluster-critical
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: k8s-gateway
+        app.kubernetes.io/instance: k8s-gateway
 domain: "${SECRET_DOMAIN}"
 ttl: 1
 service:

@@ -8,3 +8,5 @@ helmCharts:
     namespace: network
     includeCRDs: true
     valuesFile: ./values.yaml
+resources:
+  - ./pdb.yaml
