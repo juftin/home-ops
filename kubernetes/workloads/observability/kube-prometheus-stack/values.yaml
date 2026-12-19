@@ -7,15 +7,15 @@ kubeEtcd:
 kubeProxy:
   enabled: false
 prometheus:
-  additionalScrapeConfigs: |
-    - job_name: etcd
-      metrics_path: /metrics
-      static_configs:
-        - targets:
-            - 192.168.1.55:2381
-            - 192.168.1.179:2381
-            - 192.168.1.154:2381
   prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: etcd
+        metrics_path: /metrics
+        static_configs:
+          - targets:
+              - 192.168.1.55:2381
+              - 192.168.1.179:2381
+              - 192.168.1.154:2381
     scrapeInterval: 30s
     retention: 30d
     securityContext:
