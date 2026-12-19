@@ -8,6 +8,7 @@ helmCharts:
     namespace: homeassistant
     valuesFile: ./values.yaml
 resources:
+  - ./pvc.yaml
   - ./networkpolicy.yaml
 configMapGenerator:
   - name: homeassistant-config
