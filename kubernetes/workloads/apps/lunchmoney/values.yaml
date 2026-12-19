@@ -318,6 +318,8 @@ ingress:
   tailscale:
     suffix: tailscale
     className: tailscale
+    annotations:
+      tailscale.com/proxy-group: ingress-proxies
     defaultBackend:
       service:
         name: lunchmoney-app

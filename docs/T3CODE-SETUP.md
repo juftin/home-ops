@@ -68,7 +68,7 @@ passwords.
 - A single non-root replica (UID/GID 1000) uses `Recreate` to avoid SQLite and PVC conflicts, with
   no Kubernetes token, host mounts, or elevated privileges.
 - `CiliumNetworkPolicy` (`t3code-isolation`) permits ingress only from `pomerium-proxy` and the
-  `t3code-tailscale` ingress proxy on TCP 3773. Egress permits `agentsview-db` on TCP 5432, cluster
+  shared Tailscale ingress proxies on TCP 3773. Egress permits `agentsview-db` on TCP 5432, cluster
   DNS, and public HTTP/HTTPS/SSH; other agents, Kubernetes API, nodes, LAN, tailnet, and metadata
   addresses are blocked.
 
