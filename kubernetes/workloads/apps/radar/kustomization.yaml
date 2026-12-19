@@ -10,7 +10,6 @@ helmCharts:
     includeCRDs: true
     valuesFile: ./values.yaml
 resources:
-  - ./pvc.yaml
   - ./externalsecret.yaml
   - ./networkpolicy.yaml
 patches:
