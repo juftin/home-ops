@@ -20,11 +20,11 @@ loki:
     delete_request_store: filesystem
     retention_enabled: true
 singleBinary:
-  replicas: 0 # TEMP Phase 3 migration pause
+  replicas: 1
   persistence:
     enabled: true
     size: 10Gi
-    storageClass: node-local
+    storageClass: longhorn-backup
 backend:
   replicas: 0
 read:

@@ -7,7 +7,6 @@ kubeEtcd:
 kubeProxy:
   enabled: false
 prometheus:
-  enabled: false # TEMP Phase 3 migration pause
   prometheusSpec:
     additionalScrapeConfigs:
       - job_name: etcd
@@ -31,7 +30,7 @@ prometheus:
       volumeClaimTemplate:
         spec:
           accessModes: ["ReadWriteOnce"]
-          storageClassName: node-local
+          storageClassName: longhorn-backup
           resources:
             requests:
               storage: 30Gi
