@@ -1,6 +1,6 @@
 controllers:
   openclaw:
-    replicas:  0  # TEMP Phase 3 migration pause
+    replicas: 1
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
@@ -224,9 +224,7 @@ persistence:
     globalMounts:
       - path: /tmp
   home:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 10Gi
+    existingClaim: openclaw-home-longhorn
     advancedMounts:
       openclaw:
         app:
@@ -247,9 +245,7 @@ persistence:
           - path: /config
             readOnly: true
   agentsview-data:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 2Gi
+    existingClaim: openclaw-agentsview-data-longhorn
     advancedMounts:
       openclaw:
         agentsview-config:
