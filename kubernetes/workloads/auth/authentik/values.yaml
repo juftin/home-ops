@@ -44,7 +44,9 @@ worker:
 serviceAccount:
   create: false
 postgresql:
-  enabled: true
+  # Retired by CNPG cutover (Phase 4): Authentik now uses authentik-cnpg-rw.
+  # Embedded claim data-authentik-postgresql-longhorn retained for rollback.
+  enabled: false
   auth:
     username: postgres
     existingSecret: authentik-db

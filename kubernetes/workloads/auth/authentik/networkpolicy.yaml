@@ -14,6 +14,8 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: authentik
             app.kubernetes.io/name: postgresql
+        - matchLabels:
+            cnpg.io/cluster: authentik-cnpg
       toPorts:
         - ports:
             - port: "5432"
@@ -112,24 +114,3 @@ spec:
         - ports:
             - port: "9280"
               protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: authentik-postgresql
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/instance: authentik
-      app.kubernetes.io/name: postgresql
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/instance: authentik
-            app.kubernetes.io/name: authentik
-      toPorts:
-        - ports:
-            - port: "5432"
-              protocol: TCP
-  egress:
-    - toEntities: [none]
