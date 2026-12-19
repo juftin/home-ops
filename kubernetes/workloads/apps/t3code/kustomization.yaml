@@ -12,6 +12,7 @@ helmCharts:
 resources:
   - ./agentsview-externalsecret.yaml
   - ./networkpolicy.yaml
+  - ./pvc.yaml
 configMapGenerator:
   - name: t3code-scripts
     files:
