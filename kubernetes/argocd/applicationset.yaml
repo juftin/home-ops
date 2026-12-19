@@ -30,7 +30,7 @@ spec:
                   wave: '4'
           - git:
               repoURL: https://github.com/juftin/home-ops.git
-              revision: refs/heads/main
+              revision: refs/heads/home-ops-ha-phase0
               directories:
                 - path: 'kubernetes/workloads/{{ .folder }}/*'
   template:
@@ -44,7 +44,7 @@ spec:
       project: '{{ if or (eq .folder "kube-system") (eq .folder "longhorn-system") }}{{ .folder }}{{ else }}home-ops{{ end }}'
       source:
         repoURL: https://github.com/juftin/home-ops.git
-        targetRevision: refs/heads/main
+        targetRevision: refs/heads/home-ops-ha-phase0
         path: '{{ .path.path }}'
         plugin:
           name: kustomize-substitute-secret-domain
