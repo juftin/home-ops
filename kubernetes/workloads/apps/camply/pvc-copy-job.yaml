@@ -26,7 +26,7 @@ spec:
             - |
               copy_pair() {
                 src="$1"; dst="$2"; label="$3"
-                existing="$(find "$dst" -mindepth 1 -maxdepth 1 -print -quit)"
+                existing="$(find "$dst" -mindepth 1 -maxdepth 1 ! -name lost+found -print -quit)"
                 if [ -n "$existing" ]; then
                   echo "Destination $label is not empty: $existing" >&2
                   exit 1
