@@ -363,6 +363,12 @@ Radar's write tools.
 | ------- | ----------------------------------------------------- | ------------------------------------- | ------------------------------------------ | ----------------------------------------------- | ------------------------------------ |
 | `<app>` | `longhorn` / `longhorn-backup` / `node-local` scratch | Replica count, `minAvailable`, spread | Cron, retention, measured RPO/RTO or `n/a` | Route, tunnel rule, `CiliumNetworkPolicy`, auth | Phase 0 inspection result + approval |
 
+**Handoff artifact**: create `docs/CLUSTER-HA-DECISIONS.md` in the Phase 0 PR as the single source of
+truth. Put the inspection results (or a summary with paths to the captured outputs) and the full
+decision-record table there, then update it in each phase PR as apps are classified and changed.
+Phase PR bodies link to that file; decisions must not be scattered across PR descriptions. Nothing
+in that file changes cluster state.
+
 Apply these rules uniformly when filling rows:
 
 - **Stateless infrastructure** → 2–3 replicas, `minAvailable: 1` PDB, topology spread on
@@ -411,8 +417,9 @@ ______________________________________________________________________
    checklist and attach the results to the Phase 0 PR. Every later decision is made against this
    recorded evidence, not against assumptions in this plan.
 
-**Verify:** `task dev:validate:ci` passes; the cluster, performance, and backup-path baselines and
-the inspection results are attached to the Phase 0 PR; the etcd snapshot file exists and is readable
+**Verify:** `task dev:validate` passes with the restored `age.key` (full decryption and rendering),
+plus `task dev:validate:ci`; the cluster, performance, and backup-path baselines and the inspection
+results are recorded in `docs/CLUSTER-HA-DECISIONS.md`; the etcd snapshot file exists and is readable
 on the NAS.
 
 **Rollback:** none — read-only plus docs.
