@@ -12,3 +12,4 @@ resources:
   - ./agentsview-externalsecret.yaml
   - ./externalsecret.yaml
   - ./networkpolicy.yaml
+  - ./pvc.yaml
