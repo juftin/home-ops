@@ -128,9 +128,35 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: authentik
             app.kubernetes.io/name: authentik
+        - matchLabels:
+            cnpg.io/cluster: authentik-cnpg
       toPorts:
         - ports:
             - port: "5432"
               protocol: TCP
   egress:
-    - toEntities: [none]
+    # Sync replication between CNPG instances.
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: authentik-cnpg
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Kubernetes API (instance manager watches/secrets).
+    - toEntities: [cluster]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # DNS.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
