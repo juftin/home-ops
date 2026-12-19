@@ -1,6 +1,6 @@
 controllers:
   ntfy:
-    replicas: 1
+    replicas: 0 # TEMP Phase 3 migration pause
     # SQLite message cache on a ReadWriteOnce volume; never run two pods at once.
     strategy: Recreate
     annotations:

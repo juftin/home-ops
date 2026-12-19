@@ -1,6 +1,6 @@
 controllers:
   homeassistant:
-    replicas: 1
+    replicas: 0 # TEMP Phase 3 migration pause
     strategy: Recreate
     initContainers:
       seed-config:

@@ -77,6 +77,7 @@ traffic:
 # Keep the event timeline across pod restarts (default is in-memory).
 timeline:
   storage: sqlite
+replicaCount: 0 # TEMP Phase 3 migration pause
 persistence:
   enabled: true
   storageClassName: node-local
