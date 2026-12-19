@@ -114,6 +114,76 @@ workload data before Phase 3 lands.
 
 ______________________________________________________________________
 
+## Failover behavior
+
+The [acceptance matrix](#acceptance-matrix) states expected outcomes; this section states **what is
+automatic, what is manual, and the sequence** for each storage tier. Nothing here is automatic until
+the phases that install the mechanisms land: Longhorn in Phase 1, PDBs/spread/ArgoCD HA in Phase 2,
+and CNPG in Phase 4.
+
+### Per-tier failover matrix
+
+| Tier                          | Node loss                                                                                                                                                                                                                                                                                                            | Disk / replica loss                                                                                                                                                                                                                                                         | App crash                                                                                                     | Automatic?                                                                                         | RPO / RTO                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `longhorn` (3 replicas)       | Kubernetes marks the node `NotReady` after ~1 min and pods `Unknown`/`NodeLost` after ~5 min; Longhorn's `nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod` force-deletes terminating pods, Kubernetes detaches the volume, and replacement pods start on a surviving node with 2 of 3 replicas | Volume stays degraded (2/3); with `replicaSoftAntiAffinity: false` there is no third node to rebuild onto, so recovery waits for the node/disk to return, then reuses the failed replica (up to `replica-replenishment-wait-interval`, default 600s) or does a full rebuild | Controller restarts the pod; unexpected detach also triggers automatic workload-pod deletion and reattachment | **Yes**, but with a detection/eviction delay plus pod startup, and a degraded-but-available volume | RPO 0; RTO ≈ detection (~5 min) + pod start — measure in Phase 6 |
+| `longhorn-backup` (1 replica) | Transient outage: pod reattaches when the node returns. Permanent node/disk loss: no healthy replica, volume unusable, data is restored from the last off-node backup                                                                                                                                                | Same — backup is the only copy                                                                                                                                                                                                                                              | Pod restarts only when its node/volume is back                                                                | **No** on permanent loss: manual restore                                                           | RPO = backup interval; RTO = restore + new claim + app repoint   |
+| `node-local`                  | Pod stays `Pending`, pinned by PV node affinity; cannot reschedule                                                                                                                                                                                                                                                   | Data gone with the disk                                                                                                                                                                                                                                                     | Restarts on the same node only                                                                                | **No**                                                                                             | n/a — Phase 3 migrates all stateful claims away                  |
+
+**Why `longhorn` needs that setting**: with a `ReadWriteOnce` volume, Kubernetes will not force-delete a
+StatefulSet pod (stable identity) and a new Deployment pod gets stuck in `ContainerCreating` because
+the old volume is still attached to the lost node. The repo's
+`nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod` is what turns this into
+automatic failover. Verify it is actually applied in Phase 1 — if it is missing, node-loss recovery
+is manual.
+
+**Restoring `longhorn-backup`** (manual, GitOps): a Longhorn restore creates a new volume, either via
+a StorageClass `fromBackup` parameter or a `Volume` CR plus a manually bound PV/PVC (the PV
+`volumeHandle` must match the Volume CR name). Because `storageClassName` and PV bindings are
+immutable, the app needs a **new claim name** and its `existingClaim` repointed in Git; keep the old
+claim under the existing retention annotations until the restore is accepted. Retrieve the backup URL
+with `kubectl get backup.longhorn.io <name> -n longhorn-system -o jsonpath='{.status.url}'`, verify
+checksums/data parity, and record the observed RPO/RTO. Restores read from the NAS over the same
+shared 2.5 GbE link, so schedule them off-peak too.
+
+### Platform failover outside storage
+
+| Component                                                      | Automatic?                | Notes                                                                                                                              |
+| -------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| etcd quorum (3 control planes)                                 | Yes                       | Tolerates 1 node loss (2/3); 2-node loss is out of scope for this 3-node design                                                    |
+| Talos L2 API VIP                                               | Yes                       | Leader election, single owner; Cilium uses `k8sServiceHost: 127.0.0.1:7445`, so CNI does not depend on the VIP                     |
+| Cilium L2 announcements                                        | Yes                       | One elected announcer per LB IP with a convergence gap; `spec.interfaces` is still commented out                                   |
+| CoreDNS, cloudflared, Envoy, Authentik, ESO (2 replicas today) | Partially                 | No PDBs, topology spread, or priority classes until Phase 2; replicas can co-locate on one node today                              |
+| ArgoCD `repo-server` / Redis / server                          | Not until Phase 2         | Chart defaults are non-HA                                                                                                          |
+| PostgreSQL (Authentik, Camply, Lunch Money, AgentsView)        | Pod restart, not failover | Automatic restart on a healthy `longhorn` volume; **DB-level automatic failover only for Authentik and Camply after Phase 4 CNPG** |
+| SQLite / single-writer apps                                    | Reschedule only           | One replica by design; no active-active                                                                                            |
+
+### Node-loss runbook
+
+1. **Detect**: node/`NotReady` and etcd alerts, Longhorn degraded-volume/rebuild/failed-backup alerts,
+   then `kubectl get nodes -o wide` and `kubectl -n longhorn-system get volumes,replicas,engines`.
+2. **Let automatic failover run and time it**: ~1 min to `NotReady`, ~5 min to
+   `Unknown`/`NodeLost`, then Longhorn force-deletes terminating pods and Kubernetes starts
+   replacements. Record the observed RTO.
+3. **Verify**: `kubectl get pods -A -o wide`, `kubectl get pdb -A` (after Phase 2),
+   `kubectl get applications -n argocd`, `kubectl get gateway,httproute -A`, then smoke-test public
+   sites, admin SSO, and Tailscale routes.
+4. **For `longhorn-backup` claims only**: if the node/disk is permanently lost, execute the manual
+   restore described above, repoint the app's `existingClaim` in a GitOps PR, and verify data parity
+   and checksums.
+5. **When the node returns**: check whether Longhorn reuses the failed replica (delta) or performs a
+   full rebuild, watch the shared 2.5 GbE link, and confirm etcd latency stays within the Phase 0
+   baseline (acceptance matrix).
+6. **Record** which steps were automatic and which needed intervention in the phase PR. Any manual
+   step outside the expected backup-tier restore is a gap to fix (PDB, allowlist, rebuild tuning,
+   or alerting) before sign-off.
+
+**Not covered by automatic failover**: site/correlated failure (power/switch) — the NAS shares the
+failure domain until Phase 5 item 6 decides on off-site; two-node loss (etcd quorum); backup-tier
+restores; off-site copies; break-glass access; and any ingress/auth path change, which requires
+manifest updates to `CiliumNetworkPolicy` allowlists and tunnel rules.
+
+______________________________________________________________________
+
 ## Access prerequisites
 
 | Capability                                             | How to obtain                            | Needed from |
@@ -545,8 +615,9 @@ ______________________________________________________________________
 ## Phase 6 — Validation & sign-off
 
 1. Run the chaos drill: `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`, then
-   verify PDB behavior, Longhorn reattach, ArgoCD reconciliation, ingress, auth, alerting, and
-   that `task dev:stop` has restored reconciliation to `main`.
+   follow the [node-loss runbook](#failover-behavior): time each automatic step, record which steps
+   needed manual intervention, and verify PDB behavior, Longhorn reattach, ArgoCD reconciliation,
+   ingress, auth, alerting, and that `task dev:stop` has restored reconciliation to `main`.
 2. Walk the acceptance matrix below and record results in the Phase 6 PR.
 3. Update `README.md`, [Architecture](ARCHITECTURE.md), [Storage, Backups & DR](STORAGE-AND-BACKUPS.md),
    [Networking & DNS](NETWORKING.md), and [Observability](OBSERVABILITY.md) to describe the final
@@ -582,6 +653,10 @@ ______________________________________________________________________
 | `repo-server` pod lost                               | SOPS/CMP rendering continues; Applications stay Synced                                                      | Phase 2     |
 | External registry unreachable                        | Image layers served from the local mirror                                                                   | Phase 4     |
 | SQLite / single-writer apps                          | Still exactly one replica; no split-brain                                                                   | All phases  |
+| Talos API VIP or Cilium L2 announcer failure         | A new leader is elected and ingress re-converges without manual action                                      | Phases 2, 6 |
+
+Failover mechanics, automatic-versus-manual behavior per tier, and the node-loss runbook are in
+[Failover behavior](#failover-behavior).
 
 ______________________________________________________________________
 
