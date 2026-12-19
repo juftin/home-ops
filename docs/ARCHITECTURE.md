@@ -42,8 +42,9 @@ kubernetes/workloads/
 │   ├── rex/
 │   ├── t3code/
 │   └── workspace/
-├── auth/authentik/
+├── auth/authentik/              # includes staged CNPG cluster (see CNPG migration runbook)
 ├── cert-manager/cert-manager/
+├── cnpg-system/cloudnativepg/   # CloudNativePG operator
 ├── external-secrets/<app>/
 ├── kube-system/<app>/
 ├── longhorn-system/longhorn/

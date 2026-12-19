@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: authentik-cnpg
+spec:
+  instances: 3
+  bootstrap:
+    initdb:
+      database: authentik
+      owner: authentik
+  storage:
+    size: 8Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  postgresql:
+    synchronous:
+      method: any
+      number: 1
+      failoverQuorum: true
+  backup:
+    volumeSnapshot:
+      className: longhorn
+  monitoring:
+    enablePodMonitor: true
