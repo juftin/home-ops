@@ -49,6 +49,20 @@ tasks:
       - talosctl config info
       - test -f {{.TALOSCONFIG}}
       - which talhelper talosctl yq
+  etcd-snapshot:
+    desc: Snapshot etcd from a control-plane node [NODE_IP=192.168.1.55] [SNAPSHOT_DIR=<repo>/etcd-snapshots] [RETENTION_DAYS=14]
+    vars:
+      NODE_IP: '{{.NODE_IP | default "192.168.1.55"}}'
+      SNAPSHOT_DIR: '{{.SNAPSHOT_DIR | default (printf "%s/etcd-snapshots" .ROOT_DIR)}}'
+      RETENTION_DAYS: '{{.RETENTION_DAYS | default "14"}}'
+    cmds:
+      - mkdir -p {{.SNAPSHOT_DIR}}
+      - talosctl --nodes {{.NODE_IP}} etcd snapshot {{.SNAPSHOT_DIR}}/db-$(date +%Y%m%d-%H%M%S).snapshot
+      - find {{.SNAPSHOT_DIR}} -maxdepth 1 -name 'db-*.snapshot' -mtime +{{.RETENTION_DAYS}} -delete
+    preconditions:
+      - talosctl config info
+      - test -f {{.TALOSCONFIG}}
+      - which talosctl
   reset:
     desc: Resets nodes back to maintenance mode
     dir: '{{.TALOS_DIR}}'

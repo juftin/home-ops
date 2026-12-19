@@ -180,6 +180,22 @@ ______________________________________________________________________
 
 ## Disaster Recovery
 
+### etcd snapshots
+
+An etcd snapshot captures the full control-plane state (including `Secret` contents) at a point in time and is the recovery point when quorum is lost or the API state is corrupted. It does **not** contain PVC data — that stays with the Longhorn tiers above. Treat snapshot files as secret-equivalent: they live in the gitignored `etcd-snapshots/` directory, are never committed, and should be copied off the operator host (for example to the NAS under the operator's own credentials).
+
+- **Take one:** `task talos:etcd-snapshot` runs `talosctl etcd snapshot` against any healthy control-plane node (default `192.168.1.55`; override with `NODE_IP=…`), writes a timestamped `db-*.snapshot` to `SNAPSHOT_DIR` (default `<repo>/etcd-snapshots`), and prunes snapshots older than `RETENTION_DAYS` (default 14).
+
+- **Schedule it on the operator host, not in-cluster:** `talosconfig` is cluster-admin-equivalent, so do not store it in a cluster `Secret` for a `CronJob`. A host cron entry such as the following is sufficient:
+
+  ```cron
+  0 4 * * * cd /path/to/home-ops && mise exec -- task talos:etcd-snapshot
+  ```
+
+- **Restore:** deploy the control-plane machines, confirm the `etcd` service is in `Preparing` state on the target node (`talosctl -n <IP> service etcd`), then run `talosctl -n <IP> bootstrap --recover-from=<snapshot-file>`. The remaining control planes join once the endpoint is up; regenerate `kubeconfig` (see step 2 below) and let ArgoCD reconcile forward from Git. If `etcd snapshot` itself fails because etcd is unhealthy, copy the raw database with `talosctl -n <IP> cp /var/lib/etcd/member/snap/db .` and add `--recover-skip-hash-check` to the bootstrap command.
+
+- Restoring reverts API objects to snapshot time; Git/ArgoCD convergence and the Longhorn data tiers are unaffected. A full DR drill (`task bootstrap:talos` → `task bootstrap:apps`) is destructive and runs only in an explicitly approved maintenance window (HA plan Phase 4 gate) — it is not part of routine snapshots.
+
 Because all cluster state is declared in Git and external secrets live in 1Password, recovery from a total node failure follows the standard bootstrap path:
 
 1. **Prerequisites**: Ensure you have `age.key` (from 1Password) and a fresh checkout of `juftin/home-ops`.
