@@ -15,6 +15,7 @@ Documentation for [juftin/home-ops](https://github.com/juftin/home-ops) — a Gi
 - **[App Access](APP-ACCESS.md)** — Public, internal LAN, Pomerium OAuth, and Tailscale routing patterns
 - **[Secrets Management](SECRETS.md)** — 1Password + External Secrets Operator, SOPS + age, and local secret workflows
 - **[Storage, Backups & DR](STORAGE-AND-BACKUPS.md)** — `local-path-provisioner`, `snapshot-controller`, VolSync, and disaster recovery
+- **[Cluster HA & Redundancy Plan](CLUSTER-HA-PLAN.md)** — Phased rollout for replicated storage, workload HA, and disaster recovery
 - **[Observability](OBSERVABILITY.md)** — Prometheus, Alertmanager (Slack), Grafana, Loki, Alloy, and Radar
 - **[Authentication](GOOGLE-OAUTH-SETUP.md)** — Pomerium Google SSO (`Admins`/`Users`), onboarding checklists, and troubleshooting
 
@@ -23,7 +24,7 @@ Documentation for [juftin/home-ops](https://github.com/juftin/home-ops) — a Gi
 ```mermaid
 graph TD
     Root["Application: home-ops-root"] --> AppSet["ApplicationSet: home-ops"]
-    AppSet --> W0["Wave 0: kube-system<br/>cilium, coredns, storage, reloader"]
+    AppSet --> W0["Wave 0: kube-system & longhorn-system<br/>cilium, coredns, longhorn, storage, reloader"]
     W0 --> W1["Wave 1: cert-manager & external-secrets<br/>TLS issuers, 1Password ClusterSecretStore"]
     W1 --> W2["Wave 2: network & tailscale<br/>envoy-gateway, pomerium, cloudflared, DNS, tailscale"]
     W2 --> W3["Wave 3: apps/*<br/>one namespace per application"]

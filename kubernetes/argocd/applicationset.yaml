@@ -12,6 +12,8 @@ spec:
               elements:
                 - folder: kube-system
                   wave: '0'
+                - folder: longhorn-system
+                  wave: '0'
                 - folder: cert-manager
                   wave: '1'
                 - folder: external-secrets
@@ -28,7 +30,7 @@ spec:
                   wave: '4'
           - git:
               repoURL: https://github.com/juftin/home-ops.git
-              revision: refs/heads/main
+              revision: refs/heads/home-ops-ha-phase0
               directories:
                 - path: 'kubernetes/workloads/{{ .folder }}/*'
   template:
@@ -39,10 +41,10 @@ spec:
       annotations:
         argocd.argoproj.io/sync-wave: '{{ .wave }}'
     spec:
-      project: '{{ if eq .folder "kube-system" }}kube-system{{ else }}home-ops{{ end }}'
+      project: '{{ if or (eq .folder "kube-system") (eq .folder "longhorn-system") }}{{ .folder }}{{ else }}home-ops{{ end }}'
       source:
         repoURL: https://github.com/juftin/home-ops.git
-        targetRevision: refs/heads/main
+        targetRevision: refs/heads/home-ops-ha-phase0
         path: '{{ .path.path }}'
         plugin:
           name: kustomize-substitute-secret-domain
@@ -77,6 +79,15 @@ spec:
           kind: PersistentVolumeClaim
           jsonPointers:
             - /spec/volumeName
+        # Longhorn manager injects its conversion webhook (caBundle) and a
+        # longhorn-manager label into its CRDs at startup; that mutation is expected.
+        - group: apiextensions.k8s.io
+          kind: CustomResourceDefinition
+          jqPathExpressions:
+            - .spec.conversion
+            - .spec.preserveUnknownFields
+          jsonPointers:
+            - /metadata/labels/longhorn-manager
       syncPolicy:
         automated:
           prune: true
