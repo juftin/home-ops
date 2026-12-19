@@ -26,9 +26,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: tailscale
-            tailscale.com/parent-resource: t3code-tailscale
-            tailscale.com/parent-resource-ns: t3code
-            tailscale.com/parent-resource-type: ingress
+            tailscale.com/parent-resource: ingress-proxies
+            tailscale.com/parent-resource-type: proxygroup
       toPorts:
         - ports:
             - port: "3773"
