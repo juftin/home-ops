@@ -6,8 +6,7 @@ blueprints:
     - authentik-blueprints
 server:
   automountServiceAccountToken: false
-  # TEMP Phase 3 migration pause — restored in the switch commit.
-  replicas: 0
+  replicas: 2
   priorityClassName: system-cluster-critical
   topologySpreadConstraints:
     - maxSkew: 1
@@ -37,8 +36,6 @@ server:
       mountPath: /web/dist/assets/home-ops
       readOnly: true
 worker:
-  # TEMP Phase 3 migration pause — restored in the switch commit.
-  replicas: 0
   automountServiceAccountToken: false
   deploymentAnnotations:
     reloader.stakater.com/auto: "true"
@@ -47,8 +44,7 @@ worker:
 serviceAccount:
   create: false
 postgresql:
-  # TEMP Phase 3 migration pause — restored in the switch commit.
-  enabled: false
+  enabled: true
   auth:
     username: postgres
     existingSecret: authentik-db
@@ -56,6 +52,7 @@ postgresql:
     networkPolicy:
       enabled: false
     persistence:
+      existingClaim: data-authentik-postgresql-longhorn
       size: 8Gi
     extraEnvVars:
       - name: POSTGRES_DB
