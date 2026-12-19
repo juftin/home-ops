@@ -39,4 +39,4 @@ spec:
             severity: warning
           annotations:
             summary: "etcd DB size too large on {{ $labels.instance }}"
-            description: "etcd MVCC DB on {{ $labels.instance }} exceeds 8GiB ({{ $value | humanizeBinary }})."
+            description: "etcd MVCC DB on {{ $labels.instance }} exceeds 8GiB ({{ $value }} bytes)."
