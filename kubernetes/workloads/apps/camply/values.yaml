@@ -45,15 +45,18 @@ beat:
       memory: 256Mi
     limits:
       memory: 1Gi
+# NOTE (Phase 1 sequencing): -longhorn claims are pre-provisioned in pvc.yaml but the
+# switch is held here until PostgreSQL dump / Valkey / Prometheus data copy completes.
+# Re-point these three existingClaim values at the -longhorn claims only after data parity.
 postgresql:
   persistence:
-    existingClaim: camply-db-data-longhorn
+    existingClaim: camply-db-data
 valkey:
   persistence:
-    existingClaim: camply-valkey-data-longhorn
+    existingClaim: camply-valkey-data
 prometheus:
   persistence:
-    existingClaim: camply-prometheus-data-longhorn
+    existingClaim: camply-prometheus-data
 route:
   enabled: true
   hostnames:
