@@ -54,14 +54,22 @@ reconciliation and the phase's checks before advancing.
    routes before switching Cloudflare, use an authorized LAN client with a temporary resolver
    override for the protected hostnames pointing to the Envoy external listener. Leave the
    Authentik and Google login hostnames on normal DNS. Check the routes and access matrix.
+
 2. **Cutover** (`authentik-cutover`) changes the Cloudflare Tunnel entries for the eight protected
    hosts to use its existing Envoy wildcard rule. Verify the same matrix through ordinary public
    DNS. Pomerium and both sets of backend allowances stay in place for rollback.
+
 3. **Retirement** (`authentik-retire-pomerium`) removes Pomerium and its access to the backends
    after the cutover is accepted. Argo CD retains the annotated `pomerium` namespace and
    `pomerium-data` claim.
    Record a recoverable backup before retirement and retain the old Google OAuth client
    and PVC through the rollback window. Back up Authentik's database and retain its signing secret.
+
+   The HA Phase 4 retirement PR recreates this step on current `main` as a retention-only
+   `pomerium` Application (namespace plus both data claims, `Prune=false`): workload, Ingresses,
+   proxy Service, the `oauth` tunnel rule, and backend `CiliumNetworkPolicy` allows are removed.
+   Do not merge it until the cutover above is accepted, an Authentik database backup is recorded,
+   and the access matrix passes — reverting it restores Pomerium against the retained claims.
 
 | Access or behavior                     | Expected result                                                                                |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
