@@ -85,6 +85,7 @@ spec:
           kind: CustomResourceDefinition
           jqPathExpressions:
             - .spec.conversion
+            - .spec.preserveUnknownFields
           jsonPointers:
             - /metadata/labels/longhorn-manager
       syncPolicy:
