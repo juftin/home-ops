@@ -114,5 +114,3 @@ spec:
         - ports:
             - port: "9280"
               protocol: TCP
----
-
