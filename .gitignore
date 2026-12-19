@@ -32,3 +32,4 @@ Thumbs.db
 /.cache/
 
 /worktrees/
+/etcd-snapshots/
