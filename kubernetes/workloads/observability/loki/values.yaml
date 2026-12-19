@@ -20,7 +20,7 @@ loki:
     delete_request_store: filesystem
     retention_enabled: true
 singleBinary:
-  replicas: 1
+  replicas: 0 # TEMP Phase 3 migration pause
   persistence:
     enabled: true
     size: 10Gi
