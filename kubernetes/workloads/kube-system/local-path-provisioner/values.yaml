@@ -1,5 +1,5 @@
 storageClass:
-  defaultClass: true
+  defaultClass: false
   name: node-local
 nodePathMap:
   - node: DEFAULT_PATH_FOR_NON_LISTED_NODES

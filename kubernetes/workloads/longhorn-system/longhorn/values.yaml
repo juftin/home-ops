@@ -7,8 +7,11 @@ defaultSettings:
   replicaSoftAntiAffinity: false
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
 persistence:
-  defaultClass: false
+  defaultClass: true
   defaultClassReplicaCount: 3
+defaultBackupStore:
+  backupTarget: s3://longhorn-backups@us-east-1/
+  backupTargetCredentialSecret: longhorn-backupstore-credentials
 longhornUI:
   replicas: 2
 metrics:

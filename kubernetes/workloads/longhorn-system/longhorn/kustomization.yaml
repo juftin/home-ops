@@ -4,6 +4,7 @@ resources:
   - ./namespace.yaml
   - ./recurringjobs.yaml
   - ./snapshotclass.yaml
+  - ./longhorn-backup-sc.yaml
 helmCharts:
   - name: longhorn
     repo: https://charts.longhorn.io
