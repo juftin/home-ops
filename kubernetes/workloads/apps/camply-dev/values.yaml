@@ -44,6 +44,7 @@ postgresql:
       argocd.argoproj.io/sync-options: Prune=false,Delete=false
 valkey:
   enabled: false # TEMP Phase 3 migration pause
+  url: redis://camply-dev-valkey:6379 # TEMP schema placeholder while disabled
   persistence:
     storageClass: node-local
     size: 1Gi
