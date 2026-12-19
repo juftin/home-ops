@@ -1,6 +1,6 @@
 controllers:
   app:
-    replicas:  0  # TEMP Phase 3 migration pause
+    replicas: 1
     strategy: Recreate
     pod:
       securityContext:
@@ -61,7 +61,7 @@ controllers:
           limits:
             memory: 1Gi
   db:
-    replicas:  0  # TEMP Phase 3 migration pause
+    replicas: 1
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
@@ -151,17 +151,13 @@ service:
         port: 5432
 persistence:
   data:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 1Gi
+    existingClaim: agentsview-data-longhorn
     advancedMounts:
       app:
         app:
           - path: /data
   db-data:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 10Gi
+    existingClaim: agentsview-db-data-longhorn
     advancedMounts:
       db:
         app:
