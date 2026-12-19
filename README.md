@@ -37,7 +37,7 @@ The cluster runs on bare metal with [Talos Linux](https://www.talos.dev/) manage
 - **Authentik preflight** provisions the replacement identity service alongside Pomerium. See the [staged rollout](docs/AUTHENTIK-MIGRATION.md).
 - **Storage & Data Protection**: [Longhorn](https://longhorn.io/) provides cross-node replicated block storage and recurring snapshots, [local-path-provisioner](https://github.com/rancher/local-path-provisioner) provisions node-local NVMe PersistentVolumes, [snapshot-controller](https://github.com/kubernetes-csi/external-snapshotter) provides CSI `VolumeSnapshot` support, and [VolSync](https://volsync.readthedocs.io/) handles asynchronous PVC backups.
 - **Observability**: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) runs Prometheus (30-day retention), Alertmanager (Slack notifications), and Grafana. [Loki](https://grafana.com/oss/loki/) stores pod logs for 7 days shipped by [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/), [metrics-server](https://github.com/kubernetes-sigs/metrics-server) supplies resource metrics, and [Radar](https://github.com/skyhook-io/radar) provides cluster topology, Hubble traffic, and MCP diagnostics.
-- **Automation & Operations**: [ArgoCD](https://argo-cd.readthedocs.io/) continuously reconciles cluster state from Git with GitHub push webhooks (see [webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md)), [Reloader](https://github.com/stakater/Reloader) restarts workloads on ConfigMap/Secret changes, and [Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh) distributes shared coding-agent CLIs across agent namespaces.
+- **Automation & Operations**: [ArgoCD](https://argo-cd.readthedocs.io/) continuously reconciles cluster state from Git with GitHub push webhooks (see [webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md)), [Reloader](https://github.com/stakater/Reloader) restarts workloads on ConfigMap/Secret changes, [Spegel](https://spegel.dev/) provides a peer-to-peer cluster-local registry mirror so image pulls survive upstream registry outages, and [Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh) distributes shared coding-agent CLIs across agent namespaces.
 
 ### GitOps
 
@@ -70,7 +70,7 @@ The `ApplicationSet` assigns sync waves by folder so foundational networking, ce
 graph TD
     Root["Application: home-ops-root"] --> AppSet["ApplicationSet: home-ops"]
     AppSet --> W0["Wave 0: kube-system & longhorn-system<br/>cilium, coredns, longhorn, storage, reloader"]
-    W0 --> W1["Wave 1: cert-manager & external-secrets<br/>TLS issuers, 1Password ClusterSecretStore"]
+    W0 --> W1["Wave 1: cert-manager, external-secrets & spegel<br/>TLS issuers, 1Password ClusterSecretStore, registry mirror"]
     W1 --> W2["Wave 2: network & tailscale<br/>envoy-gateway, pomerium, cloudflared, DNS, tailscale"]
     W2 --> W3["Wave 3: apps/*<br/>one namespace per application"]
     W3 --> W4["Wave 4: observability<br/>prometheus, alertmanager, grafana, loki, alloy"]

@@ -1,0 +1,22 @@
+serviceMonitor:
+  enabled: true
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+spegel:
+  # Talos reads containerd registry host configuration from this path
+  # (not the containerd default /etc/containerd/certs.d); see the
+  # Spegel Talos compatibility notes.
+  containerdRegistryConfigPath: /etc/cri/conf.d/hosts
+  debugWebEnabled: false
+  mirroredRegistries:
+    - https://docker.io
+    - https://ghcr.io
+    - https://quay.io
+    - https://registry.k8s.io
+    - https://gcr.io
+    - https://mirror.gcr.io

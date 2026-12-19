@@ -18,6 +18,8 @@ spec:
                   wave: '1'
                 - folder: external-secrets
                   wave: '1'
+                - folder: spegel
+                  wave: '1'
                 - folder: network
                   wave: '2'
                 - folder: tailscale
