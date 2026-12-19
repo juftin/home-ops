@@ -11,3 +11,6 @@ helmCharts:
 resources:
   - ./externalsecret.yaml
   - ./clusterexternalsecret.yaml
+  - ./pdb.yaml
+patchesStrategicMerge:
+  - ./ha-patch.yaml

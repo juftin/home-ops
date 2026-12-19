@@ -8,6 +8,17 @@ service:
   name: kube-dns
   clusterIP: "10.43.0.10"
 replicaCount: 2
+podDisruptionBudget:
+  minAvailable: 1
+priorityClassName: system-cluster-critical
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: coredns
+        app.kubernetes.io/instance: coredns
 servers:
   - zones:
       - zone: .

@@ -1,0 +1,19 @@
+# Tailscale operator chart hardcodes replicas: 1; patch to 2 + spread/priority (Phase 2 HA).
+# The operator uses leader election, so a second replica is a hot standby.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: operator
+  namespace: tailscale
+spec:
+  replicas: 2
+  template:
+    spec:
+      priorityClassName: system-cluster-critical
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: operator

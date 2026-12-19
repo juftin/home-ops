@@ -5,6 +5,15 @@
 {{- $argocdRBACAdmins := env "ARGOCD_RBAC_ADMINS" | default "" }}
 crds:
   install: true
+redis-ha:
+  enabled: true
+applicationSet:
+  replicas: 2
+  pdb:
+    enabled: true
+    minAvailable: 1
+global:
+  priorityClassName: system-cluster-critical
 extraObjects:
   - apiVersion: argoproj.io/v1alpha1
     kind: Application
@@ -146,6 +155,13 @@ configs:
       g, radar, role:radar
     scopes: '[groups, email]'
 repoServer:
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 3
+  pdb:
+    enabled: true
+    minAvailable: 1
   initContainers:
     - name: install-sops
       image: ghcr.io/getsops/sops:v3.9.4
@@ -210,11 +226,19 @@ repoServer:
           name: sops-age
           readOnly: true
 server:
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 3
+  pdb:
+    enabled: true
+    minAvailable: 1
   httproute:
     enabled: false
   extraArgs:
     - --insecure
 controller:
+  replicas: 1
   metrics:
     enabled: true
 {{- else }}

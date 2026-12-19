@@ -1,0 +1,18 @@
+# App-template chart has no PDB/spread/priority values; patch the deployment (Phase 2 HA).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflare-tunnel
+  namespace: network
+spec:
+  template:
+    spec:
+      priorityClassName: system-cluster-critical
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudflare-tunnel
+              app.kubernetes.io/instance: cloudflare-tunnel
