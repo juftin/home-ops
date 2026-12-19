@@ -59,11 +59,6 @@ configMaps:
     data:
       config.yaml: |-
         ingress:
-          - hostname: "oauth.${SECRET_DOMAIN}"
-            originRequest:
-              http2Origin: true
-              originServerName: oauth.${SECRET_DOMAIN}
-            service: https://pomerium-proxy.pomerium.svc.cluster.local:443
           - hostname: "camply.rocks"
             service: https://envoy-external.network.svc.cluster.local:443
             originRequest:

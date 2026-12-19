@@ -1,7 +1,7 @@
-# Radar with scoped operational writes behind Pomerium admin SSO (direct and via Workspace).
+# Radar with scoped operational writes behind Authentik admin SSO (direct and via Workspace).
 # No cluster-admin, no impersonation, no arbitrary Secret reads/writes, no RBAC/node/CRD writes.
-# Ingress is defined in kubernetes/workloads/network/pomerium/ingresses.yaml.
-# Pomerium preserves the original Host header; Workspace proxies from its own origin.
+# Ingress is defined in kubernetes/workloads/auth/authentik/protected-httproute.yaml.
+# The embedded proxy preserves the original Host header; Workspace proxies from its own origin.
 allowedHosts:
   - radar.${SECRET_DOMAIN}
   - workspace.${SECRET_DOMAIN}

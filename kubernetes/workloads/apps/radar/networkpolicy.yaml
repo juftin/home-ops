@@ -11,10 +11,6 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: pomerium
-            app.kubernetes.io/name: pomerium
-            app.kubernetes.io/component: proxy
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: authentik
             app.kubernetes.io/name: authentik
             app.kubernetes.io/component: server
