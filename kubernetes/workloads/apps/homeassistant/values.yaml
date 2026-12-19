@@ -1,6 +1,6 @@
 controllers:
   homeassistant:
-    replicas: 0 # TEMP Phase 3 migration pause
+    replicas: 1
     strategy: Recreate
     initContainers:
       seed-config:
@@ -51,9 +51,7 @@ service:
         port: *port
 persistence:
   config:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 20Gi
+    existingClaim: homeassistant-longhorn
     globalMounts:
       - path: /config
   configuration:

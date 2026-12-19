@@ -1,6 +1,6 @@
 controllers:
   ntfy:
-    replicas: 0 # TEMP Phase 3 migration pause
+    replicas: 1
     # SQLite message cache on a ReadWriteOnce volume; never run two pods at once.
     strategy: Recreate
     annotations:
@@ -82,9 +82,7 @@ serviceMonitor:
       - port: metrics
 persistence:
   data:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 5Gi
+    existingClaim: ntfy-longhorn
     globalMounts:
       - path: /var/lib/ntfy
   tmp:
