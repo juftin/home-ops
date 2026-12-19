@@ -134,6 +134,26 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    # CNPG operator (instance manager status/metrics/control channel).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cnpg-system
+            app.kubernetes.io/name: cloudnative-pg
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+            - port: "5432"
+              protocol: TCP
+    # Prometheus scraping (PodMonitor in cluster spec).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9327"
+              protocol: TCP
   egress:
     # Sync replication between CNPG instances.
     - toEndpoints:
