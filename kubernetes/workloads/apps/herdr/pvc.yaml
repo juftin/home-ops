@@ -3,13 +3,15 @@ kind: PersistentVolumeClaim
 metadata:
   name: herdr-home-longhorn
   namespace: herdr
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: longhorn
   resources:
     requests:
-      storage: 5Gi
+      storage: 10Gi
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
