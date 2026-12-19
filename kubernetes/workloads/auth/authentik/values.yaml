@@ -52,6 +52,7 @@ postgresql:
     networkPolicy:
       enabled: false
     persistence:
+      existingClaim: data-authentik-postgresql-longhorn
       size: 8Gi
     extraEnvVars:
       - name: POSTGRES_DB
