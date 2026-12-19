@@ -1,6 +1,5 @@
 controllers:
   t3code:
-    replicas: 0 # TEMP Phase 3 migration pause
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
@@ -154,9 +153,7 @@ persistence:
     globalMounts:
       - path: /tmp
   home:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 10Gi
+    existingClaim: t3code-home-longhorn
     advancedMounts:
       t3code:
         app:
@@ -167,9 +164,7 @@ persistence:
           - path: /sources
             readOnly: true
   workspace:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 20Gi
+    existingClaim: t3code-workspace-longhorn
     advancedMounts:
       t3code:
         app:
@@ -177,9 +172,7 @@ persistence:
         install-agents:
           - path: /workspace
   agentsview-data:
-    storageClass: node-local
-    accessMode: ReadWriteOnce
-    size: 2Gi
+    existingClaim: t3code-agentsview-data-longhorn
     advancedMounts:
       t3code:
         agentsview-config:
