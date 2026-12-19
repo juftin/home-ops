@@ -1,6 +1,6 @@
 controllers:
   app:
-    replicas: 1
+    replicas:  0  # TEMP Phase 3 migration pause
     strategy: Recreate
     pod:
       securityContext:
@@ -61,7 +61,7 @@ controllers:
           limits:
             memory: 1Gi
   db:
-    replicas: 1
+    replicas:  0  # TEMP Phase 3 migration pause
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
