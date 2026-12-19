@@ -4,6 +4,8 @@ image:
 frontend:
   replicas: 0 # TEMP Phase 3 migration pause
 database:
+  # TEMP Phase 3 migration pause: schema requires a host when postgresql is disabled
+  host: camply-dev-postgresql
   existingSecret: camply-dev
 env:
   CAMPLY_AUTH_MODE: session
