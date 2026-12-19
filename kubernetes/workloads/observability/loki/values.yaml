@@ -24,7 +24,7 @@ singleBinary:
   persistence:
     enabled: true
     size: 10Gi
-    storageClass: node-local
+    storageClass: longhorn-backup
 backend:
   replicas: 0
 read:
