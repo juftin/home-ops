@@ -72,5 +72,8 @@ alertmanager:
             text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
 nodeExporter:
   enabled: true
+prometheus-node-exporter:
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
 kubeStateMetrics:
   enabled: true

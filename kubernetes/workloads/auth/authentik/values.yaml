@@ -9,6 +9,8 @@ server:
   replicas: 2
   deploymentAnnotations:
     reloader.stakater.com/auto: "true"
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
   volumes:
     - name: sign-in-template
       configMap:
@@ -27,6 +29,8 @@ worker:
   automountServiceAccountToken: false
   deploymentAnnotations:
     reloader.stakater.com/auto: "true"
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
 serviceAccount:
   create: false
 postgresql:
