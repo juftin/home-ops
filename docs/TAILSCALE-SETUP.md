@@ -6,8 +6,10 @@ collector database (while `rex` runs its own embedded Tailscale node). Install T
 client device and join the same tailnet so browser, native, and CLI clients can connect directly
 without a Pomerium OAuth redirect. Public hostnames retain Pomerium Google SSO where configured.
 
-The Kubernetes operator runs in `tailscale` and creates userspace proxies for Tailscale-annotated
-Ingress and Service resources. It manages HTTPS certificates and WebSocket proxying. Funnel and
+The Kubernetes operator runs in `tailscale` and manages HTTPS certificates and WebSocket proxying.
+HTTP Ingresses use the shared `ingress-proxies` ProxyGroup. Its two userspace proxies run on separate
+nodes, and a disruption budget keeps one available during voluntary evictions. Additional HTTPS
+Ingresses can reference the same group without creating more proxy pods. Funnel and
 Kubernetes API access are disabled. See the official
 [operator installation](https://tailscale.com/docs/kubernetes-operator/install-operator) and
 [Ingress documentation](https://tailscale.com/docs/kubernetes-operator/ingress).
@@ -33,6 +35,13 @@ and protocol, including future devices and services. Operator-managed proxies us
       "tag:k8s-operator"
     ]
   },
+  "autoApprovers": {
+    "services": {
+      "tag:k8s": [
+        "tag:k8s"
+      ]
+    }
+  },
   "grants": [
     {
       "src": [
@@ -48,6 +57,16 @@ and protocol, including future devices and services. Operator-managed proxies us
   ]
 }
 ```
+
+The service auto-approver lets the tagged proxies advertise operator-managed Tailscale Services.
+Each HTTPS Ingress has its own named Service on the tailnet. Tailnet grants can target an individual
+Service (for example, `svc:t3code`) or a shared Service tag.
+
+Before migrating existing hostnames, verify a test Ingress on the group from a tailnet client.
+The operator retires the standalone device and publishes the hostname as a Tailscale Service,
+so allow for a brief interruption while DNS and HTTPS converge. Verify the production hostnames
+and native clients after the cutover. For rollback, revert the Ingress annotations together with the
+matching Cilium policy changes to restore standalone proxies.
 
 Create an OAuth client under **Trust credentials** with the `tag:k8s-operator` tag and write
 permissions for **General / Services**, **Devices / Core**, and **Keys / Auth Keys**. Store its

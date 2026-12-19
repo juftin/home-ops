@@ -66,6 +66,8 @@ ingress:
   tailscale:
     suffix: tailscale
     className: tailscale
+    annotations:
+      tailscale.com/proxy-group: ingress-proxies
     defaultBackend:
       service:
         name: my-app
@@ -75,7 +77,10 @@ ingress:
       - hosts: [my-app]
 ```
 
-This creates `https://my-app.<tailnet-DNS-suffix>`. Keep both a Pomerium `Ingress` and Tailscale
+This creates `https://my-app.<tailnet-DNS-suffix>` on the two shared ingress proxies. If the app
+enforces a `CiliumNetworkPolicy`, allow its backend port from pods in `tailscale` labeled
+`tailscale.com/parent-resource: ingress-proxies` and `tailscale.com/parent-resource-type: proxygroup`.
+Keep both a Pomerium `Ingress` and Tailscale
 `ingress` for SSO plus private access; use only `ingress` for Tailscale-only access. Tailscale
 bypasses Pomerium SSO, so retain application authentication where needed. See
 [Tailscale setup](TAILSCALE-SETUP.md) for operator and hostname prerequisites.
