@@ -2,9 +2,9 @@
 FROM docker.io/library/debian:bookworm
 
 # renovate: datasource=github-releases depName=pingdotgg/t3code
-ARG T3CODE_VERSION=0.1.11
-ARG T3CODE_X64_SHA256=2b691c07f5bcb5adea4a863d5324aae7db21bd6d82280cec7787836dcaa013e1
-ARG T3CODE_ARM64_SHA256=7d90a5af032fe0988a616403e0f51a6cb68eff7ed7a84bc40999cc3997dffd71
+ARG T3CODE_VERSION=0.1.17
+ARG T3CODE_X64_SHA256=bf4f5fb427ccc44d980f67884252febc8f34f5902ac07734c1cac2b2b33f332e
+ARG T3CODE_ARM64_SHA256=16e3f22dcad0a3263d8c8908961ab085a7ccdfcbc69abd9400f262a7def0f931
 
 # System libraries and fonts required by T3 Code's headless Chromium preview browser
 # (matches `t3 browser setup`).
