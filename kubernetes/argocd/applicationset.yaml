@@ -79,6 +79,14 @@ spec:
           kind: PersistentVolumeClaim
           jsonPointers:
             - /spec/volumeName
+        # Longhorn manager injects its conversion webhook (caBundle) and a
+        # longhorn-manager label into its CRDs at startup; that mutation is expected.
+        - group: apiextensions.k8s.io
+          kind: CustomResourceDefinition
+          jqPathExpressions:
+            - .spec.conversion
+          jsonPointers:
+            - /metadata/labels/longhorn-manager
       syncPolicy:
         automated:
           prune: true
