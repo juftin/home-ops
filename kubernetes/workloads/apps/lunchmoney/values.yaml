@@ -291,14 +291,12 @@ service:
 persistence:
   db-data:
     existingClaim: lunchmoney-db-data-longhorn
-    accessMode: ReadWriteOnce
     advancedMounts:
       db:
         app:
           - path: /var/lib/postgresql/data
   valkey-data:
     existingClaim: lunchmoney-valkey-data-longhorn
-    accessMode: ReadWriteOnce
     advancedMounts:
       valkey:
         app:
