@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/library/debian:bookworm
+FROM docker.io/library/debian:trixie
 
 # renovate: datasource=github-releases depName=pingdotgg/t3code
 ARG T3CODE_VERSION=0.1.17
