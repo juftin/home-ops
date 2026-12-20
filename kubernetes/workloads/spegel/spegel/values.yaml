@@ -20,3 +20,7 @@ spegel:
     - https://registry.k8s.io
     - https://gcr.io
     - https://mirror.gcr.io
+  # Mutable latest tags must resolve against the upstream registry; Spegel otherwise
+  # keeps resolving them to the first digest cached anywhere in the cluster.
+  registryFilters:
+    - ".*:latest$"
