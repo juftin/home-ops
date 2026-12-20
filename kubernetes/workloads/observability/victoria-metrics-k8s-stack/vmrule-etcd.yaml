@@ -1,9 +1,8 @@
-apiVersion: monitoring.coreos.com/v1
-kind: PrometheusRule
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
 metadata:
   name: etcd
-  labels:
-    release: kube-prometheus-stack
+  namespace: observability
 spec:
   groups:
     - name: etcd

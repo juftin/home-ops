@@ -1,0 +1,12 @@
+remoteWrite:
+  - url: http://victoria-logs-single-server.observability.svc.cluster.local:9428
+    maxDiskUsagePerURL: 1GB
+extraArgs:
+  envflag.enable: true
+  envflag.prefix: VL_
+  loggerFormat: json
+  tmpDataPath: /var/lib/vlagent
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule

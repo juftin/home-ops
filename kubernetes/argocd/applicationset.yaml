@@ -61,24 +61,6 @@ spec:
           jqPathExpressions:
             # Charts omit the default catch-all match; keep it out of comparisons.
             - '.spec.rules[] | select(.matches == [{"path":{"type":"PathPrefix","value":"/"}}]) | .matches'
-        - group: apps
-          kind: StatefulSet
-          name: loki
-          namespace: observability
-          jqPathExpressions:
-            - .spec.template.spec.containers[].livenessProbe.httpGet.scheme
-            - .spec.template.spec.containers[].terminationMessagePath
-            - .spec.template.spec.containers[].terminationMessagePolicy
-            - .spec.template.spec.containers[].resources
-            - .spec.template.spec.dnsPolicy
-            - .spec.template.spec.restartPolicy
-            - .spec.template.spec.schedulerName
-            - .spec.template.spec.serviceAccount
-            - .spec.template.spec.volumes[].configMap.defaultMode
-            - .spec.updateStrategy.type
-            - .spec.updateStrategy.rollingUpdate.maxUnavailable
-            - .spec.volumeClaimTemplates[].spec.volumeMode
-            - .spec.volumeClaimTemplates[].status
         - group: ""
           kind: PersistentVolumeClaim
           jsonPointers:

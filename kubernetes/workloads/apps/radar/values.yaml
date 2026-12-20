@@ -70,9 +70,9 @@ mcp:
   enabled: true
 usageReporting:
   enabled: false
-# Workload CPU/memory charts, rightsizing, and node/HPA charts come from the cluster's Prometheus.
+# Workload CPU/memory charts, rightsizing, and node/HPA charts come from the cluster's VictoriaMetrics (Prometheus-compatible).
 traffic:
-  prometheusUrl: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+  prometheusUrl: http://vmsingle-victoria-metrics-k8s-stack.observability.svc.cluster.local:8428
   prometheusSingleCluster: true
 # Keep the event timeline across pod restarts (default is in-memory).
 timeline:

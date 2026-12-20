@@ -35,7 +35,7 @@ The cluster runs on bare metal with [Talos Linux](https://www.talos.dev/) manage
 - **Networking**: [Cilium](https://github.com/cilium/cilium) provides eBPF networking, Hubble observability, and `CiliumNetworkPolicy` workload isolation. [Envoy Gateway](https://github.com/envoyproxy/gateway) implements the Kubernetes Gateway API for public (`envoy-external`) and internal (`envoy-internal`) HTTP routing. [cloudflared](https://github.com/cloudflare/cloudflared) exposes public routes through a Cloudflare Tunnel, [ExternalDNS](https://github.com/kubernetes-sigs/external-dns) manages public Cloudflare DNS, [k8s-gateway](https://github.com/k8s-gateway/k8s-gateway) resolves internal LAN routes, and [Tailscale](https://tailscale.com/) provides private tailnet HTTPS access (see [Tailscale setup](docs/TAILSCALE-SETUP.md)).
 - **Identity & Security**: [Authentik](https://goauthentik.io/) fronts protected endpoints with Google SSO and admin/user authorization policies (see [Authentik migration](docs/AUTHENTIK-MIGRATION.md)); Pomerium is retired with its claims retained for rollback. [cert-manager](https://github.com/cert-manager/cert-manager) issues TLS certificates. [External Secrets Operator](https://github.com/external-secrets/external-secrets) syncs app secrets from [1Password](https://1password.com/), while [SOPS](https://github.com/getsops/sops) with [age](https://github.com/FiloSottile/age) encrypts cluster bootstrap and shared secrets committed to Git.
 - **Storage & Data Protection**: [Longhorn](https://longhorn.io/) provides cross-node replicated block storage and recurring snapshots, [local-path-provisioner](https://github.com/rancher/local-path-provisioner) provisions node-local NVMe PersistentVolumes, [snapshot-controller](https://github.com/kubernetes-csi/external-snapshotter) provides CSI `VolumeSnapshot` support, and [VolSync](https://volsync.readthedocs.io/) handles asynchronous PVC backups.
-- **Observability**: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) runs Prometheus (30-day retention), Alertmanager (Slack notifications), and Grafana. [Loki](https://grafana.com/oss/loki/) stores pod logs for 7 days shipped by [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/), [metrics-server](https://github.com/kubernetes-sigs/metrics-server) supplies resource metrics, and [Radar](https://github.com/skyhook-io/radar) provides cluster topology, Hubble traffic, and MCP diagnostics.
+- **Observability**: [victoria-metrics-k8s-stack](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack) runs VMSingle (90-day retention, `50Gi`), VMAgent, VMAlert, Alertmanager (Slack notifications), and Grafana. [victoria-logs-single](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-logs-single) stores pod logs for 30 days (`20Gi`) shipped by [victoria-logs-collector](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-logs-collector) (`vlagent`, `1GB` buffer cap), [prometheus-operator-crds](https://github.com/prometheus-community/helm-charts/tree/main/charts/prometheus-operator-crds) owns `monitoring.coreos.com/v1` CRDs, [metrics-server](https://github.com/kubernetes-sigs/metrics-server) supplies resource metrics, and [Radar](https://github.com/skyhook-io/radar) provides cluster topology, Hubble traffic, and MCP diagnostics.
 - **Automation & Operations**: [ArgoCD](https://argo-cd.readthedocs.io/) continuously reconciles cluster state from Git with GitHub push webhooks (see [webhook setup](docs/ARGOCD-WEBHOOK-SETUP.md)), [Reloader](https://github.com/stakater/Reloader) restarts workloads on ConfigMap/Secret changes, [Spegel](https://spegel.dev/) provides a peer-to-peer cluster-local registry mirror so image pulls survive upstream registry outages, and [Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh) distributes shared coding-agent CLIs across agent namespaces.
 
 ### GitOps
@@ -72,7 +72,7 @@ graph TD
     W0 --> W1["Wave 1: cert-manager, external-secrets & spegel<br/>TLS issuers, 1Password ClusterSecretStore, registry mirror"]
     W1 --> W2["Wave 2: network & tailscale<br/>envoy-gateway, pomerium, cloudflared, DNS, tailscale"]
     W2 --> W3["Wave 3: apps/*<br/>one namespace per application"]
-    W3 --> W4["Wave 4: observability<br/>prometheus, alertmanager, grafana, loki, alloy"]
+    W3 --> W4["Wave 4: observability<br/>VictoriaMetrics, VictoriaLogs, vlagent, Grafana, Alertmanager"]
 ```
 
 ______________________________________________________________________
@@ -103,7 +103,7 @@ Application manifests live in `kubernetes/workloads/apps/<app>/` with a dedicate
 ### Observability & Cluster UI
 
 - **[Radar](https://github.com/skyhook-io/radar)**: Kubernetes topology, Hubble traffic, resource, and event explorer with built-in MCP server behind admin Google SSO ([setup](docs/RADAR-SETUP.md)).
-- **[Grafana](https://grafana.com/)**, **[Prometheus](https://prometheus.io/)**, **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)**, **[Loki](https://grafana.com/oss/loki/)**, and **[Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/)**: Cluster metrics, alerting, and log aggregation.
+- **[Grafana](https://grafana.com/)**, **[VictoriaMetrics](https://docs.victoriametrics.com/)**, **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)**, **[VictoriaLogs](https://docs.victoriametrics.com/victorialogs/)**, and **[vlagent](https://docs.victoriametrics.com/victorialogs/vlagent/)**: Cluster metrics, alerting, and log aggregation.
 
 ______________________________________________________________________
 
@@ -144,7 +144,7 @@ ______________________________________________________________________
 - **[Networking & DNS](docs/NETWORKING.md)** — LAN IP allocation, Cilium L2, Envoy Gateway, Cloudflare, `k8s-gateway`, and `cert-manager`
 - **[Storage, Backups & DR](docs/STORAGE-AND-BACKUPS.md)** — Longhorn replicated storage, `local-path-provisioner`, `snapshot-controller`, VolSync, and cluster disaster recovery
 - **[Cluster HA & Redundancy Plan](docs/CLUSTER-HA-PLAN.md)** — Phased rollout for replicated storage, workload HA, and disaster recovery
-- **[Observability](docs/OBSERVABILITY.md)** — Prometheus, Alertmanager (Slack), Grafana, Loki, Alloy, and Radar
+- **[Observability](docs/OBSERVABILITY.md)** — VictoriaMetrics, Alertmanager (Slack), Grafana, VictoriaLogs, `vlagent`, and Radar
 - **[App Access](docs/APP-ACCESS.md)** — Public, internal, Pomerium OAuth, and Tailscale routing patterns
 - **[Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md)** & **[OIDC Troubleshooting](docs/OIDC-TROUBLESHOOTING.md)** — SSO configuration and debugging
 - **[Gateway Onboarding Checklist](docs/GATEWAY-ONBOARDING-CHECKLIST.md)** & **[Post-Merge Verification](docs/POST-MERGE-VERIFICATION.md)** — Operational checklists

@@ -1,0 +1,39 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: logs
+  namespace: observability
+  labels:
+    vmalert: logs
+spec:
+  groups:
+    - name: logs-cert-manager
+      type: vlogs
+      interval: 5m
+      rules:
+        - alert: CertManagerErrorLogs
+          expr: |
+            kubernetes.pod_namespace:"cert-manager" ("error" OR "failed" OR "ERR") _time:5m
+            | stats count() as errors
+            | filter errors:>5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Repeated cert-manager error logs detected"
+            description: "More than 5 cert-manager error log lines observed in the last 5m."
+    - name: logs-oomkilled
+      type: vlogs
+      interval: 5m
+      rules:
+        - alert: PodOOMKilledLogs
+          expr: |
+            "OOMKilled" _time:5m
+            | stats by (kubernetes.pod_namespace, kubernetes.pod_name) count() as ooms
+            | filter ooms:>0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'OOMKilled event seen in logs for {{ index $labels "kubernetes.pod_namespace" }}/{{ index $labels "kubernetes.pod_name" }}'
+            description: "VictoriaLogs recorded {{ $value }} OOMKilled log entries in the last 5m."

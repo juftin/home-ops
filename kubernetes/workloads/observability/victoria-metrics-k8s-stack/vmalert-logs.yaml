@@ -1,0 +1,21 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: vmalert-logs
+  namespace: observability
+spec:
+  replicaCount: 1
+  evaluationInterval: 1m
+  selectAllByDefault: false
+  ruleNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: observability
+  ruleSelector:
+    matchLabels:
+      vmalert: logs
+  datasource:
+    url: http://victoria-logs-single-server.observability.svc.cluster.local:9428
+  notifiers:
+    - url: http://vmalertmanager-victoria-metrics-k8s-stack.observability.svc.cluster.local:9093
+  extraArgs:
+    datasource.showURL: "true"

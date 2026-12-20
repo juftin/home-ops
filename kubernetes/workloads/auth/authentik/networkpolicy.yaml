@@ -99,7 +99,7 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
-            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/instance: victoria-metrics-k8s-stack
             app.kubernetes.io/name: grafana
       toPorts:
         - ports:
