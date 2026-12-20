@@ -18,8 +18,6 @@ The observability stack runs in the `observability` namespace (ArgoCD sync wave 
 | **metrics-server**                                | `kubernetes/workloads/kube-system/metrics-server`               | Stateless                        | Powers `kubectl top` and HPA metrics                                   |
 | **Radar**                                         | `kubernetes/workloads/apps/radar`                               | Ephemeral                        | Live topology, Hubble traffic, events, and MCP server                  |
 
-> **Migration note**: Legacy `kube-prometheus-stack`, `loki`, and `alloy` remain in `kubernetes/workloads/observability/` during the shadow soak (`specs/010-victoria-stack/`). They will be deleted in Phase 6 after live parity and backup-restore verification.
-
 ______________________________________________________________________
 
 ## Accessing Dashboards
@@ -55,7 +53,6 @@ ______________________________________________________________________
 `VMAlertmanager` (1 replica) is wired to Slack channel `#alerts` (`send_resolved: true`) using the webhook URL synced from the `alertmanager-slack-webhook` 1Password item (mounted at `/etc/vm/secrets/alertmanager-slack-webhook/webhook-url` via `ExternalSecret/alertmanager-slack-webhook`):
 
 - `group_wait: 30s`, `group_interval: 5m`, `repeat_interval: 4h`, with `Watchdog` routed to `"null"`.
-- During the shadow soak (`specs/010-victoria-stack/`), the default route is temporarily set to `"null"` to avoid duplicate Slack notifications alongside legacy Alertmanager; switch it to `slack` at cutover.
 
 ______________________________________________________________________
 

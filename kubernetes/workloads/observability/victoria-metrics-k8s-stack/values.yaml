@@ -59,10 +59,7 @@ alertmanager:
     global:
       slack_api_url_file: /etc/vm/secrets/alertmanager-slack-webhook/webhook-url
     route:
-      # Shadow soak: keep default receiver as "null" to prevent duplicate Slack
-      # notifications alongside legacy kube-prometheus-stack. Switch to `slack`
-      # during Phase 5/6 cutover.
-      receiver: "null"
+      receiver: slack
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 4h
@@ -106,10 +103,7 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
 prometheus-node-exporter:
-  # Shadow soak: disabled while legacy kube-prometheus-stack-prometheus-node-exporter
-  # holds hostPort 9100 on every node (VMAgent scrapes it directly). Re-enable at
-  # Phase 6 cutover when kube-prometheus-stack is removed.
-  enabled: false
+  enabled: true
   containerSecurityContext:
     allowPrivilegeEscalation: false
 kube-state-metrics:

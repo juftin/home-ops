@@ -31,8 +31,6 @@ spec:
       - kind: Secret
         name: letsencrypt-production
       - kind: Secret
-        name: kube-prometheus-stack-admission
-      - kind: Secret
         name: bootstrap
       - kind: Secret
         name: '*-production-tls'
@@ -71,11 +69,6 @@ spec:
         name: cnpg-default-monitoring
       - kind: Secret
         name: authentik-env
-      - kind: PersistentVolumeClaim
-        name: 'prometheus-kube-prometheus-stack-prometheus-db-*'
-      - group: monitoring.coreos.com
-        kind: ServiceMonitor
-        name: loki
   roles:
     - name: admin
       description: Platform administrators with write operations
