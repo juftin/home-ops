@@ -16,3 +16,4 @@ resources:
   - ./scheduledbackup.yaml
   - ./externalsecret.yaml
   - ./pvc.yaml
+  - ./prometheusrule.yaml

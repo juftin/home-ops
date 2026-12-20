@@ -37,7 +37,8 @@ spec:
         secretAccessKey:
           name: longhorn-backupstore-credentials
           key: AWS_SECRET_ACCESS_KEY
-      serverName: camply-cnpg
+      # The pre-cutover cluster owns the camply-cnpg archive.
+      serverName: camply-cnpg-production
       wal:
         compression: gzip
         maxParallel: 4
