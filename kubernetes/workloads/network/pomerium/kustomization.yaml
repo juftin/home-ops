@@ -1,9 +1,0 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-# Pomerium retired (HA Phase 4): the workload, Ingresses, and proxy Service
-# are removed and Authentik is the only auth path. This Application now only
-# retains the namespace and both data claims (Prune=false) for the rollback
-# window; delete this directory after the window closes.
-resources:
-  - ./namespace.yaml
-  - ./pvc.yaml
