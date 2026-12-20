@@ -159,6 +159,10 @@ repoServer:
     enabled: true
     minReplicas: 2
     maxReplicas: 3
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
   pdb:
     enabled: true
     minAvailable: 1
@@ -205,6 +209,10 @@ repoServer:
         allowPrivilegeEscalation: false
         runAsNonRoot: true
         runAsUser: 999
+      resources:
+        requests:
+          cpu: 250m
+          memory: 256Mi
       env:
         - name: SECRET_DOMAIN
           value: {{ $argocdSecretDomain | quote }}
@@ -230,6 +238,10 @@ server:
     enabled: true
     minReplicas: 2
     maxReplicas: 3
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
   pdb:
     enabled: true
     minAvailable: 1
