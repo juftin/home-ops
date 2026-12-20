@@ -36,3 +36,4 @@ spec:
         serverName: camply-cnpg-production
   monitoring:
     enablePodMonitor: true
+    disableDefaultQueries: true

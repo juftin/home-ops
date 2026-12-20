@@ -13,5 +13,6 @@ resources:
   - ./clusterexternalsecret.yaml
   - ./pdb.yaml
   - ./ingress-proxies.yaml
+  - ./ts-ingress-rbac.yaml
 patchesStrategicMerge:
   - ./ha-patch.yaml

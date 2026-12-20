@@ -1,0 +1,159 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    tailscale.com/domain: homeassistant.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: homeassistant.coati-banjo.ts.net
+  namespace: tailscale
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - homeassistant.coati-banjo.ts.net
+    resources:
+      - secrets
+    verbs:
+      - get
+      - list
+      - patch
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    tailscale.com/domain: homeassistant.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: homeassistant.coati-banjo.ts.net
+  namespace: tailscale
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: homeassistant.coati-banjo.ts.net
+subjects:
+  - kind: ServiceAccount
+    name: ingress-proxies
+    namespace: tailscale
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    tailscale.com/domain: lunchmoney.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: lunchmoney.coati-banjo.ts.net
+  namespace: tailscale
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - lunchmoney.coati-banjo.ts.net
+    resources:
+      - secrets
+    verbs:
+      - get
+      - list
+      - patch
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    tailscale.com/domain: lunchmoney.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: lunchmoney.coati-banjo.ts.net
+  namespace: tailscale
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lunchmoney.coati-banjo.ts.net
+subjects:
+  - kind: ServiceAccount
+    name: ingress-proxies
+    namespace: tailscale
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    tailscale.com/domain: ntfy.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: ntfy.coati-banjo.ts.net
+  namespace: tailscale
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - ntfy.coati-banjo.ts.net
+    resources:
+      - secrets
+    verbs:
+      - get
+      - list
+      - patch
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    tailscale.com/domain: ntfy.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: ntfy.coati-banjo.ts.net
+  namespace: tailscale
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ntfy.coati-banjo.ts.net
+subjects:
+  - kind: ServiceAccount
+    name: ingress-proxies
+    namespace: tailscale
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    tailscale.com/domain: t3code.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: t3code.coati-banjo.ts.net
+  namespace: tailscale
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - t3code.coati-banjo.ts.net
+    resources:
+      - secrets
+    verbs:
+      - get
+      - list
+      - patch
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    tailscale.com/domain: t3code.coati-banjo.ts.net
+    tailscale.com/managed: "true"
+    tailscale.com/proxy-group: ingress-proxies
+  name: t3code.coati-banjo.ts.net
+  namespace: tailscale
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: t3code.coati-banjo.ts.net
+subjects:
+  - kind: ServiceAccount
+    name: ingress-proxies
+    namespace: tailscale
