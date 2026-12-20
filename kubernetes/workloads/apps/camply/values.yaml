@@ -48,10 +48,7 @@ beat:
       memory: 1Gi
 postgresql:
   # Retired by CNPG cutover (Phase 4): Camply now uses camply-cnpg-rw.
-  # Embedded claim retained for rollback.
   enabled: false
-  persistence:
-    existingClaim: camply-db-data-longhorn
 valkey:
   persistence:
     existingClaim: camply-valkey-data-longhorn
