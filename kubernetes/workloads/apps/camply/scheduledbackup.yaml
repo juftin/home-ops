@@ -1,0 +1,23 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: camply-cnpg-volume-snapshot
+  namespace: camply
+spec:
+  cluster:
+    name: camply-cnpg
+  schedule: "0 45 1 * * *"
+  backupOwnerReference: cluster
+  method: volumeSnapshot
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: camply-cnpg-barman-object-store
+  namespace: camply
+spec:
+  cluster:
+    name: camply-cnpg
+  schedule: "0 15 */6 * * *"
+  backupOwnerReference: cluster
+  method: barmanObjectStore

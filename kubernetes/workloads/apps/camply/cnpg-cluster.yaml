@@ -1,0 +1,47 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: camply-cnpg
+  namespace: camply
+spec:
+  instances: 3
+  bootstrap:
+    initdb:
+      database: camply
+      owner: camply
+  storage:
+    size: 10Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  postgresql:
+    synchronous:
+      method: any
+      number: 1
+      failoverQuorum: true
+  backup:
+    retentionPolicy: "7d"
+    volumeSnapshot:
+      className: longhorn
+    barmanObjectStore:
+      destinationPath: s3://longhorn-backups/cnpg-camply
+      endpointURL: http://seaweedfs-backupstore-s3.longhorn-system.svc.cluster.local:8333
+      s3Credentials:
+        accessKeyId:
+          name: longhorn-backupstore-credentials
+          key: AWS_ACCESS_KEY_ID
+        secretAccessKey:
+          name: longhorn-backupstore-credentials
+          key: AWS_SECRET_ACCESS_KEY
+      serverName: camply-cnpg
+      wal:
+        compression: gzip
+        maxParallel: 4
+      data:
+        compression: gzip
+  monitoring:
+    enablePodMonitor: true

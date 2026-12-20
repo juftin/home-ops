@@ -22,3 +22,6 @@ subjects:
   - kind: ServiceAccount
     name: authentik-cnpg-secret-reader
     namespace: authentik
+  - kind: ServiceAccount
+    name: camply-cnpg-secret-reader
+    namespace: camply

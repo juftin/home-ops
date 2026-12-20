@@ -11,5 +11,8 @@ helmCharts:
     apiVersions:
       - gateway.networking.k8s.io/v1/HTTPRoute
 resources:
+  - ./cnpg-cluster.yaml
+  - ./cnpg-secretstore.yaml
+  - ./scheduledbackup.yaml
   - ./externalsecret.yaml
   - ./pvc.yaml
