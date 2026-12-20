@@ -18,6 +18,7 @@ spec:
     - "argocd.${SECRET_DOMAIN}"
     - "grafana.${SECRET_DOMAIN}"
     - "radar.${SECRET_DOMAIN}"
+    - "longhorn.${SECRET_DOMAIN}"
   rules:
     - matches:
         - path:
