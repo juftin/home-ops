@@ -6,6 +6,7 @@ resources:
   - ./barman-objectstore.yaml
   - ./cnpg-secretstore.yaml
   - ./scheduledbackup.yaml
+  - ./cnpg-pre-local-backup.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml
   - ./networkpolicy.yaml
