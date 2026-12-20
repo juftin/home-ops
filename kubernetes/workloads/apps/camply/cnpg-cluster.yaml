@@ -28,6 +28,7 @@ spec:
       className: longhorn
   plugins:
     - name: barman-cloud.cloudnative-pg.io
+      enabled: true
       isWALArchiver: true
       parameters:
         barmanObjectName: camply-backupstore
