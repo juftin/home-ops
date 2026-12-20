@@ -20,3 +20,4 @@ resources:
   - ./pvc.yaml
   - ./prometheusrule.yaml
   - ./cnpg-local-pilot.yaml
+  - ./cnpg-local-migrate-job.yaml

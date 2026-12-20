@@ -1,0 +1,149 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: camply-cnpg-local-migration
+  namespace: camply
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: camply-cnpg-local-migration
+  namespace: camply
+rules:
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters
+    verbs:
+      - get
+    resourceNames:
+      - camply-cnpg
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters/status
+    verbs:
+      - get
+      - patch
+    resourceNames:
+      - camply-cnpg
+  - apiGroups:
+      - ''
+    resources:
+      - persistentvolumeclaims
+      - pods
+    verbs:
+      - get
+      - delete
+    resourceNames:
+      - camply-cnpg-1
+      - camply-cnpg-3
+      - camply-cnpg-2
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: camply-cnpg-local-migration
+  namespace: camply
+subjects:
+  - kind: ServiceAccount
+    name: camply-cnpg-local-migration
+    namespace: camply
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: camply-cnpg-local-migration
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: camply-cnpg-local-migration
+rules:
+  - apiGroups:
+      - ''
+    resources:
+      - persistentvolumes
+    verbs:
+      - get
+      - patch
+    resourceNames:
+      - pvc-b8c5177d-433e-40a6-9cf8-4f827610be96
+      - pvc-65ad59ed-a281-47c2-ba67-ff17589ad33d
+      - pvc-8fe03f8d-8333-4933-90b3-65d1e10c7104
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: camply-cnpg-local-migration
+subjects:
+  - kind: ServiceAccount
+    name: camply-cnpg-local-migration
+    namespace: camply
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: camply-cnpg-local-migration
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: camply-cnpg-local-migration
+  namespace: camply
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1500
+  template:
+    spec:
+      serviceAccountName: camply-cnpg-local-migration
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: scratch
+          emptyDir: {}
+      containers:
+        - name: migrate
+          image: alpine/kubectl:1.36.2@sha256:82f73d297450cf3659d74cd6dcf4913c3ad5d4417950dcbf85222e1007413cc7
+          command:
+            - /bin/sh
+            - -c
+            - "set -eu\nDB_KIND=clusters.postgresql.cnpg.io\nLOCAL_CLASS=longhorn-cnpg-local\nget_db() {\n  kubectl -n \"$NS\" get \"$DB_KIND\" \"$CLUSTER\" -o \"jsonpath=$1\"\n}\nwait_healthy() {\n  expected_primary=\"$1\"\n  for attempt in $(seq 1 100); do\n    health=$(get_db '{.status.readyInstances}|{.status.phase}|{.status.currentPrimary}|{.status.targetPrimary}')\n    if [ \"$health\" = \"3|Cluster in healthy state|$expected_primary|$expected_primary\" ]; then\n      return\n    fi\n    sleep 4\n  done\n  printf 'Database failed to settle with primary %s: %s\\n' \"$expected_primary\" \"$health\" >&2\n  exit 1\n}\nreplace_standby() {\n  instance=\"$1\"\n  old_volume=\"$2\"\n  expected_primary=\"$3\"\n  wait_healthy \"$expected_primary\"\n  [ \"$instance\" != \"$expected_primary\" ]\n  role=$(kubectl -n \"$NS\" get pod \"$instance\" -o 'jsonpath={.metadata.labels.role}')\n  [ \"$role\" = replica ]\n  old_claim=$(kubectl -n \"$NS\" get pvc \"$instance\" -o 'jsonpath={.spec.volumeName}|{.spec.storageClassName}')\n  [ \"$old_claim\" = \"$old_volume|longhorn\" ]\n  kubectl patch pv \"$old_volume\" --type=merge -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\n  [ \"$(kubectl get pv \"$old_volume\" -o 'jsonpath={.spec.persistentVolumeReclaimPolicy}')\" = Retain ]\n  [ \"$(get_db '{.status.currentPrimary}|{.status.targetPrimary}')\" = \"$expected_primary|$expected_primary\" ]\n  kubectl -n \"$NS\" delete pvc \"$instance\" --wait=false\n  kubectl -n \"$NS\" delete pod \"$instance\" --wait=false\n  for attempt in $(seq 1 100); do\n    class=$(kubectl -n \"$NS\" get pvc \"$instance\" --ignore-not-found -o 'jsonpath={.spec.storageClassName}|{.status.phase}')\n    if [ \"$class\" = \"$LOCAL_CLASS|Bound\" ]; then\n      wait_healthy \"$expected_primary\"\n      printf 'Rebuilt %s on %s; retained %s\\n' \"$instance\" \"$LOCAL_CLASS\" \"$old_volume\"\n      return\n    fi\n    sleep 4\n  done\n  printf 'Replacement claim did not bind for %s\\n' \"$instance\" >&2\n  exit 1\n}\n\n[ \"$(get_db '{.spec.storage.storageClass}|{.spec.affinity.podAntiAffinityType}')\" = \"$LOCAL_CLASS|required\" ]\nwait_healthy \"$ORIGINAL_PRIMARY\"\nwget -q -O /scratch/cnpg.tar.gz https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v1.31.0/kubectl-cnpg_1.31.0_linux_x86_64.tar.gz\nprintf '%s  %s\\n' b2da505c3d06dc0bf6149fa69bc20aca96ec4ad2c6a8c53bbc7c0ba110ce3fe3 /scratch/cnpg.tar.gz | sha256sum -c -\ntar -xzf /scratch/cnpg.tar.gz -C /scratch\nreplace_standby \"$FIRST\" \"$FIRST_PV\" \"$ORIGINAL_PRIMARY\"\nreplace_standby \"$SECOND\" \"$SECOND_PV\" \"$ORIGINAL_PRIMARY\"\n/scratch/kubectl-cnpg -n \"$NS\" promote \"$CLUSTER\" \"$FIRST\"\nwait_healthy \"$FIRST\"\nreplace_standby \"$ORIGINAL_PRIMARY\" \"$PRIMARY_PV\" \"$FIRST\"\n"
+          env:
+            - name: HOME
+              value: /scratch
+            - name: NS
+              value: camply
+            - name: CLUSTER
+              value: camply-cnpg
+            - name: ORIGINAL_PRIMARY
+              value: camply-cnpg-2
+            - name: PRIMARY_PV
+              value: pvc-65ad59ed-a281-47c2-ba67-ff17589ad33d
+            - name: FIRST
+              value: camply-cnpg-1
+            - name: FIRST_PV
+              value: pvc-b8c5177d-433e-40a6-9cf8-4f827610be96
+            - name: SECOND
+              value: camply-cnpg-3
+            - name: SECOND_PV
+              value: pvc-8fe03f8d-8333-4933-90b3-65d1e10c7104
+          volumeMounts:
+            - name: scratch
+              mountPath: /scratch
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
