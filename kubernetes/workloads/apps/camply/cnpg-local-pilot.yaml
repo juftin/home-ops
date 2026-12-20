@@ -16,7 +16,7 @@ spec:
         - INSERT INTO storage_probe VALUES (1)
   storage:
     size: 2Gi
-    storageClass: longhorn
+    storageClass: longhorn-cnpg-local
   postgresql:
     synchronous:
       method: any
