@@ -1,0 +1,117 @@
+fullnameOverride: victoria-metrics-k8s-stack
+victoria-metrics-operator:
+  enabled: true
+  operator:
+    disable_prometheus_converter: false
+vmsingle:
+  enabled: true
+  spec:
+    port: "8428"
+    replicaCount: 1
+    retentionPeriod: "90d"
+    storage:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: longhorn-backup
+      resources:
+        requests:
+          storage: 50Gi
+vmagent:
+  enabled: true
+  spec:
+    port: "8429"
+    replicaCount: 1
+    selectAllByDefault: true
+    scrapeInterval: 30s
+    inlineScrapeConfig: |
+      - job_name: etcd
+        metrics_path: /metrics
+        static_configs:
+          - targets:
+              - 192.168.1.55:2381
+              - 192.168.1.179:2381
+              - 192.168.1.154:2381
+    extraArgs:
+      promscrape.streamParse: "true"
+vmalert:
+  enabled: true
+  spec:
+    selectAllByDefault: false
+    ruleNamespaceSelector: {}
+    ruleSelector:
+      matchExpressions:
+        - key: vmalert
+          operator: NotIn
+          values:
+            - logs
+vmauth:
+  enabled: false
+alertmanager:
+  enabled: true
+  useManagedConfig: false
+  spec:
+    replicaCount: 1
+    port: "9093"
+    selectAllByDefault: true
+    secrets:
+      - alertmanager-slack-webhook
+  config:
+    global:
+      slack_api_url_file: /etc/vm/secrets/alertmanager-slack-webhook/webhook-url
+    route:
+      # Shadow soak: keep default receiver as "null" to prevent duplicate Slack
+      # notifications alongside legacy kube-prometheus-stack. Switch to `slack`
+      # during Phase 5/6 cutover.
+      receiver: "null"
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"
+          matchers:
+            - alertname = "Watchdog"
+    receivers:
+      - name: "null"
+      - name: slack
+        slack_configs:
+          - channel: "#alerts"
+            send_resolved: true
+            title: '{{ .GroupLabels.alertname }}'
+            text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+external:
+  vl:
+    read:
+      url: http://victoria-logs-single-server.observability.svc.cluster.local:9428
+defaultDatasources:
+  victorialogs:
+    datasources:
+      - name: VictoriaLogs
+        type: victoriametrics-logs-datasource
+        access: proxy
+        uid: VictoriaLogs
+        plugin: true
+        isDefault: false
+grafana:
+  enabled: true
+  admin:
+    existingSecret: grafana-admin-creds
+    userKey: username
+    passwordKey: password
+  plugins:
+    - victoriametrics-logs-datasource
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+      label: grafana_dashboard
+      labelValue: "1"
+prometheus-node-exporter:
+  enabled: true
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+kube-state-metrics:
+  enabled: true
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false

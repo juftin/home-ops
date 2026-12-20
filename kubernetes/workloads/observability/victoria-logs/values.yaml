@@ -1,0 +1,9 @@
+server:
+  replicaCount: 1
+  retentionPeriod: "30d"
+  persistentVolume:
+    enabled: true
+    accessModes:
+      - ReadWriteOnce
+    storageClassName: longhorn-backup
+    size: 20Gi

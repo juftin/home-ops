@@ -1,0 +1,59 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: longhorn
+  namespace: observability
+spec:
+  groups:
+    - name: longhorn
+      rules:
+        - alert: LonghornNodeNotReady
+          expr: longhorn_node_status{condition="ready"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Longhorn node {{ $labels.node }} is not Ready"
+            description: "Longhorn reports node {{ $labels.node }} as not ready for 2m."
+        - alert: LonghornDiskNotReady
+          expr: longhorn_disk_status{condition="ready"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} is not ready"
+            description: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} is not ready for 2m."
+        - alert: LonghornDiskNotSchedulable
+          expr: longhorn_disk_status{condition="schedulable"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} is not schedulable"
+            description: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} is not schedulable for 2m (often disk pressure)."
+        - alert: LonghornDiskPressure
+          expr: |
+            longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes > 0.85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} usage above 85%"
+            description: "Disk {{ $labels.disk }} on {{ $labels.node }} is more than 85% full ({{ $value | humanizePercentage }})."
+        - alert: LonghornDiskPressureCritical
+          expr: |
+            longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} usage above 95%"
+            description: "Disk {{ $labels.disk }} on {{ $labels.node }} is more than 95% full ({{ $value | humanizePercentage }})."
+        - alert: LonghornNodeCountReduced
+          expr: longhorn_node_count_total < 3
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Longhorn node count below 3"
+            description: "Longhorn reports {{ $value }} nodes; expected 3. Replica anti-affinity has no third node."

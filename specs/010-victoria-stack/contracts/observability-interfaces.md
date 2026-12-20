@@ -24,3 +24,4 @@
 - **`monitoring.coreos.com/v1`** (`ServiceMonitor`, `PodMonitor`, `PrometheusRule`): owned by `prometheus-operator-crds`; auto-converted by VM operator (`disable_prometheus_converter: false`).
 - **Grafana Sidecar Dashboards**: ConfigMaps labeled `grafana_dashboard: "1"` in any namespace (`searchNamespace: ALL`).
 - **Log Stream Fields** (`vlagent` default): `kubernetes.pod_namespace`, `kubernetes.pod_name`, `kubernetes.container_name`.
+- **LogsQL Alert Evaluator (`vmalert-logs`)**: A dedicated `VMAlert` CR evaluates `VMRule` resources labeled `vmalert: logs` (`type: vlogs`) against `VLSingle:9428` and notifies `VMAlertmanager:9093`; the bundled metrics `VMAlert` excludes `vmalert: logs`.

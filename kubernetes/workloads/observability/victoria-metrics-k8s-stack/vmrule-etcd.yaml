@@ -1,0 +1,41 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: etcd
+  namespace: observability
+spec:
+  groups:
+    - name: etcd
+      rules:
+        - alert: EtcdNoLeader
+          expr: max(etcd_server_has_leader{job="etcd"}) == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "etcd cluster has no leader"
+            description: "No etcd member reports a leader for 1m. Check members with: talosctl etcd members."
+        - alert: EtcdMemberDown
+          expr: count(etcd_server_has_leader{job="etcd"}) < 3
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "etcd member unreachable (quorum at risk)"
+            description: "Fewer than 3 etcd members are reporting metrics for 2m. One more loss drops quorum."
+        - alert: EtcdLeaderFlapping
+          expr: sum(increase(etcd_server_leader_changes_seen_total{job="etcd"}[10m])) > 10
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "etcd leader is flapping"
+            description: "etcd leader changed more than 10 times in 10m across the cluster."
+        - alert: EtcdDbSizeTooLarge
+          expr: etcd_mvcc_db_total_size_in_bytes{job="etcd"} > 8589934592
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "etcd DB size too large on {{ $labels.instance }}"
+            description: "etcd MVCC DB on {{ $labels.instance }} exceeds 8GiB ({{ $value }} bytes)."

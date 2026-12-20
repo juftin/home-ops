@@ -271,7 +271,7 @@ Accepted Radar audit exceptions: the operator-generated `ts-agentsview-db` sidec
 (kernel TUN mode, plus its `sysctler` init container) because PostgreSQL is exposed over the tailnet
 as a TCP Service — Tailscale Ingress proxies are HTTP-only, so this cannot use the userspace mode the
 Ingress sidecars use. Likewise, `prometheus-node-exporter` keeps `hostPID`/`hostNetwork` for process
-metrics, per upstream kube-prometheus-stack design. First-party and `camply-web` images intentionally
+metrics, per upstream `victoria-metrics-k8s-stack` design. First-party and `camply-web` images intentionally
 track `:latest` with `pullPolicy: Always`.
 
 ## Notifications

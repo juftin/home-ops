@@ -377,7 +377,7 @@ entries:
     attrs:
       mode: proxy
       external_host: "https://grafana.${SECRET_DOMAIN}"
-      internal_host: "http://kube-prometheus-stack-grafana.observability.svc.cluster.local:80"
+      internal_host: "http://victoria-metrics-k8s-stack-grafana.observability.svc.cluster.local:80"
       intercept_header_auth: false
       property_mappings:
         - !KeyOf public-host

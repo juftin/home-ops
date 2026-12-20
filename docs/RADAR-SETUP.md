@@ -60,9 +60,10 @@ Radar runs with scoped operational permissions rather than `cluster-admin`:
   Hubble metrics (`dns`, `drop`, `tcp`, `flow`, `port-distribution`, `icmp`) are also scraped by
   Prometheus with Grafana dashboards enabled.
 - **Metrics**: pod/node CPU and memory come from metrics-server (`rbac.metrics`, default on).
-- **Prometheus**: `traffic.prometheusUrl` points at `kube-prometheus-stack-prometheus` in
-  `observability` for workload metrics and rightsizing. `prometheusSingleCluster` asserts the
-  backend serves only this cluster. Radar shows whatever Prometheus returns, regardless of its RBAC.
+- **Metrics backend**: `traffic.prometheusUrl` points at `vmsingle-victoria-metrics-k8s-stack`
+  (port `8428`) in `observability` for workload metrics and rightsizing. `prometheusSingleCluster`
+  asserts the backend serves only this cluster. Radar shows whatever VictoriaMetrics returns,
+  regardless of its RBAC.
 - **Timeline**: events persist in SQLite on a 1Gi `node-local` PVC (7-day retention, 800Mi cap),
   so history survives restarts. The pod is pinned to that volume's node and uses `Recreate`.
 - **Argo CD (deep diff)**: Radar connects to `http://argocd-server.argocd.svc.cluster.local:80`
