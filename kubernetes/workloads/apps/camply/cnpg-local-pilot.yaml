@@ -1,0 +1,27 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cnpg-local-pilot
+  namespace: camply
+spec:
+  instances: 3
+  affinity:
+    podAntiAffinityType: required
+  bootstrap:
+    initdb:
+      database: pilot
+      owner: pilot
+      postInitApplicationSQL:
+        - CREATE TABLE storage_probe (id integer PRIMARY KEY)
+        - INSERT INTO storage_probe VALUES (1)
+  storage:
+    size: 2Gi
+    storageClass: longhorn
+  postgresql:
+    synchronous:
+      method: any
+      number: 1
+      failoverQuorum: true
+  backup:
+    volumeSnapshot:
+      className: longhorn

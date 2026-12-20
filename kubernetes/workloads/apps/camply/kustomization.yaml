@@ -18,3 +18,4 @@ resources:
   - ./externalsecret.yaml
   - ./pvc.yaml
   - ./prometheusrule.yaml
+  - ./cnpg-local-pilot.yaml
