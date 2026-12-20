@@ -41,7 +41,7 @@ worker:
     limits:
       memory: 2Gi
 beat:
-  replicas: 0 # TEMP CNPG cutover pause
+  enabled: false # TEMP CNPG cutover pause
   resources:
     requests:
       cpu: 70m
