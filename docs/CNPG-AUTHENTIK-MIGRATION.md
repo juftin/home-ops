@@ -2,6 +2,20 @@
 
 Authentik's PostgreSQL is the fail-closed upstream for every protected app. This runbook moves it from the chart's embedded single-instance PostgreSQL (on a Longhorn volume) to a 3-instance CloudNativePG cluster with quorum-based synchronous replication, per HA plan decision D3 (Authentik first, then Camply; Lunch Money and AgentsView stay Longhorn-only unless a drill shows a gap).
 
+## Current backup configuration
+
+Authentik and Camply use the Barman Cloud plugin to send base backups every six hours and
+archive WAL continuously to SeaweedFS. Backup settings live in each namespace's
+`ObjectStore`, `Cluster.spec.plugins`, and `ScheduledBackup`. The object stores retain seven
+days of backups, and the daily Longhorn volume snapshots run separately.
+
+For recovery, create a separate CNPG cluster with `bootstrap.recovery.source` and an
+`externalClusters[].plugin` reference to the same `ObjectStore`. Set the source plugin's
+`serverName` to `authentik-cnpg` or `camply-cnpg-production` to select the existing archive.
+Use the [CNPG point-in-time recovery guide](https://cloudnative-pg.io/docs/current/recovery/)
+to select a recovery target. Prometheus exposes the archive's recovery window and latest
+backup via the `barman_cloud_cloudnative_pg_io_*` metrics.
+
 ## Staged state (deployed by the operator PR)
 
 - CloudNativePG operator in `cnpg-system` (2 replicas, leader-elect, `minAvailable: 1` PDB).
@@ -24,6 +38,4 @@ The cutover is deliberately a second change so the staged cluster can be verifie
 
 ## Follow-ups
 
-- Barman-cloud plugin + `ObjectStore` on the SeaweedFS S3 backupstore (`s3://longhorn-backups@us-east-1/` with a `cnpg-authentik/` destination path) for WAL archiving and point-in-time recovery, once snapshot restores are proven.
-- Repeat this runbook for Camply (D3 second) once Authentik has soaked.
 - Delete the retained embedded PostgreSQL claim after the rollback window closes.
