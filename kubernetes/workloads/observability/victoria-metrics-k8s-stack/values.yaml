@@ -106,7 +106,10 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
 prometheus-node-exporter:
-  enabled: true
+  # Shadow soak: disabled while legacy kube-prometheus-stack-prometheus-node-exporter
+  # holds hostPort 9100 on every node (VMAgent scrapes it directly). Re-enable at
+  # Phase 6 cutover when kube-prometheus-stack is removed.
+  enabled: false
   containerSecurityContext:
     allowPrivilegeEscalation: false
 kube-state-metrics:
