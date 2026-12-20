@@ -38,10 +38,11 @@ afterward. Check other volumes with a single copy before changing that cluster-w
 
 To change an existing cluster's storage class, update the Cluster in Git first. Run a
 fresh Barman backup, rebuild one standby at a time, and wait for three ready instances
-before proceeding. Use `kubectl cnpg destroy --keep-pvc CLUSTER INSTANCE` to retain the old
-claim during the rebuild. Switch to a rebuilt standby before replacing the original
+before proceeding. Set the old PV's reclaim policy to `Retain` and verify that setting before
+using `kubectl cnpg destroy CLUSTER INSTANCE`. The old PV is then released while CloudNativePG
+provisions a new claim. Switch to a rebuilt standby before replacing the original
 primary. Verify pod-to-volume placement, synchronous replication, and successful CSI and
-Barman backups before retiring the detached claims.
+Barman backups before deleting the released volumes.
 
 ## Original staging (deployed by the operator PR)
 
