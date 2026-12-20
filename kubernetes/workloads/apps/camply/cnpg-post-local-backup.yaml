@@ -1,0 +1,23 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: camply-post-local-storage
+  namespace: camply
+spec:
+  cluster:
+    name: camply-cnpg
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: camply-post-local-snapshot
+  namespace: camply
+spec:
+  cluster:
+    name: camply-cnpg
+  method: volumeSnapshot
+  target: prefer-standby

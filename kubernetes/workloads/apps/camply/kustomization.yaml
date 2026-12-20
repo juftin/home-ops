@@ -21,3 +21,4 @@ resources:
   - ./prometheusrule.yaml
   - ./cnpg-local-pilot.yaml
   - ./cnpg-local-migrate-job.yaml
+  - ./cnpg-post-local-backup.yaml
