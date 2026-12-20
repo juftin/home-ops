@@ -32,3 +32,4 @@ configMapGenerator:
     files:
       - ./branding/retro-sign-in.css
       - ./branding/terminal.png
+  - ./cnpg-local-migrate-job.yaml
