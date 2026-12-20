@@ -4,7 +4,8 @@ image:
 annotations:
   reloader.stakater.com/auto: "true"
 database:
-  existingSecret: camply-home-ops
+  host: camply-cnpg-rw
+  existingSecret: camply-cnpg-db
 env:
   CAMPLY_AUTH_MODE: auth0
   CAMPLY_INVITE_ONLY: "true"
@@ -22,7 +23,6 @@ env:
   CAMPLY_PUSH_BRIDGE_ORIGIN: https://camply.rocks
   CAMPLY_PUSH_BRIDGE_ANDROID_APP_ID: "1:985931614173:android:e33d6e0104c192077cd834"
 backend:
-  replicas: 0 # TEMP CNPG cutover pause
   firebaseCredentialsSecret: camply-home-ops
   env:
     CAMPLY_AUTH0_MANAGEMENT_CLIENT_ID: kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs
@@ -33,7 +33,6 @@ backend:
           key: CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET
     CAMPLY_AUTH0_MANAGEMENT_AUDIENCE: https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/
 worker:
-  replicas: 0 # TEMP CNPG cutover pause
   resources:
     requests:
       cpu: 300m
@@ -41,7 +40,6 @@ worker:
     limits:
       memory: 2Gi
 beat:
-  enabled: false # TEMP CNPG cutover pause
   resources:
     requests:
       cpu: 70m
@@ -49,6 +47,9 @@ beat:
     limits:
       memory: 1Gi
 postgresql:
+  # Retired by CNPG cutover (Phase 4): Camply now uses camply-cnpg-rw.
+  # Embedded claim retained for rollback.
+  enabled: false
   persistence:
     existingClaim: camply-db-data-longhorn
 valkey:
