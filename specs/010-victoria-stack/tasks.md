@@ -42,8 +42,8 @@ ______________________________________________________________________
 - [x] T005 [P] [US1] Create `kubernetes/workloads/observability/victoria-metrics-k8s-stack/kustomization.yaml` pinning `victoria-metrics-k8s-stack` chart `0.100.2` from `https://victoriametrics.github.io/helm-charts/` (`releaseName: victoria-metrics-k8s-stack`, `namespace: observability`, `includeCRDs: true`)
 - [x] T006 [US1] Create `kubernetes/workloads/observability/victoria-metrics-k8s-stack/values.yaml` configuring: `VMSingle` (1 replica, `retentionPeriod: "90d"`, `storageClassName: longhorn-backup`, `storage: 50Gi`), `VMAgent` (1 replica, `selectAllByDefault: true`, static `etcd` scrape for `192.168.1.{55,179,154}:2381`), `VMAlert` enabled, `victoria-metrics-operator` with `disable_prometheus_converter: false`, `prometheus-node-exporter` with `allowPrivilegeEscalation: false`, `kube-state-metrics` enabled, `kubeEtcd`/`kubeProxy` disabled, bundled `alertmanager` (1 replica, secret `alertmanager-slack-webhook`, `Watchdog` → `null`, `send_resolved: true`), and bundled `grafana` (`admin.existingSecret: grafana-admin-creds`, sidecar `grafana_dashboard: "1"`, `searchNamespace: ALL`, default VM datasource + VictoriaLogs datasource plugin)
 - [x] T007 [US1] Run `task lint` and `task dev:validate` to confirm rendered Service names (`VMSingle`, `Grafana`, `Alertmanager`) and update `specs/010-victoria-stack/contracts/observability-interfaces.md` if any rendered name differs
-- [X] T008 [US1] Verify live shadow deployment via `task dev:start`: confirm `vmsingle`, `vmagent`, `vmalert`, `vmalertmanager`, and `grafana` pods reach `Running`/`Ready` in `observability`
-- [X] T009 [US1] Verify `up` parity per job (nodes, control plane, etcd, Cilium/Hubble, Longhorn, Envoy, CNPG, apps) against Prometheus and record `/tsdb-status` active series and daily disk growth rate
+- [x] T008 [US1] Verify live shadow deployment via `task dev:start`: confirm `vmsingle`, `vmagent`, `vmalert`, `vmalertmanager`, and `grafana` pods reach `Running`/`Ready` in `observability`
+- [x] T009 [US1] Verify `up` parity per job (nodes, control plane, etcd, Cilium/Hubble, Longhorn, Envoy, CNPG, apps) against Prometheus and record `/tsdb-status` active series and daily disk growth rate
 - [ ] T010 [US1] Perform one Longhorn backup restore test of the `VMSingle` PVC to a scratch PVC and verify data integrity before decommission
 
 **Checkpoint**: User Story 1 MVP is live in shadow mode with verified parity and backup recoverability.
@@ -62,7 +62,7 @@ ______________________________________________________________________
 - [x] T014 [P] [US2] Create `kubernetes/workloads/observability/victoria-logs-collector/values.yaml` configuring DaemonSet with control-plane tolerations, read-only `/var/log`, hostPath `/var/lib/vlagent`, explicit `-remoteWrite.maxDiskUsagePerURL=1GB`, minimal read RBAC (`pods`, `nodes`, `namespaces`), and destination `http://victoria-logs-single-server.observability.svc.cluster.local:9428`
 - [x] T015 [P] [US2] Create `kubernetes/workloads/observability/victoria-metrics-k8s-stack/vmrule-logs.yaml` defining at least one LogsQL alert rule (e.g., OOMKilled events / cert-manager errors) evaluated by `VMAlert` against `VLSingle`
 - [x] T016 [US2] Wire `vmrule-logs.yaml` into `kubernetes/workloads/observability/victoria-metrics-k8s-stack/kustomization.yaml` and run `task lint && task dev:validate`
-- [X] T017 [US2] Verify live log ingestion from all 3 nodes via `VLSingle` (`:9428`), test bounded `<= 1GB` buffer during a brief `VLSingle` scale-to-0 outage, and confirm checkpoint resume with no gap
+- [x] T017 [US2] Verify live log ingestion from all 3 nodes via `VLSingle` (`:9428`), test bounded `<= 1GB` buffer during a brief `VLSingle` scale-to-0 outage, and confirm checkpoint resume with no gap
 
 **Checkpoint**: Metrics and logs backends are both live and verified in shadow mode.
 
@@ -94,11 +94,11 @@ ______________________________________________________________________
 
 **Independent Test**: Run `task lint && task dev:validate && task dev:validate:ci`, sync via ArgoCD, confirm zero sync errors and zero orphaned resource warnings across all namespaces, and verify workload charts emitting `ServiceMonitor`/`PodMonitor`/`PrometheusRule` remain actively scraped.
 
-- [X] T027 [US4] Delete legacy directories `kubernetes/workloads/observability/kube-prometheus-stack/`, `kubernetes/workloads/observability/loki/`, and `kubernetes/workloads/observability/alloy/`
-- [X] T028 [P] [US4] Update `kubernetes/argocd/appproject.yaml` to remove obsolete orphan-ignore entries for `kube-prometheus-stack-admission`, `prometheus-kube-prometheus-stack-prometheus-db-*`, and `ServiceMonitor/loki`
-- [X] T029 [P] [US4] Update `kubernetes/argocd/applicationset.yaml` to remove the obsolete `ignoreDifferences` stanza for `StatefulSet/loki`
-- [X] T030 [US4] Run `task lint`, `task dev:validate`, and `task dev:validate:ci` and verify zero formatting, render, or Kubeconform schema errors
-- [X] T031 [US4] Verify on live cluster that `prometheus-operator-crds` owns `monitoring.coreos.com/v1` CRDs, all 15+ workload charts reconcile cleanly with zero orphaned ArgoCD warnings, and run `task dev:stop` to restore ArgoCD refs to `main`
+- [x] T027 [US4] Delete legacy directories `kubernetes/workloads/observability/kube-prometheus-stack/`, `kubernetes/workloads/observability/loki/`, and `kubernetes/workloads/observability/alloy/`
+- [x] T028 [P] [US4] Update `kubernetes/argocd/appproject.yaml` to remove obsolete orphan-ignore entries for `kube-prometheus-stack-admission`, `prometheus-kube-prometheus-stack-prometheus-db-*`, and `ServiceMonitor/loki`
+- [x] T029 [P] [US4] Update `kubernetes/argocd/applicationset.yaml` to remove the obsolete `ignoreDifferences` stanza for `StatefulSet/loki`
+- [x] T030 [US4] Run `task lint`, `task dev:validate`, and `task dev:validate:ci` and verify zero formatting, render, or Kubeconform schema errors
+- [x] T031 [US4] Verify on live cluster that `prometheus-operator-crds` owns `monitoring.coreos.com/v1` CRDs, all 15+ workload charts reconcile cleanly with zero orphaned ArgoCD warnings, and run `task dev:stop` to restore ArgoCD refs to `main`
 
 **Checkpoint**: Legacy stack is fully decommissioned with zero regressions.
 
@@ -108,11 +108,11 @@ ______________________________________________________________________
 
 **Purpose**: Align repository documentation with the implemented stack and prepare for PR.
 
-- [X] T032 [P] Update `README.md` components/observability section to reflect `victoria-metrics-k8s-stack`, `victoria-logs-single`, `victoria-logs-collector`, and `prometheus-operator-crds`
-- [X] T033 [P] Update `docs/ARCHITECTURE.md` namespaces/observability layer documentation
-- [X] T034 [P] Update `docs/OBSERVABILITY.md` and `docs/RADAR-SETUP.md` (Service URLs, LogsQL query fields, retention, backup method)
+- [x] T032 [P] Update `README.md` components/observability section to reflect `victoria-metrics-k8s-stack`, `victoria-logs-single`, `victoria-logs-collector`, and `prometheus-operator-crds`
+- [x] T033 [P] Update `docs/ARCHITECTURE.md` namespaces/observability layer documentation
+- [x] T034 [P] Update `docs/OBSERVABILITY.md` and `docs/RADAR-SETUP.md` (Service URLs, LogsQL query fields, retention, backup method)
 - [ ] T035 [P] Update `docs/VICTORIA-STACK.md` status from proposal to implemented (referencing `specs/010-victoria-stack/`)
-- [X] T036 Run final `task lint && task dev:validate && task dev:validate:ci`
+- [x] T036 Run final `task lint && task dev:validate && task dev:validate:ci`
 
 ______________________________________________________________________
 
