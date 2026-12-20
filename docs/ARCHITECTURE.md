@@ -220,7 +220,7 @@ host directories, container-runtime sockets, or host namespaces are exposed.
 
 App-local CiliumNetworkPolicies default-deny ingress and egress. Ingress permits
 `pomerium-proxy` pods in `pomerium` on each app's service ports. T3 Code also permits
-its specific Tailscale ingress proxy, and T3 Code and OpenClaw permit the Workspace proxy.
+the shared Tailscale ingress proxies, and T3 Code and OpenClaw permit the Workspace proxy.
 Egress permits CoreDNS on TCP/UDP 53 and public HTTP/HTTPS/SSH on TCP 80/443/22. Other cluster
 services (including the other agents), Kubernetes API, nodes, LAN, tailnet, and metadata addresses
 are blocked, with explicit exceptions for DNS and OpenClaw accessing only the Lunch Money
@@ -259,7 +259,8 @@ forwarding to the `lunchmoney:8000` service. Internally on the LAN, Lunch Money 
 Proxies use the shared `tag:k8s`; the documented tailnet policy allows all ports and protocols
 between tailnet devices, and T3 Code still requires its bearer token.
 This route avoids browser OAuth redirects for native clients; the public hostname retains admin
-Google SSO. The Ingress uses a userspace proxy without additional pod privileges. Operator OAuth
+Google SSO. The HTTPS Ingresses share a two-replica userspace ProxyGroup with one proxy per node.
+Operator OAuth
 credentials and the DNS suffix come from the `tailscale` 1Password item through External Secrets.
 A Tailscale-owned `ClusterExternalSecret` distributes the DNS suffix as `tailscale-config` to
 consumer namespaces; OAuth credentials stay in `tailscale`. Each consumer app owns only its Ingress and

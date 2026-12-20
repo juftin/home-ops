@@ -7,3 +7,14 @@ spec:
   selector:
     matchLabels:
       app: operator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ingress-proxies
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      tailscale.com/parent-resource: ingress-proxies
+      tailscale.com/parent-resource-type: proxygroup
