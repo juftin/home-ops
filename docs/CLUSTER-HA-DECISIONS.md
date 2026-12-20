@@ -255,3 +255,13 @@ operator review for every row.
    scrape) is needed before Phase 2.
 
 **Rollback:** none — read-only inspection plus docs.
+
+## Phase 6 validation & D2 revisit (2026-12-20)
+
+Executed after Phases 0-5 (see PRs #385-#409, #411, #413+):
+
+- **Chaos drain drill** (`kubectl drain hp-elitedesk-800-g6-3`, 03:24:26Z): drain completed in \<1m. The only friction was Longhorn instance-manager PDB (`minAvailable: 1`) retrying evictions until sibling instance managers rescheduled. Authentik stayed Ready throughout (CNPG quorum), both CNPG clusters stayed `ready=3`, ingress/auth unchanged (t3code 302 throughout). Uncordoned 03:26:21Z; redis-ha, instance managers, and evicted workloads resettled within ~2-3m. No manual intervention beyond the expected PDB wait.
+- **Backup/restore drills**: Herdr workspace backup (`manual-first-snap`, 681MB) restored to a scratch PVC from the SeaweedFS backupstore (1346 files verified); CNPG PITR restore from barman backup verified (`camply` scratch cluster: users/migrations matching). Authentik CNPG failover drill: primary pod deleted, quorum promotion in ~20s, Authentik stayed Ready.
+- **D2 revisit (off-site copies): DEFER.** Local distributed backups (SeaweedFS backupstore on controller NVMe, RF2) plus Longhorn snapshots cover node/disk loss and logical deletion. Off-site S3/R2 replica remains a Phase 5+ option to revisit after a real incident or when the backupstore grows beyond comfortable on-node capacity; no second backup target is configured today. Recorded here so the deferral is explicit, not accidental.
+- **Break-glass**: operator-local procedure documented in STORAGE-AND-BACKUPS.md (bootstrap admin password from 1Password + direct LAN/port-forward access to Authentik/CNPG when the public ingress path is down). The fail-closed remote-auth spec is unchanged.
+- **Not done (gated)**: full etcd DR drill (`bootstrap:talos` → `bootstrap:apps`) — destructive, needs its own approved window; first snapshot is taken/verified/off-host as the prerequisite. Physical items (UPS, second switch, spare node, NIC bonding), second Cloudflare Tunnel, and second LAN DNS IP are hardware/router work outside Git.

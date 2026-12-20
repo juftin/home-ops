@@ -211,3 +211,13 @@ Because all cluster state is declared in Git and external secrets live in 1Passw
    - Any stateful PVC data (PostgreSQL databases for `camply`, `lunchmoney`, `agentsview`; agent workspaces/homes; Loki/Prometheus history) must be restored from backups or re-initialized if not backed up off-node.
 5. **Re-encrypt updated `kubeconfig`** (if cluster PKI changed):
    - Run `task encrypt` and commit updated `secrets/kubeconfig.enc.yaml`.
+
+### Break-glass access (operator-local)
+
+If the public ingress/auth path is down (e.g. Cloudflare Tunnel or Envoy outage) but the cluster itself is reachable from the LAN:
+
+1. Port-forward to Authentik directly: `kubectl -n authentik port-forward svc/authentik-server 9000:9000`, then visit `http://localhost:9000/if/flow/default-authentication-flow/`.
+2. Sign in with the bootstrap admin: password is `AUTHENTIK_BOOTSTRAP_PASSWORD` in the 1Password `authentik` item (synced into the `authentik-env` secret). This is the break-glass credential — rotate it after any use.
+3. For database-level access, exec into a CNPG primary pod: `kubectl -n authentik exec authentik-cnpg-1 -c postgres -- psql -U postgres` (same in `camply` for `camply-cnpg-*`).
+
+This is an operator-local recovery path only; it does not change the fail-closed posture for remote users, and protected apps still require Authentik authentication through their normal ingress routes.
