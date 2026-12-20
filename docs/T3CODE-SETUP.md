@@ -51,7 +51,9 @@ passwords.
   SHA-256 checksums in `docker/t3code/Dockerfile`.
 - The app container runs `/opt/t3code/t3 serve` via `start.sh` with `workingDir: /workspace`,
   listening on `0.0.0.0:3773` with `T3CODE_HOME=/home/node/.t3`,
-  `T3CODE_SERVER_BROWSER_SANDBOX=0`, and `T3CODE_TELEMETRY_ENABLED=false`. `start.sh` redacts
+  `T3CODE_ENVIRONMENT_LABEL=home-ops`, `T3CODE_SERVER_BROWSER_SANDBOX=0`, and
+  `T3CODE_TELEMETRY_ENABLED=false`. The label override names this T3 Code server `home-ops`
+  instead of the pod hostname; `/.well-known/t3/environment` reports it. `start.sh` redacts
   the startup administrative pairing token/URL/QR block from stdout so Alloy/Loki never retain
   live pairing credentials (generate one-time pairing links on demand with
   `t3 auth pairing create`).
@@ -152,6 +154,7 @@ Confirm an unauthenticated request to `https://t3code.${SECRET_DOMAIN}` redirect
 verify T3 Code's own endpoints directly (bypassing Pomerium's SSO redirect), hit the Tailscale URL
 (`https://t3code.<tailnet-DNS-suffix>`) or run inside the pod against `http://127.0.0.1:3773`:
 unauthenticated requests to `/api/auth/session` must report `"authenticated":false`, and
-`/.well-known/t3/environment` must respond with HTTP 200. Verify DNS and public HTTPS succeed from
-the pod while connections to `kubernetes.default.svc:443`, other agents, node/LAN IPs, and
-`169.254.169.254` fail, as described in [agent isolation](ARCHITECTURE.md#agent-isolation).
+`/.well-known/t3/environment` must respond with HTTP 200 with `"label":"home-ops"`. Verify DNS
+and public HTTPS succeed from the pod while connections to `kubernetes.default.svc:443`, other
+agents, node/LAN IPs, and `169.254.169.254` fail, as described in
+[agent isolation](ARCHITECTURE.md#agent-isolation).

@@ -72,6 +72,7 @@ controllers:
           T3CODE_HOME: /home/node/.t3
           T3CODE_HOST: 0.0.0.0
           T3CODE_PORT: &port 3773
+          T3CODE_ENVIRONMENT_LABEL: home-ops
           T3CODE_SERVER_BROWSER_SANDBOX: "0"
           T3CODE_TELEMETRY_ENABLED: "false"
         envFrom:
