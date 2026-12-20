@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: camply-cnpg
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: camply-cnpg
+      rules:
+        - alert: CamplyPostgresWALArchivingFailing
+          expr: |
+            (
+              cnpg_pg_stat_archiver_last_failed_time{namespace="camply",job="camply/camply-cnpg"}
+              > cnpg_pg_stat_archiver_last_archived_time{namespace="camply",job="camply/camply-cnpg"}
+            )
+            and (cnpg_pg_replication_in_recovery{namespace="camply",job="camply/camply-cnpg"} == 0)
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Camply PostgreSQL WAL archiving is failing"
+            description: "The Camply primary {{ $labels.pod }} has reported a newer WAL archive failure than its last success for 10 minutes. Check CNPG and the SeaweedFS backupstore."
