@@ -1,0 +1,25 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: camply-barman-plugin-pilot
+  namespace: camply
+spec:
+  instances: 1
+  bootstrap:
+    recovery:
+      source: camply-backup-archive
+      database: camply
+      owner: camply
+      recoveryTarget:
+        backupID: "20261220T044158"
+        targetName: camply_barman_plugin_pilot_20261220
+  storage:
+    size: 10Gi
+    storageClass: longhorn
+  externalClusters:
+    - name: camply-backup-archive
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: camply-backupstore
+          serverName: camply-cnpg-production
