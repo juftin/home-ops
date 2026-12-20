@@ -36,6 +36,10 @@ controllers:
             const dir = '/home/node/.openclaw';
             const seed = '/config/openclaw.json';
             fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+            for (const target of ['/home/node/.cache', dir + '/tmp']) {
+              fs.mkdirSync(target, { recursive: true, mode: 0o700 });
+              fs.chmodSync(target, 0o700);
+            }
             if (!fs.existsSync(dir + '/openclaw.json')) {
               fs.copyFileSync(seed, dir + '/openclaw.json');
               fs.chmodSync(dir + '/openclaw.json', 0o600);
