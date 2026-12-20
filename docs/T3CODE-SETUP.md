@@ -43,7 +43,7 @@ passwords.
 ## Runtime and Storage
 
 - T3 Code is built into `ghcr.io/juftin/home-ops/t3code` (from `docker/t3code/Dockerfile`), based
-  on `docker.io/library/debian:bookworm` with official release **v0.1.11** from
+  on `docker.io/library/debian:bookworm` with official release **v0.1.17** from
   [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases) unpacked at `/opt/t3code`
   (verified via pinned SHA-256 checksums for x86-64 and ARM64), Chromium's required shared
   libraries and Liberation fonts baked in, and the shared coding CLIs baked into
@@ -52,10 +52,10 @@ passwords.
 - The app container runs `/opt/t3code/t3 serve` via `start.sh` with `workingDir: /workspace`,
   listening on `0.0.0.0:3773` with `T3CODE_HOME=/home/node/.t3`,
   `T3CODE_ENVIRONMENT_LABEL=home-ops`, `T3CODE_SERVER_BROWSER_SANDBOX=0`, and
-  `T3CODE_TELEMETRY_ENABLED=false`. The label override names this T3 Code server `home-ops`
-  instead of the pod hostname; `/.well-known/t3/environment` reports it. `start.sh` redacts
-  the startup administrative pairing token/URL/QR block from stdout so Alloy/Loki never retain
-  live pairing credentials (generate one-time pairing links on demand with
+  `T3CODE_TELEMETRY_ENABLED=false`. The label override (available since v0.1.12) names this T3
+  Code server `home-ops` instead of the pod hostname; `/.well-known/t3/environment` reports it.
+  `start.sh` redacts the startup administrative pairing token/URL/QR block from stdout so Alloy/Loki
+  never retain live pairing credentials (generate one-time pairing links on demand with
   `t3 auth pairing create`).
 - A 10 GiB `node-local` home PVC persists `/home/node` (matching UID 1000's `/etc/passwd` home so
   OpenSSH and Git over SSH persist `.ssh` cleanly): T3 Code's SQLite database, pairing state,
