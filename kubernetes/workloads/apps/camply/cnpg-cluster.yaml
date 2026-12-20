@@ -9,9 +9,11 @@ spec:
     initdb:
       database: camply
       owner: camply
+  affinity:
+    podAntiAffinityType: required
   storage:
     size: 10Gi
-    storageClass: longhorn
+    storageClass: longhorn-cnpg-local
   resources:
     requests:
       cpu: 200m
