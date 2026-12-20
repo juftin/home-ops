@@ -90,7 +90,7 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 
 Authentik is deployed from `kubernetes/workloads/auth/authentik/` into the `authentik` namespace.
 
-Spegel runs from `kubernetes/workloads/spegel/spegel/` in the PSA-privileged `spegel` namespace; its DaemonSet serves already-pulled image layers from peers so pod restarts do not depend on upstream registries.
+Spegel runs from `kubernetes/workloads/spegel/spegel/` in the PSA-privileged `spegel` namespace; its DaemonSet serves already-pulled image layers from peers so pod restarts do not depend on upstream registries. `registryFilters` excludes `latest` tags from peer tag resolution, so mutable tags are resolved against the upstream registry instead of being pinned to the first digest cached in the cluster.
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
