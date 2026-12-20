@@ -17,3 +17,4 @@ resources:
   - ./externalsecret.yaml
   - ./pvc.yaml
   - ./prometheusrule.yaml
+  - ./recovery-pilot-backup.yaml

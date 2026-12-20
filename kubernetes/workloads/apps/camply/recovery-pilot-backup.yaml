@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: camply-recovery-pilot-base
+  namespace: camply
+spec:
+  cluster:
+    name: camply-cnpg
+  method: barmanObjectStore
+  target: primary
