@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/library/debian:bookworm
+FROM docker.io/library/debian:trixie
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils zsh \
