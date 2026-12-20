@@ -8,6 +8,7 @@ kubeProxy:
   enabled: false
 prometheus:
   prometheusSpec:
+    replicas: 2
     additionalScrapeConfigs:
       - job_name: etcd
         metrics_path: /metrics
@@ -56,6 +57,7 @@ grafana:
 alertmanager:
   enabled: true
   alertmanagerSpec:
+    replicas: 3
     secrets:
       - alertmanager-slack-webhook
   config:
