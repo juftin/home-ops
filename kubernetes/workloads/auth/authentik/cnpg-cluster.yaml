@@ -8,9 +8,11 @@ spec:
     initdb:
       database: authentik
       owner: authentik
+  affinity:
+    podAntiAffinityType: required
   storage:
     size: 8Gi
-    storageClass: longhorn
+    storageClass: longhorn-cnpg-local
   resources:
     requests:
       cpu: 200m

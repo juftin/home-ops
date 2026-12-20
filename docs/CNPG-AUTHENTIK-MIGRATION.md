@@ -16,7 +16,34 @@ Use the [CNPG point-in-time recovery guide](https://cloudnative-pg.io/docs/curre
 to select a recovery target. Prometheus exposes the archive's recovery window and latest
 backup via the `barman_cloud_cloudnative_pg_io_*` metrics.
 
-## Staged state (deployed by the operator PR)
+## Local PostgreSQL storage
+
+Camply and Authentik use `longhorn-cnpg-local`. Each instance has one Longhorn
+`strict-local` data replica on the same node as its PostgreSQL pod. Required pod
+anti-affinity on the hostname keeps the three PostgreSQL instances on separate nodes.
+CloudNativePG provides synchronous replication and quorum-aware failover. The Longhorn
+CSI snapshot class and Barman Cloud recovery path continue to apply.
+
+A failed disk or node takes its database instance out of service. CloudNativePG can
+serve from a surviving instance and rebuild the lost standby once a third eligible node
+is available. A volume tied to failed hardware cannot simply be attached on another node.
+
+For a planned node drain, check the health of both databases and switch any primary off
+the node first. Use CloudNativePG's [local-storage maintenance procedure](https://cloudnative-pg.io/docs/1.31/kubernetes_upgrade/)
+when the existing volume will be reused. The default Longhorn drain policy can block
+evictions when a node holds a volume's last replica. For a temporary, in-place node reboot,
+Longhorn's `allow-if-replica-is-stopped` policy allows a drain once the local volumes are
+detached. Apply it only for the maintenance window and restore the previous policy
+afterward. Check other volumes with a single copy before changing that cluster-wide setting.
+
+To change an existing cluster's storage class, update the Cluster in Git first. Run a
+fresh Barman backup, rebuild one standby at a time, and wait for three ready instances
+before proceeding. Use `kubectl cnpg destroy --keep-pvc CLUSTER INSTANCE` to retain the old
+claim during the rebuild. Switch to a rebuilt standby before replacing the original
+primary. Verify pod-to-volume placement, synchronous replication, and successful CSI and
+Barman backups before retiring the detached claims.
+
+## Original staging (deployed by the operator PR)
 
 - CloudNativePG operator in `cnpg-system` (2 replicas, leader-elect, `minAvailable: 1` PDB).
 - `Cluster/authentik-cnpg` in the `authentik` namespace: 3 instances, 8Gi `longhorn` volumes, `synchronous: {method: any, number: 1, failoverQuorum: true}`, PodMonitor enabled. It starts **empty** — Authentik still uses the embedded PostgreSQL. Nothing user-facing changes in this stage.
