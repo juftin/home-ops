@@ -69,6 +69,17 @@ spec:
         name: cnpg-default-monitoring
       - kind: Secret
         name: authentik-env
+      - kind: Secret
+        name: 'ingress-proxies-*'
+      - group: operator.victoriametrics.com
+        kind: VMRule
+        name: '*'
+      - group: operator.victoriametrics.com
+        kind: VMServiceScrape
+        name: '*'
+      - group: operator.victoriametrics.com
+        kind: VMPodScrape
+        name: '*'
   roles:
     - name: admin
       description: Platform administrators with write operations
