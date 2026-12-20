@@ -35,5 +35,5 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "OOMKilled event seen in logs for {{ $labels.`kubernetes.pod_namespace` }}/{{ $labels.`kubernetes.pod_name` }}"
+            summary: 'OOMKilled event seen in logs for {{ index $labels "kubernetes.pod_namespace" }}/{{ index $labels "kubernetes.pod_name" }}'
             description: "VictoriaLogs recorded {{ $value }} OOMKilled log entries in the last 5m."
