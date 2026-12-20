@@ -420,6 +420,31 @@ entries:
       target: !KeyOf radar-app
       policy: !KeyOf admin-access
       order: 0
+  - model: authentik_providers_proxy.proxyprovider
+    id: longhorn-proxy
+    identifiers:
+      name: longhorn
+    attrs:
+      mode: proxy
+      external_host: "https://longhorn.${SECRET_DOMAIN}"
+      internal_host: "http://longhorn-frontend.longhorn-system.svc.cluster.local:80"
+      intercept_header_auth: false
+      property_mappings:
+        - !KeyOf public-host
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+  - model: authentik_core.application
+    id: longhorn-app
+    identifiers:
+      slug: longhorn
+    attrs:
+      name: longhorn
+      provider: !KeyOf longhorn-proxy
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf longhorn-app
+      policy: !KeyOf admin-access
+      order: 0
   - model: authentik_outposts.outpost
     identifiers:
       managed: goauthentik.io/outposts/embedded
@@ -435,3 +460,4 @@ entries:
         - !KeyOf argocd-proxy
         - !KeyOf grafana-proxy
         - !KeyOf radar-proxy
+        - !KeyOf longhorn-proxy
