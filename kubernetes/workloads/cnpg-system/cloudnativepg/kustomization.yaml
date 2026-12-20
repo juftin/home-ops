@@ -8,3 +8,9 @@ helmCharts:
     namespace: cnpg-system
     includeCRDs: true
     valuesFile: ./values.yaml
+  - name: plugin-barman-cloud
+    repo: oci://ghcr.io/cloudnative-pg/charts
+    version: 0.9.0
+    releaseName: plugin-barman-cloud
+    namespace: cnpg-system
+    includeCRDs: true
