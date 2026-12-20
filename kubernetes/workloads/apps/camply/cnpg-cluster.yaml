@@ -24,25 +24,13 @@ spec:
       number: 1
       failoverQuorum: true
   backup:
-    retentionPolicy: "7d"
     volumeSnapshot:
       className: longhorn
-    barmanObjectStore:
-      destinationPath: s3://longhorn-backups/cnpg-camply
-      endpointURL: http://seaweedfs-backupstore-s3.longhorn-system.svc.cluster.local:8333
-      s3Credentials:
-        accessKeyId:
-          name: longhorn-backupstore-credentials
-          key: AWS_ACCESS_KEY_ID
-        secretAccessKey:
-          name: longhorn-backupstore-credentials
-          key: AWS_SECRET_ACCESS_KEY
-      # The pre-cutover cluster owns the camply-cnpg archive.
-      serverName: camply-cnpg-production
-      wal:
-        compression: gzip
-        maxParallel: 4
-      data:
-        compression: gzip
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: camply-backupstore
+        serverName: camply-cnpg-production
   monitoring:
     enablePodMonitor: true

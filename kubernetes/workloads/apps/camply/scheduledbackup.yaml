@@ -20,4 +20,6 @@ spec:
     name: camply-cnpg
   schedule: "0 15 */6 * * *"
   backupOwnerReference: cluster
-  method: barmanObjectStore
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
