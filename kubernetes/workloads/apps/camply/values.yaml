@@ -4,7 +4,8 @@ image:
 annotations:
   reloader.stakater.com/auto: "true"
 database:
-  existingSecret: camply-home-ops
+  host: camply-cnpg-rw
+  existingSecret: camply-cnpg-db
 env:
   CAMPLY_AUTH_MODE: auth0
   CAMPLY_INVITE_ONLY: "true"
@@ -46,6 +47,9 @@ beat:
     limits:
       memory: 1Gi
 postgresql:
+  # Retired by CNPG cutover (Phase 4): Camply now uses camply-cnpg-rw.
+  # Embedded claim retained for rollback.
+  enabled: false
   persistence:
     existingClaim: camply-db-data-longhorn
 valkey:
