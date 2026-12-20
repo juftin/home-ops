@@ -25,3 +25,14 @@ spec:
   backup:
     volumeSnapshot:
       className: longhorn
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: cnpg-local-pilot-snapshot
+  namespace: camply
+spec:
+  cluster:
+    name: cnpg-local-pilot
+  method: volumeSnapshot
+  target: primary
