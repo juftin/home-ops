@@ -1,0 +1,31 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: camply-recovery-pilot
+  namespace: camply
+spec:
+  instances: 1
+  bootstrap:
+    recovery:
+      source: camply-production-archive
+      database: camply
+      owner: camply
+      recoveryTarget:
+        backupID: "20261220T043324"
+        targetName: camply_recovery_pilot_20261220
+  storage:
+    size: 10Gi
+    storageClass: longhorn
+  externalClusters:
+    - name: camply-production-archive
+      barmanObjectStore:
+        destinationPath: s3://longhorn-backups/cnpg-camply
+        endpointURL: http://seaweedfs-backupstore-s3.longhorn-system.svc.cluster.local:8333
+        serverName: camply-cnpg-production
+        s3Credentials:
+          accessKeyId:
+            name: longhorn-backupstore-credentials
+            key: AWS_ACCESS_KEY_ID
+          secretAccessKey:
+            name: longhorn-backupstore-credentials
+            key: AWS_SECRET_ACCESS_KEY

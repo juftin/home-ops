@@ -18,3 +18,4 @@ resources:
   - ./pvc.yaml
   - ./prometheusrule.yaml
   - ./recovery-pilot-backup.yaml
+  - ./recovery-pilot-restore.yaml
