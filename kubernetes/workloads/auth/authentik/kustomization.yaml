@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: authentik
 resources:
   - ./cnpg-cluster.yaml
+  - ./cnpg-local-migrate-job.yaml
   - ./barman-objectstore.yaml
   - ./cnpg-secretstore.yaml
   - ./scheduledbackup.yaml
@@ -32,4 +33,3 @@ configMapGenerator:
     files:
       - ./branding/retro-sign-in.css
       - ./branding/terminal.png
-  - ./cnpg-local-migrate-job.yaml
