@@ -62,6 +62,14 @@ The service auto-approver lets the tagged proxies advertise operator-managed Tai
 Each HTTPS Ingress has its own named Service on the tailnet. Tailnet grants can target an individual
 Service (for example, `svc:t3code`) or a shared Service tag.
 
+Shared ingresses use `tailscale.com/http-redirect: "true"` so the proxies can advertise a new
+Service before its HTTPS certificate exists. Port 80 only redirects to HTTPS. Without the redirect,
+the operator can wait for a certificate while the tailnet waits for an advertised Service host.
+If the Service has ready hosts awaiting approval, approve them in the Tailscale admin console
+or configure the service auto-approver above. An Ingress can show an address with only port 80
+while certificate issuance is pending. Verify port 443 and an HTTPS response before cutting over.
+See the [upstream certificate bootstrap issue](https://github.com/tailscale/tailscale/issues/20716).
+
 Before migrating existing hostnames, verify a test Ingress on the group from a tailnet client.
 The operator retires the standalone device and publishes the hostname as a Tailscale Service,
 so allow for a brief interruption while DNS and HTTPS converge. Verify the production hostnames
