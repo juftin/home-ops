@@ -98,7 +98,7 @@ ______________________________________________________________________
 - [X] T028 [P] [US4] Update `kubernetes/argocd/appproject.yaml` to remove obsolete orphan-ignore entries for `kube-prometheus-stack-admission`, `prometheus-kube-prometheus-stack-prometheus-db-*`, and `ServiceMonitor/loki`
 - [X] T029 [P] [US4] Update `kubernetes/argocd/applicationset.yaml` to remove the obsolete `ignoreDifferences` stanza for `StatefulSet/loki`
 - [X] T030 [US4] Run `task lint`, `task dev:validate`, and `task dev:validate:ci` and verify zero formatting, render, or Kubeconform schema errors
-- [ ] T031 [US4] Verify on live cluster that `prometheus-operator-crds` owns `monitoring.coreos.com/v1` CRDs, all 15+ workload charts reconcile cleanly with zero orphaned ArgoCD warnings, and run `task dev:stop` to restore ArgoCD refs to `main`
+- [X] T031 [US4] Verify on live cluster that `prometheus-operator-crds` owns `monitoring.coreos.com/v1` CRDs, all 15+ workload charts reconcile cleanly with zero orphaned ArgoCD warnings, and run `task dev:stop` to restore ArgoCD refs to `main`
 
 **Checkpoint**: Legacy stack is fully decommissioned with zero regressions.
 
