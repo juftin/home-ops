@@ -31,6 +31,7 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: camply-backupstore
+        # The pre-cutover cluster owns the camply-cnpg archive.
         serverName: camply-cnpg-production
   monitoring:
     enablePodMonitor: true
