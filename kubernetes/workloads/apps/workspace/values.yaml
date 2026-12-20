@@ -1,5 +1,6 @@
 controllers:
   workspace:
+    strategy: RollingUpdate
     containers:
       app:
         image:
