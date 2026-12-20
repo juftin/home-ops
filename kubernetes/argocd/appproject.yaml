@@ -42,6 +42,8 @@ spec:
         name: operator
       - kind: Secret
         name: 'ts-*'
+      - kind: Secret
+        name: '*.ts.net'
       - kind: Service
         name: 'ts-*'
       - group: apps
@@ -55,8 +57,20 @@ spec:
         kind: Role
         name: 'ts-*'
       - group: rbac.authorization.k8s.io
+        kind: Role
+        name: '*.ts.net'
+      - group: rbac.authorization.k8s.io
         kind: RoleBinding
         name: 'ts-*'
+      - group: rbac.authorization.k8s.io
+        kind: RoleBinding
+        name: '*.ts.net'
+      - kind: Secret
+        name: 'barman-cloud-*-tls'
+      - kind: ConfigMap
+        name: cnpg-default-monitoring
+      - kind: Secret
+        name: authentik-env
       - kind: PersistentVolumeClaim
         name: 'prometheus-kube-prometheus-stack-prometheus-db-*'
       - group: monitoring.coreos.com
