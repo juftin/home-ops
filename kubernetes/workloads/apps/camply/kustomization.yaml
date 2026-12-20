@@ -3,7 +3,7 @@ kind: Kustomization
 helmCharts:
   - name: camply-web
     repo: oci://ghcr.io/juftin/charts
-    version: 2.45.0
+    version: v2.52.0
     releaseName: camply
     namespace: camply
     includeCRDs: true
