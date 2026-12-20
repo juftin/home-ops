@@ -6,6 +6,7 @@ resources:
   - ./barman-objectstore.yaml
   - ./cnpg-secretstore.yaml
   - ./scheduledbackup.yaml
+  - ./barman-pilot-restore.yaml
   - ./barman-pilot-backup.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml

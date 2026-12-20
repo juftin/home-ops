@@ -1,0 +1,25 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: authentik-barman-plugin-pilot
+  namespace: authentik
+spec:
+  instances: 1
+  bootstrap:
+    recovery:
+      source: authentik-backup-archive
+      database: authentik
+      owner: authentik
+      recoveryTarget:
+        backupID: "20261220T044440"
+        targetName: authentik_barman_plugin_pilot_20261220
+  storage:
+    size: 10Gi
+    storageClass: longhorn
+  externalClusters:
+    - name: authentik-backup-archive
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: authentik-backupstore
+          serverName: authentik-cnpg
