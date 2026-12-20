@@ -34,3 +34,4 @@ spec:
         serverName: authentik-cnpg
   monitoring:
     enablePodMonitor: true
+    disableDefaultQueries: true
