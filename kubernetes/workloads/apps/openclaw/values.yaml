@@ -16,11 +16,25 @@ controllers:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
-      config:
+      fix-home-perms:
         image: &image
           repository: ghcr.io/juftin/home-ops/openclaw
           tag: latest
           pullPolicy: Always
+        command: [/bin/sh, -ec]
+        args:
+          - 'chown 1000:1000 /home/node && chmod 0750 /home/node'
+        securityContext:
+          runAsNonRoot: false
+          runAsUser: 0
+          runAsGroup: 0
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+            add: ["CHOWN", "FOWNER"]
+      config:
+        image: *image
         env:
           OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
           OPENCLAW_GATEWAY_TOKEN: &gatewayToken
@@ -232,6 +246,8 @@ persistence:
     advancedMounts:
       openclaw:
         app:
+          - path: /home/node
+        fix-home-perms:
           - path: /home/node
         install-agents:
           - path: /home/node
