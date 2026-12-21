@@ -97,11 +97,8 @@ valkey:
   persistence:
     existingClaim: camply-valkey-data-longhorn
 victoriaMetrics:
-  enabled: false
-  externalUrl: http://vmsingle-victoria-metrics-k8s-stack.observability.svc.cluster.local:8428
-  queryFilter: '{namespace="camply"}'
-vmServiceScrape:
-  enabled: true
+  persistence:
+    existingClaim: camply-victoria-metrics-data-longhorn
 route:
   enabled: true
   hostnames:
