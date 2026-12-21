@@ -61,13 +61,39 @@ alertmanager:
       slack_api_url_file: /etc/vm/secrets/alertmanager-slack-webhook/webhook-url
     route:
       receiver: slack
+      group_by:
+        - alertname
+        - namespace
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 4h
       routes:
         - receiver: "null"
           matchers:
-            - alertname = "Watchdog"
+            - severity = "none"
+        - receiver: slack
+          matchers:
+            - severity = "critical"
+          repeat_interval: 1h
+        - receiver: slack
+          matchers:
+            - severity = "info"
+          repeat_interval: 24h
+    inhibit_rules:
+      - source_matchers:
+          - severity = "critical"
+        target_matchers:
+          - severity =~ "warning|info"
+        equal:
+          - alertname
+          - namespace
+      - source_matchers:
+          - severity = "warning"
+        target_matchers:
+          - severity = "info"
+        equal:
+          - alertname
+          - namespace
     receivers:
       - name: "null"
       - name: slack
