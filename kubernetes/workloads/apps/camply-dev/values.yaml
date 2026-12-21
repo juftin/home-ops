@@ -35,9 +35,9 @@ valkey:
   persistence:
     existingClaim: camply-dev-valkey-longhorn
     annotations: *keep-pvc
-prometheus:
+victoriaMetrics:
   persistence:
-    existingClaim: camply-dev-prometheus-longhorn
+    existingClaim: camply-dev-victoria-metrics-longhorn
     annotations: *keep-pvc
 route:
   enabled: true

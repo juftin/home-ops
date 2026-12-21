@@ -27,7 +27,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: camply-dev-prometheus-longhorn
+  name: camply-dev-victoria-metrics-longhorn
   namespace: camply-dev
 spec:
   accessModes:

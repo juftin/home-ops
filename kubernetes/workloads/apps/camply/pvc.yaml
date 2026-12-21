@@ -17,7 +17,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: camply-prometheus-data-longhorn
+  name: camply-victoria-metrics-data-longhorn
   namespace: camply
   annotations:
     helm.sh/resource-policy: keep
