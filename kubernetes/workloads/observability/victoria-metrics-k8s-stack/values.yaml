@@ -37,6 +37,8 @@ vmagent:
 vmalert:
   enabled: true
   spec:
+    extraArgs:
+      external.url: "https://grafana.juftin.dev"
     selectAllByDefault: false
     ruleNamespaceSelector: {}
     ruleSelector:
@@ -102,11 +104,13 @@ alertmanager:
             send_resolved: true
             color: '{{ if eq .Status "firing" }}{{ if eq .CommonLabels.severity "critical" }}danger{{ else }}warning{{ end }}{{ else }}good{{ end }}'
             title: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .GroupLabels.alertname }}'
+            title_link: '{{ (index .Alerts 0).GeneratorURL }}'
             text: |-
               {{ range .Alerts -}}
               *Alert:* {{ .Annotations.summary }}{{ if .Labels.severity }} ({{ .Labels.severity }}){{ end }}
               {{ if .Labels.instance }}*Instance:* `{{ .Labels.instance }}`
               {{ end }}{{ if .Annotations.description }}{{ .Annotations.description }}{{ end }}
+              {{ if .Annotations.dashboard }}<{{ .Annotations.dashboard }}|Dashboard> {{ end }}{{ if .Annotations.runbook_url }}<{{ .Annotations.runbook_url }}|Runbook> {{ end }}{{ if .GeneratorURL }}<{{ .GeneratorURL }}|Explore>{{ end }}
               {{ end }}
 external:
   vl:
