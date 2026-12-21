@@ -159,6 +159,7 @@ kubeControllerManager:
             caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
             insecureSkipVerify: true
 kubeScheduler:
+  enabled: false
   vmScrape:
     spec:
       endpoints:
