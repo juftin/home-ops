@@ -33,6 +33,7 @@ vmagent:
               - 192.168.1.154:2381
     extraArgs:
       promscrape.streamParse: "true"
+      promscrape.maxScrapeSize: "64MiB"
 vmalert:
   enabled: true
   spec:
@@ -112,3 +113,23 @@ kubeEtcd:
   enabled: false
 kubeProxy:
   enabled: false
+kubeControllerManager:
+  vmScrape:
+    spec:
+      endpoints:
+        - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          port: http-metrics
+          scheme: https
+          tlsConfig:
+            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            insecureSkipVerify: true
+kubeScheduler:
+  vmScrape:
+    spec:
+      endpoints:
+        - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          port: http-metrics
+          scheme: https
+          tlsConfig:
+            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            insecureSkipVerify: true
