@@ -3,8 +3,6 @@ image:
   tag: latest-push-bridge
 annotations:
   reloader.stakater.com/auto: "true"
-migrations:
-  waitForBackend: false
 database:
   host: camply-cnpg-rw
   existingSecret: camply-cnpg-db
@@ -66,12 +64,11 @@ backend:
           key: CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET
     CAMPLY_AUTH0_MANAGEMENT_AUDIENCE: https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/
 worker:
-  # Managed by KEDA ScaledObject (scaledobject.yaml).
-  replicas: null
+  replicas: 2
   terminationGracePeriodSeconds: 180
   podDisruptionBudget:
     enabled: true
-    maxUnavailable: 1
+    minAvailable: 1
   topologySpreadConstraints:
     - maxSkew: 1
       topologyKey: kubernetes.io/hostname

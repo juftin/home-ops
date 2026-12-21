@@ -18,4 +18,3 @@ resources:
   - ./externalsecret.yaml
   - ./pvc.yaml
   - ./prometheusrule.yaml
-  - ./scaledobject.yaml
