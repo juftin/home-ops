@@ -35,10 +35,12 @@ valkey:
   persistence:
     existingClaim: camply-dev-valkey-longhorn
     annotations: *keep-pvc
-prometheus:
-  persistence:
-    existingClaim: camply-dev-prometheus-longhorn
-    annotations: *keep-pvc
+victoriaMetrics:
+  enabled: false
+  externalUrl: http://vmsingle-victoria-metrics-k8s-stack.observability.svc.cluster.local:8428
+  queryFilter: '{namespace="camply-dev"}'
+vmServiceScrape:
+  enabled: true
 route:
   enabled: true
   hostnames:

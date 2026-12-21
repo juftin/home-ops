@@ -3,6 +3,8 @@ image:
   tag: latest-push-bridge
 annotations:
   reloader.stakater.com/auto: "true"
+migrations:
+  waitForBackend: false
 database:
   host: camply-cnpg-rw
   existingSecret: camply-cnpg-db
@@ -22,7 +24,38 @@ env:
   CAMPLY_CORS_ORIGINS: '["https://camply.rocks"]'
   CAMPLY_PUSH_BRIDGE_ORIGIN: https://camply.rocks
   CAMPLY_PUSH_BRIDGE_ANDROID_APP_ID: "1:985931614173:android:e33d6e0104c192077cd834"
+frontend:
+  replicas: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/instance: camply
+          app.kubernetes.io/component: frontend
 backend:
+  replicas: 2
+  minReadySeconds: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/instance: camply
+          app.kubernetes.io/component: backend
   firebaseCredentialsSecret: camply-home-ops
   env:
     CAMPLY_AUTH0_MANAGEMENT_CLIENT_ID: kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs
@@ -33,6 +66,20 @@ backend:
           key: CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET
     CAMPLY_AUTH0_MANAGEMENT_AUDIENCE: https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/
 worker:
+  # Managed by KEDA ScaledObject (scaledobject.yaml).
+  replicas: null
+  terminationGracePeriodSeconds: 180
+  podDisruptionBudget:
+    enabled: true
+    maxUnavailable: 1
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/instance: camply
+          app.kubernetes.io/component: worker
   resources:
     requests:
       cpu: 300m
@@ -52,9 +99,12 @@ postgresql:
 valkey:
   persistence:
     existingClaim: camply-valkey-data-longhorn
-prometheus:
-  persistence:
-    existingClaim: camply-prometheus-data-longhorn
+victoriaMetrics:
+  enabled: false
+  externalUrl: http://vmsingle-victoria-metrics-k8s-stack.observability.svc.cluster.local:8428
+  queryFilter: '{namespace="camply"}'
+vmServiceScrape:
+  enabled: true
 route:
   enabled: true
   hostnames:
