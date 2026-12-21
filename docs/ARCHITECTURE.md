@@ -46,6 +46,7 @@ kubernetes/workloads/
 ├── cert-manager/cert-manager/
 ├── cnpg-system/cloudnativepg/   # CloudNativePG operator
 ├── external-secrets/<app>/
+├── keda/keda/                    # event-driven autoscaling operator
 ├── kube-system/<app>/
 ├── longhorn-system/longhorn/
 ├── network/<app>/             # includes envoy-gateway, pomerium, cloudflare-tunnel, cloudflare-dns, k8s-gateway
@@ -91,6 +92,16 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 Authentik is deployed from `kubernetes/workloads/auth/authentik/` into the `authentik` namespace.
 
 Spegel runs from `kubernetes/workloads/spegel/spegel/` in the PSA-privileged `spegel` namespace; its DaemonSet serves already-pulled image layers from peers so pod restarts do not depend on upstream registries. `registryFilters` excludes `latest` tags from peer tag resolution, so mutable tags are resolved against the upstream registry instead of being pinned to the first digest cached in the cluster.
+
+KEDA runs in the `keda` namespace and provides event-driven autoscaling for workloads that
+explicitly define a `ScaledObject` or `ScaledJob`. Installing the operator alone does not scale
+existing workloads. Two replicas of each KEDA component use node anti-affinity and disruption
+budgets; the operator uses leader election, so failover can briefly interrupt scaling. Define scaling policies alongside their workloads, avoid managing the same
+target with another HPA, and configure ArgoCD to ignore the target's replica count when it is
+managed by an autoscaler. The existing metrics-server continues to provide resource metrics.
+After deployment, check `kubectl -n keda get deployments` and
+`kubectl get apiservice v1beta1.external.metrics.k8s.io` before enabling a scaling policy.
+See the [KEDA documentation](https://keda.sh/docs/2.21/) for supported triggers and policies.
 
 Agent tools distributes installer ConfigMaps to the agent namespaces.
 
