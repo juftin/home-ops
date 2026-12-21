@@ -80,6 +80,11 @@ spec:
       - group: operator.victoriametrics.com
         kind: VMPodScrape
         name: '*'
+      - kind: Secret
+        name: kedaorg-certs
+      - group: snapshot.storage.k8s.io
+        kind: VolumeSnapshot
+        name: '*-cnpg-volume-snapshot-*'
   roles:
     - name: admin
       description: Platform administrators with write operations

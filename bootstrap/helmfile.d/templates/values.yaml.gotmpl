@@ -155,10 +155,9 @@ configs:
       g, radar, role:radar
     scopes: '[groups, email]'
 repoServer:
+  replicas: 2
   autoscaling:
-    enabled: true
-    minReplicas: 2
-    maxReplicas: 3
+    enabled: false
   resources:
     requests:
       cpu: 250m
