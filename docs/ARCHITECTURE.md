@@ -95,7 +95,8 @@ Spegel runs from `kubernetes/workloads/spegel/spegel/` in the PSA-privileged `sp
 
 KEDA runs in the `keda` namespace and provides event-driven autoscaling for workloads that
 explicitly define a `ScaledObject` or `ScaledJob`. Installing the operator alone does not scale
-existing workloads. Define scaling policies alongside their workloads, avoid managing the same
+existing workloads. Two replicas of each KEDA component use node anti-affinity and disruption
+budgets; the operator uses leader election, so failover can briefly interrupt scaling. Define scaling policies alongside their workloads, avoid managing the same
 target with another HPA, and configure ArgoCD to ignore the target's replica count when it is
 managed by an autoscaler. The existing metrics-server continues to provide resource metrics.
 After deployment, check `kubectl -n keda get deployments` and
