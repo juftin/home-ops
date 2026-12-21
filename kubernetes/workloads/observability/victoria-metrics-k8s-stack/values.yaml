@@ -115,6 +115,10 @@ external:
   vl:
     read:
       url: http://victoria-logs-single-server.observability.svc.cluster.local:9428
+defaultRules:
+  rules:
+    RecordingRulesNoData:
+      enabled: false
 defaultDatasources:
   victorialogs:
     datasources:
