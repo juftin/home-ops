@@ -1,6 +1,6 @@
 fullnameOverride: camply
 image:
-  tag: latest-push-bridge
+  tag: latest
 annotations:
   reloader.stakater.com/auto: "true"
 database:
@@ -84,12 +84,6 @@ worker:
     limits:
       memory: 2Gi
 beat:
-  args:
-    - camply
-    - serve
-    - beat
-    - --sync-providers
-    - --schedule=/tmp/celerybeat-schedule
   resources:
     requests:
       cpu: 70m
