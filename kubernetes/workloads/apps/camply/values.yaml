@@ -22,6 +22,8 @@ env:
   CAMPLY_CORS_ORIGINS: '["https://camply.rocks"]'
   CAMPLY_PUSH_BRIDGE_ORIGIN: https://camply.rocks
   CAMPLY_PUSH_BRIDGE_ANDROID_APP_ID: "1:985931614173:android:e33d6e0104c192077cd834"
+  CAMPLY_ENVIRONMENT: production
+  CAMPLY_SENTRY_TRACES_SAMPLE_RATE: "0.2"
 frontend:
   replicas: 2
   podDisruptionBudget:
@@ -63,7 +65,23 @@ backend:
           name: camply-home-ops
           key: CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET
     CAMPLY_AUTH0_MANAGEMENT_AUDIENCE: https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/
+    CAMPLY_SENTRY_DSN:
+      valueFrom:
+        secretKeyRef:
+          name: camply-home-ops
+          key: CAMPLY_SENTRY_DSN
+    CAMPLY_FRONTEND_SENTRY_DSN:
+      valueFrom:
+        secretKeyRef:
+          name: camply-home-ops
+          key: CAMPLY_FRONTEND_SENTRY_DSN
 worker:
+  env:
+    CAMPLY_SENTRY_DSN:
+      valueFrom:
+        secretKeyRef:
+          name: camply-home-ops
+          key: CAMPLY_WORKER_SENTRY_DSN
   replicas: 2
   terminationGracePeriodSeconds: 180
   podDisruptionBudget:
@@ -84,6 +102,12 @@ worker:
     limits:
       memory: 2Gi
 beat:
+  env:
+    CAMPLY_SENTRY_DSN:
+      valueFrom:
+        secretKeyRef:
+          name: camply-home-ops
+          key: CAMPLY_WORKER_SENTRY_DSN
   resources:
     requests:
       cpu: 70m
