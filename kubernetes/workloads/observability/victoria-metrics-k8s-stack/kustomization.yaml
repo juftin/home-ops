@@ -8,6 +8,7 @@ resources:
   - ./vmrule-logs.yaml
   - ./vmalert-logs.yaml
   - ./dashboard-longhorn.yaml
+  - ./dashboard-node-temperatures.yaml
 helmCharts:
   - name: victoria-metrics-k8s-stack
     repo: https://victoriametrics.github.io/helm-charts/
