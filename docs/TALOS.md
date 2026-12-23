@@ -83,7 +83,7 @@ Pick a static IP in `192.168.1.0/24` that is outside your router's DHCP pool and
 Add a new entry under `nodes:` in `talos/talconfig.yaml`:
 
 ```yaml
-  - hostname: hp-elitedesk-800-g6-2
+  - hostname: hp-elitedesk-800-g6-4
     ipAddress: 192.168.1.56
     installDisk: /dev/disk/by-id/nvme-REPLACE_WITH_OS_DISK_ID
     machineSpec:
@@ -110,7 +110,9 @@ Add a new entry under `nodes:` in `talos/talconfig.yaml`:
 ```
 
 > [!NOTE]
-> If the new node has more than one active NIC, configure `spec.interfaces` in `kubernetes/workloads/kube-system/cilium/networks.yaml` so `CiliumL2AnnouncementPolicy` only announces LoadBalancer IPs on the primary LAN interface.
+> `kubernetes/workloads/kube-system/cilium/networks.yaml` pins `spec.interfaces` to `^enp3s0$`. If
+> a new node's primary LAN interface has a different name, add it to `spec.interfaces` so it can
+> participate in Cilium L2 LoadBalancer announcements.
 
 ### 5. Validate & Generate Machine Configs
 
@@ -147,7 +149,7 @@ talosctl --nodes <STATIC_IP> get members
 # Confirm the data disk is mounted at /var/mnt/storage
 talosctl --nodes <STATIC_IP> mounts | grep /var/mnt/storage
 
-# Confirm Kubernetes sees the node Ready and DaemonSets (Cilium, Alloy, etc.) are running
+# Confirm Kubernetes sees the node Ready and DaemonSets (Cilium, vlagent, Longhorn, etc.) are running
 kubectl get nodes -o wide
 kubectl get pods -A -o wide --field-selector spec.nodeName=<hostname>
 ```
@@ -160,7 +162,9 @@ talosctl --nodes <STATIC_IP> etcd members
 
 ### 8. Commit Changes
 
-Update the Hardware tables in `README.md` and `docs/index.md`, run `task lint` and `task dev:validate`, and open a PR with the updated `talos/talconfig.yaml`.
+Update the Hardware tables in `README.md` and `docs/index.md` and the LAN IP table in
+`docs/NETWORKING.md`, run `task lint` and `task dev:validate`, and open a PR with the updated
+`talos/talconfig.yaml`.
 
 ______________________________________________________________________
 
@@ -180,6 +184,9 @@ task talos:upgrade-node IP=192.168.1.55
 
 # Upgrade Kubernetes control plane and kubelets to talos/talenv.yaml
 task talos:upgrade-k8s
+
+# Take an etcd snapshot (writes to etcd-snapshots/; see STORAGE-AND-BACKUPS.md)
+task talos:etcd-snapshot
 ```
 
 ### Decommissioning a Node

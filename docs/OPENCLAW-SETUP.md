@@ -1,113 +1,79 @@
 # OpenClaw Setup
 
-[OpenClaw](https://github.com/openclaw/openclaw) runs at `https://openclaw.${SECRET_DOMAIN}` behind
-admin Google SSO. The gateway and Control UI share port 18789. OpenClaw's own token authentication
-and device pairing remain enabled.
+[OpenClaw](https://github.com/openclaw/openclaw) runs its gateway and Control UI on port `18789` at
+`https://openclaw.${SECRET_DOMAIN}` behind Authentik admin Google SSO, with token authentication
+and device pairing enabled.
 
 ## Gateway Token (1Password)
 
-Before syncing the app, create a **Login** item named `openclaw` in the **homelab** vault:
-
-- **Title**: `openclaw`
-- **Website / URL**: `https://openclaw.${SECRET_DOMAIN}`
-- **Password**: Generate a strong random gateway token (at least 32 random bytes).
-
-External Secrets synchronizes the password to `openclaw-secret` as `OPENCLAW_GATEWAY_TOKEN`.
-Reloader restarts the gateway when this Secret changes. The pod cannot start until the item exists
-and External Secrets has synchronized it. No token is stored in Git or in the seeded config.
+Create a **Login** item named `openclaw` in the **homelab** vault with URL
+`https://openclaw.${SECRET_DOMAIN}` and a random password of at least 32 bytes. External Secrets
+syncs `password` to `openclaw-secret` as `OPENCLAW_GATEWAY_TOKEN`. Reloader restarts the pod on
+changes.
 
 ## Provider Setup and Browser Pairing
 
-After ArgoCD deploys the app, configure your model provider and optional messaging channels:
+Configure model providers and optional messaging channels inside the pod (stored on the PVC, never
+in Git):
 
-```bash
+```sh
 kubectl exec -it -n openclaw deployment/openclaw -c app -- openclaw configure
 ```
 
-Keep gateway mode `local`, bind `lan`, token authentication, and the configured HTTPS origin.
-Provider credentials and configuration are stored on the persistent volume; do not copy them into Git.
+Keep gateway mode `local`, bind `lan`, token auth, and the managed HTTPS origins (`openclaw.` and
+`workspace.`). Open the UI, complete Google SSO, enter the gateway token, and approve the browser
+device request:
 
-Open the public URL, complete Google SSO, and enter the 1Password gateway token in the Control UI's
-connection settings. If the browser requests pairing, inspect and approve its specific request:
-
-```bash
+```sh
 kubectl exec -n openclaw deployment/openclaw -c app -- openclaw devices list
 kubectl exec -n openclaw deployment/openclaw -c app -- openclaw devices approve <request-id>
 ```
 
-Do not disable device authentication to bypass pairing. See the official
-[Control UI guide](https://docs.openclaw.ai/web/control-ui) and
-[Docker deployment guide](https://docs.openclaw.ai/install/docker).
+Do not disable device pairing. See the official
+[Control UI](https://docs.openclaw.ai/web/control-ui) and
+[Docker](https://docs.openclaw.ai/install/docker) docs.
 
-## Coding Agents and GitHub CLI
+## Coding Agents
 
-Codex, OpenCode, Claude Code, Antigravity (`agy`), the GitHub CLI (`gh`), uv, and Spec Kit (`specify`) are
-baked into `/opt/agent-tools/bin` inside `ghcr.io/juftin/home-ops/openclaw`. The `install-agents`
-init container runs the
-[shared dotfiles sync script](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/agent-tools/install-agents.sh)
-from the `agent-tools` ConfigMap to bootstrap `jufty-bot/dotfiles` into
-`/home/node` and verify all baked-in CLIs. Changes to the `agent-tools` ConfigMap trigger a restart
-through Reloader.
+Shared CLIs (`codex`, `opencode`, `claude`, `agy`, `gh`, `uv`, `specify`) and dotfiles sync work
+as described in [Coding Agents](ARCHITECTURE.md#coding-agents). Authenticate agent CLIs inside the
+pod separately from OpenClaw's own model provider settings:
 
-Check installation and tool availability:
-
-```bash
+```sh
 kubectl logs -n openclaw deployment/openclaw -c install-agents
-kubectl exec -n openclaw deployment/openclaw -c app -- codex --version
-kubectl exec -n openclaw deployment/openclaw -c app -- claude --version
-kubectl exec -n openclaw deployment/openclaw -c app -- agy --version
-kubectl exec -n openclaw deployment/openclaw -c app -- gh --version
-kubectl exec -n openclaw deployment/openclaw -c app -- uv --version
-kubectl exec -n openclaw deployment/openclaw -c app -- specify --version
-```
-
-Authenticate tools inside the OpenClaw pod before using them. For example:
-
-```bash
 kubectl exec -it -n openclaw deployment/openclaw -c app -- codex login --device-auth
 kubectl exec -it -n openclaw deployment/openclaw -c app -- gh auth login
 ```
 
-Each app keeps its own provider and GitHub credentials; other apps' credentials are not shared.
-Installing these CLIs makes them available to agent tools; configure OpenClaw's model providers separately.
+## Runtime and Storage
 
-## Storage and Runtime
+- **Image**: `ghcr.io/juftin/home-ops/openclaw:latest`, built from
+  [`docker/openclaw/Dockerfile`](https://github.com/juftin/home-ops/blob/main/docker/openclaw/Dockerfile)
+  on top of `ghcr.io/openclaw/openclaw`.
+- **Storage** (1 non-root replica, `Recreate`):
+  - `openclaw-home-longhorn` (`20Gi`, `longhorn`) -> `/home/node`: `.openclaw` state, workspaces,
+    and provider credentials.
+  - `openclaw-agentsview-data-longhorn` (`2Gi`, `longhorn`) -> `/data`: AgentsView collector
+    archive.
+- **Init containers**: `fix-home-perms` ensures `/home/node` stays owned by `1000:1000` (`0750`);
+  `config` seeds `.openclaw/openclaw.json` on first boot and ensures both managed origins stay
+  allowlisted (trusting forwarded headers from `10.42.0.0/16`); `install-agents` syncs dotfiles.
+- **Probes**: Startup and readiness use `/startupz`; liveness uses `/healthz` so a messaging
+  channel outage does not pull the Control UI out of service.
+- **Lunch Money access**: Egress policy allows only
+  `http://lunchmoney-app.lunchmoney.svc.cluster.local:8000` (API/MCP); PostgreSQL and Valkey
+  remain blocked. App-level credentials still apply.
+- **Network policy**: Allows ingress on TCP `18789` only from `authentik` server pods and
+  `workspace`. Egress allows `agentsview-db:5432`, `lunchmoney-app:8000`, cluster DNS, and public
+  HTTP/HTTPS/SSH (see [Agent Isolation](ARCHITECTURE.md#agent-isolation)).
 
-- The deployment uses `ghcr.io/juftin/home-ops/openclaw` (built from `docker/openclaw/Dockerfile`
-  on top of `ghcr.io/openclaw/openclaw`).
-- One replica uses `Recreate` and a 10 GiB `node-local` PVC mounted at `/home/node`.
-  This persists `.openclaw` state, workspace files, and `.config/openclaw` provider credentials.
-- The container runs as UID/GID 1000, with no Kubernetes service account token or elevated privileges.
-- An init container seeds `.openclaw/openclaw.json` on new installs. On existing installs it adds
-  the managed HTTPS browser origins to the configured allowlist. Use `openclaw configure` for other
-  persisted settings and back up the node-local volume before upgrades.
-- The managed origins are the direct hostname and Workspace. OpenClaw trusts forwarded headers
-  from the cluster pod network (`10.42.0.0/16`). Both hostnames use Pomerium admin SSO and require
-  the OpenClaw gateway token.
-- Startup and readiness probes use `/startupz` for traffic admission; liveness uses `/healthz`.
-  `/readyz` also considers channel health, so a messaging-provider outage does not remove the Control UI backend.
-- Docker sandboxing and a managed Chromium browser are not provisioned. Talos has no Docker daemon;
-  agent tools execute inside this pod. Configure provider access before expecting chat responses.
+## Verify
 
-## Lunch Money Access
-
-OpenClaw can reach the in-cluster Lunch Money app at
-`http://lunchmoney-app.lunchmoney.svc.cluster.local:8000`, including its MCP and API endpoints.
-The network exception is limited to the application pods on TCP 8000; it does not grant access
-to PostgreSQL, Valkey, the scheduler, or other cluster services. Application authentication still
-applies; configure any required credentials in OpenClaw without copying them into Git.
-
-## Validation and Branch Testing
-
-```bash
-task lint
-task dev:validate
-task dev:start
+```sh
 kubectl get externalsecret -n openclaw openclaw
 kubectl rollout status -n openclaw deployment/openclaw
-kubectl get httproute -n openclaw openclaw
-# Verify SSO, token authentication, pairing, and a provider-backed chat in the browser.
-task dev:stop
+kubectl get httproute -n authentik authentik-protected
 ```
 
-Always run `task dev:stop` after branch testing, including when a check fails.
+Confirm unauthenticated requests redirect to Authentik, token login and device pairing succeed, and
+a provider-backed chat responds.

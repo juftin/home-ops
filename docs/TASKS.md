@@ -1,85 +1,90 @@
 # Tasks
 
-This repository uses [Task](https://taskfile.dev/) as its task runner.
+This repository uses [Task](https://taskfile.dev/) as its task runner. Run `task` (or `task --list`)
+to see all tasks.
 
-Run `task` to list all available tasks.
+## Core Tasks
 
-______________________________________________________________________
-
-## Essential Tasks (Complete Reference: `task --list`)
-
-### Core Tasks
-
-| Task                             | Description                                                            |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `task lint`                      | Run pre-commit formatting, Actionlint, and ShellCheck                  |
-| `task docs:serve`                | Preview the Zensical documentation site locally                        |
-| `task docs:build`                | Build the static Zensical documentation site into `site/`              |
-| `task encrypt`                   | Encrypt local gitignored secrets into `secrets/` with SOPS             |
-| `task decrypt`                   | Decrypt local gitignored secrets from `secrets/` with SOPS             |
-| `task dev:agents:test`           | Test shared agent installs and upgrade fallback without network access |
-| `task dev:validate`              | Render apps with decryption and validate built-in resource schemas     |
-| `task dev:validate:ci`           | Render and validate schemas with placeholder secrets (same as PR CI)   |
-| `task dev:validate:bootstrap`    | Render the ArgoCD bootstrap chart and validate built-in schemas        |
-| `task dev:validate:test`         | Test rendering, decryption, and schema failure handling with fixtures  |
-| `task argocd:bootstrap`          | Bootstrap/update ArgoCD Helm release and root app                      |
-| `task argocd:bootstrap:verify`   | Verify ArgoCD control-plane workloads                                  |
-| `task bootstrap:talos`           | Bootstrap Talos cluster and fetch `kubeconfig`                         |
-| `task bootstrap:apps`            | Bootstrap core platform charts (Cilium, CoreDNS, cert-manager, ArgoCD) |
-| `task talos:generate-config`     | Render Talos machine configs and `talosconfig` with `talhelper`        |
-| `task talos:apply-node IP=...`   | Apply rendered Talos machine config to an existing node                |
-| `task talos:upgrade-node IP=...` | Upgrade Talos on a single node to `talos/talenv.yaml`                  |
-| `task talos:upgrade-k8s`         | Upgrade Kubernetes control plane and kubelets to `talos/talenv.yaml`   |
-
-______________________________________________________________________
+| Task                             | Description                                                             |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `task lint`                      | Run pre-commit formatting, Actionlint, and ShellCheck                   |
+| `task docs:serve`                | Preview the Zensical documentation site locally                         |
+| `task docs:build`                | Build the static Zensical documentation site into `site/`               |
+| `task encrypt`                   | Encrypt local gitignored secrets into `secrets/` with SOPS              |
+| `task decrypt`                   | Decrypt local gitignored secrets from `secrets/` with SOPS              |
+| `task dev:agents:test`           | Test shared agent installation and cached-version fallback offline      |
+| `task dev:validate`              | Render apps with SOPS decryption and validate built-in resource schemas |
+| `task dev:validate:ci`           | Render and validate schemas with placeholder secrets (matches PR CI)    |
+| `task dev:validate:bootstrap`    | Render the ArgoCD bootstrap chart and validate built-in schemas         |
+| `task dev:validate:test`         | Test rendering, decryption, and schema failure handling with fixtures   |
+| `task argocd:bootstrap`          | Bootstrap/update ArgoCD Helm release and root app                       |
+| `task argocd:bootstrap:verify`   | Verify ArgoCD control-plane workloads                                   |
+| `task bootstrap:talos`           | Bootstrap Talos cluster and fetch `kubeconfig`                          |
+| `task bootstrap:apps`            | Bootstrap core platform charts (Cilium, CoreDNS, cert-manager, ArgoCD)  |
+| `task talos:generate-config`     | Render Talos machine configs and `talosconfig` with `talhelper`         |
+| `task talos:apply-node IP=...`   | Apply rendered Talos machine config to an existing node                 |
+| `task talos:upgrade-node IP=...` | Upgrade Talos on a single node to `talos/talenv.yaml`                   |
+| `task talos:upgrade-k8s`         | Upgrade Kubernetes control plane and kubelets to `talos/talenv.yaml`    |
+| `task talos:etcd-snapshot`       | Snapshot etcd from a control-plane node into `etcd-snapshots/`          |
+| `task talos:reset`               | Destructively wipe and reset Talos nodes back to maintenance mode       |
 
 ## Branch Testing Workflow
 
-```bash
+Use an isolated git worktree (`task dev:worktree:create` symlinks `age.key` and `kubeconfig`):
+
+```sh
 task dev:worktree:create NAME=home-ops-my-change
 cd worktrees/home-ops-my-change
 
 task lint
 task dev:validate
-task dev:start   # patch ArgoCD refs to current branch
-task dev:sync    # push + refresh while iterating
-task dev:stop    # restore refs to main (always run)
+task dev:start   # push branch and patch ArgoCD refs to current branch
+task dev:sync    # push additional commits and refresh
+task dev:stop    # restore ArgoCD refs back to main (always run)
 
 cd ../..
 task dev:worktree:remove NAME=home-ops-my-change
 ```
 
-`task dev:start` / `task dev:sync` / `task dev:stop` require cluster access (`kubeconfig`).
+`task dev:start`, `task dev:sync`, and `task dev:stop` require `kubeconfig`. Always run
+`task dev:stop` when finished — even if a test fails — so ArgoCD reconciles `main`.
 
-If a branch changes `kubernetes/argocd/`, sync `home-ops-root` in ArgoCD after
-`task dev:start`; the root Application does not sync automatically. Then run
-`task dev:sync` again because applying the ApplicationSet restores its branch references
-to `main`. After testing, run `task dev:stop` and sync `home-ops-root` again to restore
-the root manifests from `main`.
+If your branch edits `kubernetes/argocd/`, `home-ops-root` auto-syncs the branch's `ApplicationSet`
+(whose Git revision still points at `refs/heads/main`). Run `task dev:sync` afterward to re-patch
+the `ApplicationSet` to your branch, and run `task dev:stop` once done to restore `main`.
 
-`task dev:validate` requires the real age key. For a fresh checkout or a fork PR without secrets,
-use `task dev:validate:ci`. This uses `example.com` and replaces encrypted values in temporary
-app copies; it validates rendering but does not check secret contents or SOPS decryption.
+`task dev:validate` requires `age.key`. Without secrets (fresh checkout or fork PR), run
+`task dev:validate:ci` instead — it substitutes `example.com` and placeholders in temporary copies,
+checking rendering and strict Kubeconform schemas for built-in API groups against
+`talos/talenv.yaml`'s Kubernetes version (CRDs and custom resources are excluded). Both tasks also
+render and schema-check ArgoCD's Helmfile bootstrap release.
 
-Both render tasks run strict Kubeconform validation for built-in Kubernetes API groups, using
-the Kubernetes version in `talos/talenv.yaml`. Custom resources and CRD definitions are excluded.
-Missing schemas for other built-in resources fail validation. These checks require no cluster access.
+## Post-Merge Verification
 
-Both tasks also render ArgoCD's Helmfile bootstrap release with placeholder settings and check its
-built-in resource schemas. Bootstrap changes trigger the same PR validation workflow.
+Run after ArgoCD, Authentik, or Gateway changes merge to `main`:
 
-`mise install` installs pre-commit, Actionlint, ShellCheck, and Kubeconform. The Repository Quality
-workflow runs `task lint` on every PR and skips only the local `no-commit-to-branch` hook.
+```sh
+task dev:argocd:health
+task dev:argocd:verify-health
+kubectl get applications -n argocd
 
-GitHub Actions always uses placeholder rendering, so no age key or cluster credentials are needed
-in GitHub secrets. Keep full decryption checks local with `task dev:validate`; ArgoCD also decrypts
-with its existing age key when syncing the cluster.
+kubectl get pods,pdb,httproute,externalsecret,cluster -n authentik
+kubectl get gateway -n network envoy-external envoy-internal --show-labels
+```
 
-______________________________________________________________________
+Expected:
 
-## ArgoCD Health Checks
+- ArgoCD control-plane workloads and Applications are `Synced` and `Healthy`.
+- `authentik-server`, `authentik-worker`, and `authentik-cnpg` are ready; `HTTPRoute/authentik` and
+  `HTTPRoute/authentik-protected` are accepted.
+- `envoy-external` retains `home-ops.io/cloudflare-dns=true`.
 
-```bash
+If authentication or routing checks fail, see
+[Authentication Troubleshooting](AUTHENTICATION.md#troubleshooting) or revert the commit.
+
+## ArgoCD Utilities
+
+```sh
 task dev:argocd:render
 task dev:argocd:health
 task dev:argocd:verify-health
