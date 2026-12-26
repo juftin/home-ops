@@ -5,7 +5,7 @@ TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 
 [tools]
 "python" = "3.15.3"
-"uv" = "0.13.17"
+"uv" = "0.14.0"
 "pipx" = "1.22.0"
 "pipx:pre-commit" = "4.7.0"
 "aqua:budimanjojo/talhelper" = "3.1.17"
