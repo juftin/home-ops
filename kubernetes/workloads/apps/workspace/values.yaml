@@ -5,7 +5,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/mescon/muximux
-          tag: '3.7.6'
+          tag: '3.7.7'
         command: [/app/muximux]
         args: [--config, /etc/muximux/config.yaml, --data, /app/data]
         probes:
