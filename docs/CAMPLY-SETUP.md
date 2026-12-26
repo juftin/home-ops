@@ -15,9 +15,10 @@ The `camply-dev-login` ExternalSecret supplies the session login username and pa
 the `CAMPLY_LOGIN_USERNAME` and `CAMPLY_LOGIN_PASSWORD` fields on the `camply-home-ops`
 1Password item in the **homelab** vault. Camply used these fields before moving to Auth0.
 
-Renovate tracks the digest of the `latest` image published from Camply Web's `main`. After the
-digest PR passes checks and merges, Argo CD syncs the new image and runs the matching migration
-Job.
+The development deployment uses Camply Web's unpinned `latest` tag. Kubernetes checks
+the registry when it starts a container. Publishing a new image does not restart
+existing pods. To roll out a later image with its matching migration Job, update
+`migrations.revision` in the development values and let Argo CD sync the change.
 
 Cloudflare Pages uses `vars.CAMPLY_API_ORIGIN` in Camply Web's
 [`src/frontend/wrangler.jsonc`](https://github.com/juftin/camply-web/blob/main/src/frontend/wrangler.jsonc).
