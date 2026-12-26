@@ -76,7 +76,7 @@ refresh. A push to a different branch does not deploy it to Applications trackin
 | Symptom                      | Check                                                                                                           |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | DNS or TLS failure           | Cloudflare DNS record for the route hostname, wildcard tunnel rule, and the public Gateway certificate          |
-| 302 redirect to Google       | Payload URL must use the `webhooks` hostname                                                                    |
+| 302 redirect to Authentik    | Payload URL must use the `webhooks` hostname                                                                    |
 | 404                          | Exact path `/argocd/api/webhook`, POST method, `/api/webhook` upstream rewrite, and HTTPRoute parent conditions |
 | Signature validation failure | Matching GitHub and 1Password secrets and a Ready ExternalSecret                                                |
 | HTTP 200 but no update       | Delivery event is `push`; Application repository and target branch match the payload                            |
@@ -91,5 +91,5 @@ kubectl annotate externalsecret -n argocd argocd-webhook \
 
 ArgoCD reloads the referenced secret automatically. Polling remains enabled as a fallback.
 
-See the upstream [ArgoCD webhook guide](https://argo-cd.readthedocs.io/en/release-3.4/operator-manual/webhook/)
+See the upstream [ArgoCD webhook guide](https://argo-cd.readthedocs.io/en/stable/operator-manual/webhook/)
 and [GitHub webhook setup guide](https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks).

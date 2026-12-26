@@ -7,11 +7,8 @@ Linux is the OS. Secrets are SOPS-encrypted with age. Dependencies are updated b
 @README.md
 @docs/ARCHITECTURE.md
 @docs/TASKS.md
-@docs/GOOGLE-OAUTH-SETUP.md
-@docs/OIDC-TROUBLESHOOTING.md
-@docs/GATEWAY-ONBOARDING-CHECKLIST.md
-@docs/SECURITYPOLICY-CHANGE-PLAYBOOK.md
-@docs/POST-MERGE-VERIFICATION.md
+@docs/APP-ACCESS.md
+@docs/AUTHENTICATION.md
 
 ## Environment Setup
 
@@ -104,20 +101,19 @@ Use `kubernetes/workloads/apps/echo/` as a working reference. After adding files
 
 **If the app is OAuth-protected**:
 
-OAuth-protected apps are fronted by **Pomerium Ingress Controller** (`kubernetes/workloads/network/pomerium/`).
-See [App access](docs/APP-ACCESS.md) and [Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md).
+OAuth-protected apps are fronted by **Authentik's embedded proxy outpost**
+(`kubernetes/workloads/auth/authentik/`). See [App Access](docs/APP-ACCESS.md) and
+[Authentication](docs/AUTHENTICATION.md). No `cloudflare-tunnel/values.yaml` edit is needed for
+`*.${SECRET_DOMAIN}` hostnames — the wildcard already routes to `envoy-external`.
 
-1. Add an `Ingress` entry (`ingressClassName: pomerium`) in
-   `kubernetes/workloads/network/pomerium/ingresses.yaml` labeled `pomerium.io/group: admins` or
-   `pomerium.io/group: users` (Kustomize injects the SOPS-encrypted PPL policy from
-   `kubernetes/workloads/network/pomerium/groups.sops.yaml` so plaintext emails never appear in Git).
-2. Add an explicit hostname entry in
-   `kubernetes/workloads/network/cloudflare-tunnel/values.yaml` **before** the wildcard
-   `*.${SECRET_DOMAIN}` rule pointing to `https://pomerium-proxy.pomerium.svc.cluster.local:443`
-   with `originServerName: oauth.${SECRET_DOMAIN}`.
-3. If the app uses a `CiliumNetworkPolicy`, allow ingress from `pomerium-proxy` pods
-   (`k8s:io.kubernetes.pod.namespace: pomerium`, `app.kubernetes.io/name: pomerium`,
-   `app.kubernetes.io/component: proxy`).
+1. Add the hostname to `kubernetes/workloads/auth/authentik/protected-httproute.yaml`.
+2. Add a `ProxyProvider`, `Application`, `PolicyBinding` (`admin-access` or `user-access`), and
+   embedded outpost provider reference in `kubernetes/workloads/auth/authentik/blueprint.yaml`.
+3. Add an egress rule in `kubernetes/workloads/auth/authentik/networkpolicy.yaml`
+   (`authentik-proxy-upstreams`).
+4. If the app uses a `CiliumNetworkPolicy`, allow ingress from Authentik server pods
+   (`k8s:io.kubernetes.pod.namespace: authentik`, `app.kubernetes.io/name: authentik`,
+   `app.kubernetes.io/component: server`).
 
 **For app secrets**: prefer `ExternalSecret` + 1Password over committing a new `.sops.yaml`.
 See [`docs/SECRETS.md`](docs/SECRETS.md).
@@ -155,8 +151,8 @@ with the real age key for full decryption.
 - **ExternalDNS Gateway discovery** — `cloudflare-dns` discovers Gateway
   resources using `--gateway-label-filter=home-ops.io/cloudflare-dns=true`. If the label is missing
   from an external Gateway, its DNS records will not be created/updated in Cloudflare.
-- **Default auth UX is immediate provider redirect** — protected Pomerium Ingresses initiate Google
-  SSO immediately via `https://oauth.${SECRET_DOMAIN}/oauth2/callback`.
+- **Default auth UX is immediate provider redirect** — Authentik initiates Google SSO via
+  `https://auth.${SECRET_DOMAIN}/source/oauth/callback/google/`.
 - **ServiceAccount tokens from `kubectl create token` go stale** — these JWTs embed the SA's
   current UID. If the SA is deleted and recreated (e.g. after branch testing), any stored token
   becomes invalid. Regenerate with:
@@ -168,7 +164,7 @@ with the real age key for full decryption.
 ## Debugging Cluster Issues with Radar MCP
 
 Radar runs in namespace `radar` with its built-in MCP server enabled at `/mcp` (see
-[docs/RADAR-SETUP.md](docs/RADAR-SETUP.md)). Because the public URL is behind Pomerium Google SSO,
+[docs/RADAR-SETUP.md](docs/RADAR-SETUP.md)). Because the public URL is behind Authentik Google SSO,
 connect locally over `kubectl port-forward`:
 
 ```bash

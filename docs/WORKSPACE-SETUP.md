@@ -1,7 +1,8 @@
 # Workspace
 
-Open `https://workspace.<domain>` and sign in with an account in the Pomerium `Admins` group.
-Embedded apps use the UUID in the page fragment (`/#<uuid>`) and iframe proxy prefix (`/proxy/<uuid>/`).
+Open `https://workspace.${SECRET_DOMAIN}` and sign in with an account in Authentik's
+`admin-access` group. Embedded apps use Muximux fragment UUIDs (`/#<uuid>`) and proxy prefixes
+(`/proxy/<uuid>/`). Workspace runs with `RollingUpdate` and has no persistent volume.
 
 | App        | Workspace UUID                         |
 | ---------- | -------------------------------------- |
@@ -12,51 +13,43 @@ Embedded apps use the UUID in the page fragment (`/#<uuid>`) and iframe proxy pr
 | OpenClaw   | `afbc2b4d-2887-4a2d-a534-1d57bf6504bc` |
 | Rex        | `da7d0f62-2984-487c-8ad6-6e8c5f92bfa7` |
 
-Use the app logos to identify entries in the sidebar. The browser tab keeps the Workspace title
-and favicon while you switch apps.
+Press `F` (or choose **Toggle Fullscreen** in the command palette) to fill the browser window with
+the selected app. The Rex tile opens the [Rex connection guide](REX-SETUP.md#enroll-and-connect)
+in a new tab for native clients on your tailnet.
 
-Press `F` with focus on Workspace, or choose **Toggle Fullscreen** from its command palette, to
-hide navigation and fill the browser window with the selected app. Use the exit button to return
-to the switcher. The embedded frame also permits an app's own fullscreen control.
+## First-Visit App Authentication
 
-The Rex logo opens the [Rex connection guide](REX-SETUP.md#enroll-and-connect) in a new tab.
-Use the native Rex client on your tailnet to connect to the server.
+Workspace serves embedded apps under a different browser origin than their direct hostnames, so
+each app's own session must be established once inside Workspace:
 
-## Pair T3 Code
+- **T3 Code**: Generate a pairing token and paste it into T3 Code's pairing form:
 
-Complete Google SSO and open the T3 Code entry. In its pairing form, paste a fresh token from:
+  ```sh
+  kubectl exec -n t3code deployment/t3code -c app -- t3 auth pairing create --label workspace
+  ```
 
-```bash
-kubectl exec -n t3code deployment/t3code -c app -- t3 auth pairing create --label workspace
-```
+- **AgentsView**: Enter the bearer token from 1Password
+  ([credentials](AGENTSVIEW-SETUP.md#credentials-and-first-deployment)).
 
-Treat the token like a password. A session created on the direct T3 Code hostname uses a different
-browser origin, so pair once on Workspace as well.
+- **Argo CD**: Sign in with Argo CD's local username/password (Google OAuth callback targets the
+  direct `argocd.${SECRET_DOMAIN}` hostname).
 
-AgentsView still prompts for its existing bearer token on the first visit through Workspace.
-See [AgentsView credentials](AGENTSVIEW-SETUP.md#credentials-and-first-deployment).
+- **OpenClaw**: Enter the gateway token and approve the browser request
+  ([device approval](OPENCLAW-SETUP.md#provider-setup-and-browser-pairing)).
 
-## Sign in to Argo CD and OpenClaw
+## Add a Service
 
-Use Argo CD's existing username and password in its Workspace entry. Its Google callback is configured for
-the direct Argo CD hostname, which remains available for Argo CD's Google sign-in.
+The entire switcher is gated by Authentik `admin-access`; only embed admin-appropriate services.
 
-In the OpenClaw entry, enter the existing gateway token and approve the browser if prompted. Apply
-the same [device approval steps](OPENCLAW-SETUP.md#provider-setup-and-browser-pairing) used for direct
-OpenClaw access.
+1. Add a UUIDv4 `name`, ClusterIP Service `url`, `open_mode: iframe`, and `proxy: true` in
+   [`workspace/config.yaml`](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/config.yaml).
+2. Add the icon file under
+   [`workspace/icons/`](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/icons/README.md),
+   map it to `<uuid>.png` in the `workspace-icons` ConfigMap generator, and set `icon.type: custom`
+   and `icon.file: <uuid>.png`.
+3. Add egress for the Service port in
+   [`workspace/networkpolicy.yaml`](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/networkpolicy.yaml)
+   and allow ingress from `workspace` in the target app's `CiliumNetworkPolicy`.
 
-## Add a service
-
-Add a UUIDv4 as the `name` and a ClusterIP Service URL in
-[config.yaml](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/config.yaml). Use `open_mode: iframe` and
-`proxy: true` so Muximux embeds the service through the Workspace hostname. Update Workspace's
-egress policy and the target workload's ingress policy for the service port. The entire portal is
-available to the `Admins` group, so only add apps appropriate for that group.
-
-For a logo, add the image to [the icons directory](https://github.com/juftin/home-ops/blob/main/kubernetes/workloads/apps/workspace/icons/README.md)
-and map it to `<uuid>.png` in the `workspace-icons` ConfigMap generator. Set `icon.type: custom`
-and `icon.file: <uuid>.png` on the app entry.
-
-Edit the config in Git. After Argo CD syncs a change, verify the aliases, T3 Code and OpenClaw
-WebSocket connections, and fullscreen. An unauthenticated visit should redirect to Google, and
-a signed-in account outside the admin group should receive HTTP 403.
+After sync, verify iframe loading, WebSockets (T3 Code, OpenClaw), and fullscreen; unauthenticated
+requests should redirect to Authentik, and non-admin accounts should receive HTTP 403.

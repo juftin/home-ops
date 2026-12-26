@@ -1,144 +1,104 @@
 # Camply Setup
 
-[Camply](https://github.com/juftin/camply), the campsite finder ⛺️, runs in Kubernetes at
-`https://camply.rocks` as a public web application with automated campsite search
-and notification scheduling.
+[Camply](https://github.com/juftin/camply), the campsite finder, runs in production at
+`https://camply.rocks` via the `camply-web` Helm chart (`oci://ghcr.io/juftin/charts/camply-web`).
 
 ## Development deployment
 
-`https://camply.juftin.dev` serves the independent `camply-dev` Helm release through the
-existing Cloudflare Tunnel wildcard and external Envoy Gateway. It has its own PostgreSQL,
-Valkey, and Prometheus volumes. External Secrets generates the database password and session
-signing key once and stores them in the `camply-dev` Secret in
-the `camply-dev` namespace. Keep that Secret with the persistent database during recovery.
-The `camply-dev-login` ExternalSecret supplies the session login username and password from
-the `CAMPLY_LOGIN_USERNAME` and `CAMPLY_LOGIN_PASSWORD` fields on the `camply-home-ops`
-1Password item in the **homelab** vault. Camply used these fields before moving to Auth0.
+`https://camply.juftin.dev` runs an independent `camply-dev` release on `envoy-external` with its
+own `longhorn` PVCs (`5Gi` PostgreSQL, `1Gi` Valkey, `2Gi` VictoriaMetrics):
 
-Renovate tracks the digest of the `latest` image published from Camply Web's `main`. After the
-digest PR passes checks and merges, Argo CD syncs the new image and runs the matching migration
-Job.
-
-Cloudflare Pages uses `vars.CAMPLY_API_ORIGIN` in Camply Web's
-[`src/frontend/wrangler.jsonc`](https://github.com/juftin/camply-web/blob/main/src/frontend/wrangler.jsonc).
-The `https://camply.juftin.dev` binding applies to the main Pages site and PR previews.
-The dev origin trusts `camply-81r.pages.dev` and its branch and deployment subdomains.
-After deploying to Pages, test `/api/health` and session login from the Pages URL.
+- `ExternalSecret/camply-dev` generates the DB password and session signing key once (preserve it
+  alongside the database during recovery).
+- `ExternalSecret/camply-dev-login` syncs `CAMPLY_LOGIN_USERNAME` and `CAMPLY_LOGIN_PASSWORD` from
+  the `camply-home-ops` 1Password item in the **homelab** vault.
+- Cloudflare Pages binds `vars.CAMPLY_API_ORIGIN` in
+  [`src/frontend/wrangler.jsonc`](https://github.com/juftin/camply-web/blob/main/src/frontend/wrangler.jsonc)
+  to `https://camply.juftin.dev`; CORS trusts `camply-81r.pages.dev` and its preview subdomains.
+- Renovate tracks the `latest` digest from Camply Web `main`. After syncing, verify `/api/health`
+  and session login from the Pages URL.
 
 ## Credentials (1Password)
 
-Create a **Secure Note** or **Login** item named `camply-home-ops` in the 1Password **homelab** vault:
+Create a **Secure Note** or **Login** item named `camply-home-ops` in the **homelab** vault:
 
-- **Title**: `camply-home-ops`
-- **POSTGRES_PASSWORD**: Strong generated password for the PostgreSQL database
-- **FIREBASE_CREDENTIALS_JSON**: Firebase service account JSON for the Android push bridge
-- **CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET**: Client secret for the `Camply Management` Auth0 Machine-to-Machine application (`delete:users`)
+| Field                                   | Purpose                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| `POSTGRES_PASSWORD`                     | Synced into `camply-home-ops` (legacy/dev reference; prod uses CNPG secret)    |
+| `FIREBASE_CREDENTIALS_JSON`             | Firebase service account JSON for the Android push bridge (`credentials.json`) |
+| `CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET` | Auth0 `Camply Management` M2M client secret (`delete:users`)                   |
+| `CAMPLY_SENTRY_DSN`                     | Backend API Sentry DSN                                                         |
+| `CAMPLY_FRONTEND_SENTRY_DSN`            | Frontend Sentry DSN                                                            |
+| `CAMPLY_WORKER_SENTRY_DSN`              | Celery worker and beat Sentry DSN                                              |
 
-External Secrets synchronizes these values into `camply-home-ops` in the `camply` namespace.
-Reloader automatically restarts the deployments when secrets change in 1Password.
+Production PostgreSQL credentials come from the CloudNativePG-generated `camply-cnpg-app` Secret
+via `ExternalSecret/camply-cnpg-db` (`SecretStore/cnpg-kubernetes`). Reloader restarts deployments
+when Secrets change.
 
 ## Authentication (Auth0)
 
-Authentication uses `CAMPLY_AUTH_MODE: auth0` with `CAMPLY_INVITE_ONLY: "true"`. The public Auth0
-SPA settings (`CAMPLY_AUTH0_DOMAIN`, `CAMPLY_AUTH0_AUDIENCE`, `CAMPLY_AUTH0_CLIENT_ID`) are
-configured directly in `values.yaml` and served to the frontend via `/api/auth-config`:
+Production sets `CAMPLY_AUTH_MODE: auth0` and `CAMPLY_INVITE_ONLY: "true"`:
 
-- **Custom Domain**: `auth.camply.rocks` (Auth0 tenant `dev-uglxu0enostnf2i6.us.auth0.com`)
-- **API Identifier (Audience)**: `https://api.camply.rocks` (RS256, **Allow Offline Access** enabled)
-- **SPA Application**: `aMv3RetG52nImpHgChpg0YY5Ufmcn9YY` (**Refresh Token Rotation** and **Reuse Detection** enabled; Allowed Callback URLs `https://camply.rocks/`, `https://camply.rocks`; Allowed Logout URLs `https://camply.rocks`, `https://camply.rocks/`; Allowed Web Origins `https://camply.rocks`)
-- **Native Mobile Application**: `hzAXabTcyi4gWS0ISe870Abi0St5XA6D` (`CAMPLY_AUTH0_MOBILE_CLIENT_ID`; Allowed Callback & Logout URLs `com.juftin.camply://auth/callback`; Allowed Origins `https://localhost`, `capacitor://localhost`)
-- **Management M2M Application**: `kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs` (`Camply Management`; authorized for `https://dev-uglxu0enostnf2i6.us.auth0.com/api/v2/` with `delete:users` scope for permanent account deletion; scoped to `backend.env` with `CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET` synced from 1Password)
-- **Bootstrap Admin**: `CAMPLY_ADMIN_EMAIL` (`juftin@gmail.com`) automatically grants administrator and invited status to the matching verified Auth0 account.
-
-New Auth0 accounts must have a verified email address and require admin approval (`is_invited`) before
-creating or managing scans.
+- **Custom domain**: `auth.camply.rocks` (tenant `dev-uglxu0enostnf2i6.us.auth0.com`)
+- **API audience**: `https://api.camply.rocks` (RS256, **Allow Offline Access** enabled)
+- **SPA client**: `aMv3RetG52nImpHgChpg0YY5Ufmcn9YY` (refresh token rotation & reuse detection;
+  callback/logout/origin `https://camply.rocks`)
+- **Native mobile client**: `hzAXabTcyi4gWS0ISe870Abi0St5XA6D` (callback
+  `https://camply.rocks/auth/callback`)
+- **Management M2M client**: `kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs` (`delete:users` scope)
+- **Bootstrap admin**: `CAMPLY_ADMIN_EMAIL` grants admin + invited status to the verified account.
 
 ## ntfy Notifications
 
-The chart's shared `env` settings configure both the API and notification workers with
-`CAMPLY_NTFY_SUBSCRIPTION_URL: https://ntfy.camply.rocks` and
-`CAMPLY_NTFY_PUBLISH_URL: http://ntfy.ntfy.svc.cluster.local:8080`.
-Subscribers use the public hostname; Camply publishes directly to the internal Kubernetes Service
-without credentials. Public publishing remains blocked.
-
-In **Profile**, select **ntfy** and the configured application server. Each user's editable topic
-is managed by Camply. Explicit selections of `ntfy.sh` or a custom server use that address for
-both publishing and subscribing. See [Camply's ntfy configuration](https://camply.rocks/docs/operations/CONFIGURATION.html#ntfy-notifications).
+Shared `env` settings configure `CAMPLY_NTFY_SUBSCRIPTION_URL: https://ntfy.camply.rocks` and
+`CAMPLY_NTFY_PUBLISH_URL: http://ntfy.ntfy.svc.cluster.local:8080`, so Camply publishes over the
+internal ClusterIP Service without credentials while subscribers use the read-only public endpoint.
+See [Camply's ntfy docs](https://camply.rocks/docs/operations/CONFIGURATION.html#ntfy-notifications).
 
 ## Architecture and Components
 
-Camply is deployed using the dedicated `camply-web` Helm chart (`oci://ghcr.io/juftin/charts/camply-web`).
-Frontend, API, worker, beat, and migration Job containers use the versioned `ghcr.io/juftin/camply-web` application image:
+- **Frontend** (`camply-frontend`, 2 replicas + PDB + node spread): React + Vite SPA served by
+  Nginx on port `8080`, proxying `/api/` to `camply-backend:8000`.
+- **Backend API** (`camply-backend`, 2 replicas + PDB + node spread, `maxUnavailable: 0`): FastAPI
+  under Gunicorn on port `8000`.
+- **Worker** (`camply-worker`, 2 replicas + PDB + node spread, `180s` grace period): Celery
+  worker consuming the `celery` queue.
+- **Beat** (`camply-beat`, 1 replica `Recreate`): Celery beat scheduler running
+  `camply serve beat --sync-providers`.
+- **Database** (`camply-cnpg-rw`): 3-instance CloudNativePG cluster (`10Gi` `longhorn-cnpg-local`)
+  with synchronous quorum replication, daily CSI snapshots, and 6-hour Barman Cloud backups + WAL
+  archiving to SeaweedFS. See
+  [CloudNativePG (PostgreSQL)](STORAGE-AND-BACKUPS.md#cloudnativepg-postgresql).
+- **Cache/Broker** (`camply-valkey`): Valkey on `camply-valkey-data-longhorn` (`2Gi`, `longhorn`).
+- **Monitoring** (`camply-victoria-metrics`): VictoriaMetrics on
+  `camply-victoria-metrics-data-longhorn` (`5Gi`, `longhorn`) powering Admin Trends.
 
-- **Frontend** (`camply-frontend`): React + Vite single-page application served via Nginx on port `8080`
-  with gzip compression and immutable asset caching. `camply serve frontend` locates the bundled UI
-  and renders the packaged Nginx configuration. `CAMPLY_BACKEND_URL: http://camply-backend:8000`
-  directs its `/api/` proxy to the API Service.
-- **Backend API** (`camply-backend`): FastAPI application running under Gunicorn on port `8000` with
-  `GZipMiddleware` response compression. Exposes `/api/ping` for dependency-independent liveness and
-  `/api/health` for database-verified readiness.
-- **Worker** (`camply-worker`): Celery worker consuming tasks from the `celery` queue for campsite
-  availability searches. `camply serve worker` defaults to this queue and concurrency 4.
-- **Beat** (`camply-beat`): Singleton scheduler running `camply serve beat --sync-providers` with `Recreate`
-  strategy, enqueuing an initial provider catalog sync before starting periodic schedules.
-- **Database** (`camply-postgresql`): PostgreSQL 17 attached to persistent volume claim `camply-db-data-longhorn` (10Gi `longhorn`, 3 replicas across nodes).
-- **Cache/Broker** (`camply-valkey`): Valkey instance serving as Celery message broker and result backend, attached to `camply-valkey-data-longhorn` (2Gi `longhorn`).
-- **Monitoring** (`camply-prometheus`): Isolated Prometheus instance attached to `camply-prometheus-data-longhorn` (5Gi `longhorn`), scraping backend and worker metrics to power Camply's built-in Admin Trends dashboard.
-
-The three volume claims (`camply-db-data-longhorn`, `camply-valkey-data-longhorn`, and `camply-prometheus-data-longhorn`) are declared statically in `pvc.yaml` with `argocd.argoproj.io/sync-options: Prune=false` and `helm.sh/resource-policy: keep` so that ArgoCD automated pruning never destroys application state across chart updates. All three volumes inherit Longhorn's `default` recurring snapshot schedule (`snapshot-6h`, `snapshot-daily`, and `snapshot-cleanup` in `longhorn-system`).
-
-### Migrating PVCs from `node-local` to Longhorn
-
-Because Kubernetes `PersistentVolumeClaim.spec.storageClassName` is immutable, migrating from the original `node-local` claims (`camply-db-data`, `camply-valkey-data`, `camply-prometheus-data`) uses new `-longhorn` PVC names. Before switching `values.yaml` (or before merging to `main`):
-
-1. Pre-provision the three `-longhorn` PVCs in `camply` (from `kubernetes/workloads/apps/camply/pvc.yaml`) before merging `values.yaml`. Because `longhorn` uses `volumeBindingMode: Immediate`, Longhorn binds all three claims across nodes without interrupting the running `node-local` pods.
-2. Back up PostgreSQL cleanly (`kubectl exec -n camply deploy/camply-postgresql -- pg_dumpall -U camply > camply-pg.sql`), temporarily disable ArgoCD auto-sync on `camply` (otherwise `selfHeal: true` will scale Deployments back up), pause the Camply Deployments (`camply-backend`, `camply-worker`, `camply-beat`, `camply-postgresql`, `camply-valkey`, `camply-prometheus`), and copy the data from `camply-db-data`, `camply-valkey-data`, and `camply-prometheus-data` into `camply-db-data-longhorn`, `camply-valkey-data-longhorn`, and `camply-prometheus-data-longhorn`.
-3. Re-enable auto-sync and merge/sync `camply` in ArgoCD so `values.yaml` mounts the `-longhorn` claims (`Prune=false` preserves the original `node-local` PVCs until you verify everything and delete them manually; they will show as Orphaned Resources in ArgoCD until deleted).
+Static PVCs use `argocd.argoproj.io/sync-options: Prune=false` and `helm.sh/resource-policy: keep`
+so chart updates never prune data.
 
 ## Migration Startup Barrier
 
-A release-specific Kubernetes Job (`camply-migrate-<hash>`) runs Alembic migrations with database checkpointing in the `camply_helm_migrations` table.
-Backend, worker, and beat pods mount credentials only inside their `wait-for-migrations` init containers using a scoped `camply-migration-wait` ServiceAccount and Role:
+A release-scoped Job (`camply-migrate-<hash>`) runs Alembic migrations with checkpointing in
+`camply_helm_migrations`. Backend, worker, and beat `wait-for-migrations` init containers watch the
+Job for `Complete=True` (using a scoped `camply-migration-wait` ServiceAccount/Role); worker and
+beat also check PostgreSQL, Valkey, and `/api/health`.
 
-- The init container watches the specific release migration Job until its `Complete=True` condition succeeds.
-- Worker and beat init containers additionally verify PostgreSQL and Valkey TCP connectivity and the API's `/api/health` endpoint.
-- Database checkpoints allow rollbacks without rerunning older Alembic revisions against newer schemas, and avoid needing ArgoCD sync waves.
+## Health Checks & Shutdown
 
-## Health checks
+| Role     | Probe type | Check                                         | Purpose                                     |
+| -------- | ---------- | --------------------------------------------- | ------------------------------------------- |
+| Frontend | HTTP       | `GET /healthz` on `:8080`                     | Nginx liveness, independent of API          |
+| Backend  | HTTP       | `GET /api/ping` on `:8000`                    | Process liveness                            |
+| Backend  | HTTP       | `GET /api/health` on `:8000`                  | DB-verified startup & readiness (2s budget) |
+| Worker   | Exec       | `camply serve healthcheck worker --timeout 5` | Directed Celery ping via Valkey             |
+| Beat     | Exec       | `camply serve healthcheck beat`               | Fresh heartbeat file from a live PID        |
 
-Frontend and backend use native Kubernetes HTTP probes. Worker and beat use matching `camply serve healthcheck <role>` commands as exec probes:
+App pods use a 60s termination grace period (180s for workers); the frontend pre-stop hook sends
+`SIGQUIT` to drain Nginx connections before `SIGTERM`.
 
-| Role     | Probe type | Kubernetes probe                              | What it verifies                                                                   |
-| -------- | ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Frontend | HTTP       | HTTP GET `/healthz` on port `8080`            | Nginx responds on the pod IP, independently of the API upstream                    |
-| Backend  | HTTP       | HTTP GET `/api/ping` on port `8000`           | Liveness probe; verifies API process responds without dependency latency           |
-| Backend  | HTTP       | HTTP GET `/api/health` on port `8000`         | Startup & readiness probe; verifies database connectivity within a 2-second budget |
-| Worker   | Exec       | `camply serve healthcheck worker --timeout 5` | Directed Celery ping to this pod's `celery@<hostname>` node through Valkey         |
-| Beat     | Exec       | `camply serve healthcheck beat`               | Heartbeat loop marker freshness (`/tmp/camply-beat-health.json`) from a live PID   |
+## Ingress & TLS
 
-PostgreSQL and Valkey keep their native health checks (`pg_isready` and `valkey-cli ping`).
-
-## Shutdown
-
-Application pods have a 60-second termination grace period. Python roles receive Kubernetes'
-default SIGTERM. The frontend's pre-stop hook sends SIGQUIT to Nginx and waits for it to exit,
-allowing graceful connection draining before Kubernetes sends SIGTERM.
-
-## Ingress and Access
-
-- **Public Route**: Exposes `camply.rocks` through Cloudflare Tunnel and the `envoy-external`
-  Gateway. Public traffic reaches the application directly, using Camply's application-level
-  Auth0 authentication with invite-only access. The Cloudflare Tunnel routes traffic matching
-  `*.${SECRET_DOMAIN}` directly to `envoy-external`.
-- The HTTPRoute directs `/api` traffic to `camply-backend:8000` and all other traffic (`/`) to `camply-frontend:8080`.
-
-The `camply-rocks-production` Certificate uses the `letsencrypt-production` ClusterIssuer.
-Its Cloudflare API token (`cert-manager-secret`, key `api-token`, in `cert-manager`) needs
-`Zone:DNS:Edit` and `Zone:Zone:Read` permissions for the `camply.rocks` zone. A pending DNS
-challenge reporting `Found no Zones for domain _acme-challenge.camply.rocks` means the zone
-or the token's access to it needs checking.
-
-Gateway TLS and HTTPRoute parent-reference defaults are declared in manifests rather than
-ignored in the ApplicationSet. With `RespectIgnoreDifferences=true`, ignoring fields inside
-a custom resource's arrays can also prevent listener and parent-reference updates from
-being applied, leaving an application OutOfSync after a successful sync.
+`camply.rocks` routes through Cloudflare Tunnel and `envoy-external`'s `camply-https` listener
+(`/api` -> `camply-backend:8000`, `/` -> `camply-frontend:8080`). Certificate
+`camply-rocks-production` uses `letsencrypt-production`; the Cloudflare API token in
+`cert-manager/cert-manager-secret` needs `Zone:DNS:Edit` and `Zone:Zone:Read` on `camply.rocks`.
