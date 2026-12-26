@@ -2,9 +2,9 @@
 FROM docker.io/library/debian:trixie
 
 # renovate: datasource=github-releases depName=pingdotgg/t3code
-ARG T3CODE_VERSION=0.1.17
-ARG T3CODE_X64_SHA256=bf4f5fb427ccc44d980f67884252febc8f34f5902ac07734c1cac2b2b33f332e
-ARG T3CODE_ARM64_SHA256=16e3f22dcad0a3263d8c8908961ab085a7ccdfcbc69abd9400f262a7def0f931
+ARG T3CODE_VERSION=0.1.18
+ARG T3CODE_X64_SHA256=f0e117ca1fd9319a6161db432f99db7f51ef26d59e1efdb5dd3001eab97f75b2
+ARG T3CODE_ARM64_SHA256=2ca70437fa3e5ab01db0c9f97a8d4a8e9cd5f774815522816536f1ba6ed09bb5
 
 # System libraries and fonts required by T3 Code's headless Chromium preview browser
 # (matches `t3 browser setup`).
