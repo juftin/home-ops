@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM ghcr.io/openclaw/openclaw:2026.12.16
+FROM ghcr.io/openclaw/openclaw:2026.12.21
 
 USER root
 
