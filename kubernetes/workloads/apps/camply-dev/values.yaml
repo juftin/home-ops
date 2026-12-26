@@ -1,6 +1,7 @@
 fullnameOverride: camply-dev
 image:
-  digest: sha256:ff526be29c0748d573d09dc6cef22a11718b1cd96b20a34d5e5951bd8e5d12a8
+  tag: latest
+  pullPolicy: Always
 database:
   existingSecret: camply-dev
 env:
