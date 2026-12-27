@@ -1,6 +1,6 @@
 fullnameOverride: camply-dev
 image:
-  tag: latest
+  tag: main
   pullPolicy: Always
 database:
   existingSecret: camply-dev
