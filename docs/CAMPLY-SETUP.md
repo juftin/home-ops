@@ -15,7 +15,7 @@ The `camply-dev-login` ExternalSecret supplies the session login username and pa
 the `CAMPLY_LOGIN_USERNAME` and `CAMPLY_LOGIN_PASSWORD` fields on the `camply-home-ops`
 1Password item in the **homelab** vault. Camply used these fields before moving to Auth0.
 
-The development deployment uses Camply Web's unpinned `latest` tag. Kubernetes checks
+The development deployment uses Camply Web's unpinned `main` tag. Kubernetes checks
 the registry when it starts a container. Publishing a new image does not restart
 existing pods. To roll out a later image with its matching migration Job, update
 `migrations.revision` in the development values and let Argo CD sync the change.
