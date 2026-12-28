@@ -153,13 +153,10 @@ protections aligned to the `Cloudflare Tunnel -> envoy-external -> Camply` path:
   rate limits, password sessions, push-bridge registration, and `/api/location` derive visitor
   IPs from `CF-Connecting-IP` (falling back to rightmost untrusted `X-Forwarded-For`) only
   when forwarded from trusted cluster CIDRs (`10.42.0.0/16` via `envoy-external`).
-- **Split Valkey topology (production)**: `camply-valkey` runs with `--maxmemory 256mb` and
-  `--maxmemory-policy noeviction` for Celery queues, distributed locks, push-bridge
-  subscriptions, and API rate-limit counters. A stateless `camply-cache-valkey` Deployment
-  (`cache-valkey.yaml`) runs with `--maxmemory 128mb`, `--maxmemory-policy volatile-lfu`, and
-  persistence disabled, wired via `CAMPLY_CACHE_VALKEY_URL` on backend, worker, and beat so
-  cache pressure cannot evict critical state and catalog syncs bump the cache epoch on the
-  ephemeral instance.
+- **Shared Valkey (`camply-valkey`)**: Runs a single Valkey instance using the chart default
+  (`--maxmemory 192mb`, `--maxmemory-policy volatile-lfu`) so cold expiring search/catalog
+  cache entries evict safely without blocking persistent Celery queues.
+  (`CAMPLY_CACHE_VALKEY_URL` remains supported if you ever split out an ephemeral cache later.)
 - **Envoy Gateway policy**: `trafficpolicy.yaml` attaches `BackendTrafficPolicy`
   `camply-api-protection` to `HTTPRoute/camply-app` using `mergeType: StrategicMerge` so it
   inherits compression, retries, and keepalive from the Gateway-wide `envoy` policy while
@@ -177,8 +174,10 @@ protections aligned to the `Cloudflare Tunnel -> envoy-external -> Camply` path:
 
 Cloudflare zone rules live outside GitOps. Configure them on the `camply.rocks` zone:
 
-1. Enable **Managed Rules** and **Bot Fight Mode**, and exempt `/api/push/v1/push/*` from
-   browser bot challenges so self-hosted Camply instances can deliver VAPID-signed pushes.
+1. Keep **Bot Fight Mode OFF** on the Cloudflare Free plan because it applies zone-wide
+   without per-path WAF Skip exemptions and will challenge server-to-server
+   `/api/push/v1/push/*` deliveries from self-hosted Camply instances. Rely on Cloudflare's
+   built-in L3/L4/L7 DDoS protection instead.
 2. Add an optional **Cache Rule** honoring origin `Cache-Control: public, ...` on anonymous
    `GET`/`HEAD` requests to `/api/search*`, `/api/campground/*`, `/api/rec-area/*`,
    `/api/providers`, and `/api/offerings*`.

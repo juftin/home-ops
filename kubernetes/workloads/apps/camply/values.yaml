@@ -27,7 +27,6 @@ env:
   CAMPLY_TRUSTED_PROXY_MODE: cloudflare
   CAMPLY_API_RATE_LIMIT_ENABLED: "true"
   CAMPLY_API_RATE_LIMIT_STORAGE: auto
-  CAMPLY_CACHE_VALKEY_URL: redis://camply-cache-valkey:6379/0
   CAMPLY_SENTRY_TRACES_SAMPLE_RATE: "0.2"
 frontend:
   replicas: 2
@@ -124,23 +123,6 @@ postgresql:
   # Retired by CNPG cutover (Phase 4): Camply now uses camply-cnpg-rw.
   enabled: false
 valkey:
-  args:
-    - valkey-server
-    - --save
-    - "60"
-    - "1"
-    - --loglevel
-    - warning
-    - --maxmemory
-    - 256mb
-    - --maxmemory-policy
-    - noeviction
-  resources:
-    requests:
-      cpu: 20m
-      memory: 64Mi
-    limits:
-      memory: 384Mi
   persistence:
     existingClaim: camply-valkey-data-longhorn
 victoriaMetrics:

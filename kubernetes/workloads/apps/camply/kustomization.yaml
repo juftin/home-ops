@@ -18,5 +18,4 @@ resources:
   - ./externalsecret.yaml
   - ./pvc.yaml
   - ./prometheusrule.yaml
-  - ./cache-valkey.yaml
   - ./trafficpolicy.yaml
