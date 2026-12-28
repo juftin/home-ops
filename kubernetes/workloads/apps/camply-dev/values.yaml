@@ -10,8 +10,12 @@ env:
   CAMPLY_APP_URL: https://camply.juftin.dev
   CAMPLY_CORS_ORIGINS: '["https://camply.juftin.dev"]'
   CAMPLY_CORS_ORIGIN_REGEX: '^https://(?:[a-z0-9-]+\.)?camply-81r\.pages\.dev$'
+  CAMPLY_TRUSTED_PROXY_MODE: cloudflare
+  CAMPLY_API_RATE_LIMIT_ENABLED: "true"
+  CAMPLY_API_RATE_LIMIT_STORAGE: auto
 backend:
   env:
+    CAMPLY_DB_STATEMENT_TIMEOUT_MS: "10000"
     CAMPLY_LOGIN_USERNAME:
       valueFrom:
         secretKeyRef:

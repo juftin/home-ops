@@ -21,3 +21,30 @@ spec:
           annotations:
             summary: "Camply PostgreSQL WAL archiving is failing"
             description: "The Camply primary {{ $labels.pod }} has reported a newer WAL archive failure than its last success for 10 minutes. Check CNPG and the SeaweedFS backupstore."
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: camply-abuse-prevention
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: camply-abuse-prevention
+      rules:
+        - alert: CamplyRateLimitValkeyFallback
+          expr: sum(increase(camply_api_rate_limit_fallbacks_total{namespace="camply"}[5m])) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Camply API rate limiting degraded to in-memory fallback"
+            description: "Camply backend workers reported Valkey rate-limit fallbacks over the last 5 minutes. Per-worker limits are halved until camply-valkey recovers."
+        - alert: CamplyHighRateLimitRejections
+          expr: sum(rate(camply_api_rate_limit_rejections_total{namespace="camply"}[5m])) > 2
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Camply API is seeing sustained 429 rate-limit rejections"
+            description: "Camply rejected more than 2 requests/sec with HTTP 429 for 5 minutes. Check for scraping/abuse traffic or misconfigured proxy client IP headers."

@@ -143,3 +143,31 @@ Gateway TLS and HTTPRoute parent-reference defaults are declared in manifests ra
 ignored in the ApplicationSet. With `RespectIgnoreDifferences=true`, ignoring fields inside
 a custom resource's arrays can also prevent listener and parent-reference updates from
 being applied, leaving an application OutOfSync after a successful sync.
+
+## Abuse Prevention and Resilience
+
+Production (`camply`) and development (`camply-dev`) run `camply-web` **2.62.0** with layered
+protections aligned to the `Cloudflare Tunnel -> envoy-external -> Camply` path:
+
+- **Trusted proxy mode**: Both environments set `CAMPLY_TRUSTED_PROXY_MODE: cloudflare` so
+  rate limits, password sessions, push-bridge registration, and `/api/location` derive visitor
+  IPs from `CF-Connecting-IP` (falling back to rightmost untrusted `X-Forwarded-For`) only
+  when forwarded from trusted cluster CIDRs (`10.42.0.0/16` via `envoy-external`).
+- **Shared Valkey (`camply-valkey`)**: Runs a single Valkey instance using the chart default
+  (`--maxmemory 192mb`, `--maxmemory-policy volatile-lfu`) so cold expiring search/catalog
+  cache entries evict safely without blocking persistent Celery queues.
+  (`CAMPLY_CACHE_VALKEY_URL` remains supported if you ever split out an ephemeral cache later.)
+- **Envoy Gateway policy**: `trafficpolicy.yaml` attaches `BackendTrafficPolicy`
+  `camply-api-protection` to `HTTPRoute/camply-app` using `mergeType: StrategicMerge` so it
+  inherits compression, retries, and keepalive from the Gateway-wide `envoy` policy while
+  adding circuit breakers, a 30s HTTP request timeout, and aggregate `:path` local ceilings
+  on `/api/*`, `/api/request-access`, and `/api/login`.
+- **Database statement timeout**: `backend.env` sets `CAMPLY_DB_STATEMENT_TIMEOUT_MS: "10000"`
+  on API connections in both environments. Workers and beat remain `"0"` via chart defaults,
+  and Alembic migrations disable `statement_timeout` automatically.
+- **Metrics and alerts**: `vmServiceScrape.enabled: true` exposes backend and worker metrics
+  to the cluster VictoriaMetrics stack. `prometheusrule.yaml` defines `CamplyRateLimitValkeyFallback`
+  (fires when rate limiting degrades to halved per-worker memory limits) and
+  `CamplyHighRateLimitRejections` (sustained HTTP `429` bursts).
+
+No custom Cloudflare dashboard rules are required beyond routing through Cloudflare Tunnel (keep Bot Fight Mode off on the Free plan so server-to-server `/api/push/v1/push/*` deliveries are not challenged).
