@@ -23,6 +23,11 @@ env:
   CAMPLY_PUSH_BRIDGE_ORIGIN: https://camply.rocks
   CAMPLY_PUSH_BRIDGE_ANDROID_APP_ID: "1:985931614173:android:e33d6e0104c192077cd834"
   CAMPLY_ENVIRONMENT: production
+  CAMPLY_DEBUG: "false"
+  CAMPLY_TRUSTED_PROXY_MODE: cloudflare
+  CAMPLY_API_RATE_LIMIT_ENABLED: "true"
+  CAMPLY_API_RATE_LIMIT_STORAGE: auto
+  CAMPLY_CACHE_VALKEY_URL: redis://camply-cache-valkey:6379/0
   CAMPLY_SENTRY_TRACES_SAMPLE_RATE: "0.2"
 frontend:
   replicas: 2
@@ -58,6 +63,7 @@ backend:
           app.kubernetes.io/component: backend
   firebaseCredentialsSecret: camply-home-ops
   env:
+    CAMPLY_DB_STATEMENT_TIMEOUT_MS: "10000"
     CAMPLY_AUTH0_MANAGEMENT_CLIENT_ID: kxhLSh7OTBv2m19djuq5fJw1Q6kcRsCs
     CAMPLY_AUTH0_MANAGEMENT_CLIENT_SECRET:
       valueFrom:
@@ -118,11 +124,30 @@ postgresql:
   # Retired by CNPG cutover (Phase 4): Camply now uses camply-cnpg-rw.
   enabled: false
 valkey:
+  args:
+    - valkey-server
+    - --save
+    - "60"
+    - "1"
+    - --loglevel
+    - warning
+    - --maxmemory
+    - 256mb
+    - --maxmemory-policy
+    - noeviction
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 384Mi
   persistence:
     existingClaim: camply-valkey-data-longhorn
 victoriaMetrics:
   persistence:
     existingClaim: camply-victoria-metrics-data-longhorn
+vmServiceScrape:
+  enabled: true
 route:
   enabled: true
   hostnames:

@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: camply-cache-valkey
+  namespace: camply
+  labels:
+    app.kubernetes.io/name: camply
+    app.kubernetes.io/instance: camply
+    app.kubernetes.io/component: cache-valkey
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: camply
+      app.kubernetes.io/instance: camply
+      app.kubernetes.io/component: cache-valkey
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: camply
+        app.kubernetes.io/instance: camply
+        app.kubernetes.io/component: cache-valkey
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+      containers:
+        - name: cache-valkey
+          image: docker.io/valkey/valkey:9-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          args:
+            - valkey-server
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --loglevel
+            - warning
+            - --maxmemory
+            - 128mb
+            - --maxmemory-policy
+            - volatile-lfu
+          ports:
+            - name: service
+              containerPort: 6379
+          startupProbe:
+            exec:
+              command:
+                - valkey-cli
+                - ping
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command:
+                - valkey-cli
+                - ping
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - valkey-cli
+                - ping
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: camply-cache-valkey
+  namespace: camply
+  labels:
+    app.kubernetes.io/name: camply
+    app.kubernetes.io/instance: camply
+    app.kubernetes.io/component: cache-valkey
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: camply
+    app.kubernetes.io/instance: camply
+    app.kubernetes.io/component: cache-valkey
+  ports:
+    - name: http
+      port: 6379
+      targetPort: 6379

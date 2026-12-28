@@ -1,0 +1,46 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: camply-api-protection
+  namespace: camply
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: camply-app
+  mergeType: StrategicMerge
+  circuitBreaker:
+    maxConnections: 1024
+    maxPendingRequests: 256
+    maxParallelRequests: 512
+  rateLimit:
+    type: Local
+    local:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: ":path"
+                  type: RegularExpression
+                  value: "^/api/.*"
+          limit:
+            requests: 1200
+            unit: Minute
+        - clientSelectors:
+            - headers:
+                - name: ":path"
+                  type: RegularExpression
+                  value: "^/api/request-access([/?].*)?$"
+          limit:
+            requests: 60
+            unit: Hour
+        - clientSelectors:
+            - headers:
+                - name: ":path"
+                  type: RegularExpression
+                  value: "^/api/login([/?].*)?$"
+          limit:
+            requests: 120
+            unit: Minute
+  timeout:
+    http:
+      requestTimeout: 30s
