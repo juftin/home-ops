@@ -170,16 +170,4 @@ protections aligned to the `Cloudflare Tunnel -> envoy-external -> Camply` path:
   (fires when rate limiting degrades to halved per-worker memory limits) and
   `CamplyHighRateLimitRejections` (sustained HTTP `429` bursts).
 
-### Cloudflare dashboard checklist (manual)
-
-Cloudflare zone rules live outside GitOps. Configure them on the `camply.rocks` zone:
-
-1. Keep **Bot Fight Mode OFF** on the Cloudflare Free plan because it applies zone-wide
-   without per-path WAF Skip exemptions and will challenge server-to-server
-   `/api/push/v1/push/*` deliveries from self-hosted Camply instances. Rely on Cloudflare's
-   built-in L3/L4/L7 DDoS protection instead.
-2. Add an optional **Cache Rule** honoring origin `Cache-Control: public, ...` on anonymous
-   `GET`/`HEAD` requests to `/api/search*`, `/api/campground/*`, `/api/rec-area/*`,
-   `/api/providers`, and `/api/offerings*`.
-3. Add optional **Rate Limiting Rules** for `POST /api/request-access`, `POST /api/login*`,
-   `POST /api/push/v1/register`, and high-rate anonymous `/api/search*` bursts.
+No custom Cloudflare dashboard rules are required beyond routing through Cloudflare Tunnel (keep Bot Fight Mode off on the Free plan so server-to-server `/api/push/v1/push/*` deliveries are not challenged).
