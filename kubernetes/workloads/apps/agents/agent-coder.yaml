@@ -110,6 +110,7 @@ spec:
             - --
           args:
             - --host=unix:///var/run/docker.sock
+            - --group=1000
             - --storage-driver=overlay2
           securityContext:
             # Contained inside the Kata Cloud Hypervisor microVM.
