@@ -10,9 +10,12 @@ helmCharts:
     includeCRDs: true
     valuesFile: ./values.yaml
 resources:
+  - ./namespace.yaml
   - ./agentsview-externalsecret.yaml
   - ./networkpolicy.yaml
   - ./pvc.yaml
+patches:
+  - path: ./dind-patch.yaml
 configMapGenerator:
   - name: t3code-scripts
     files:

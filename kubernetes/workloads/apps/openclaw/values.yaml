@@ -13,6 +13,9 @@ controllers:
         args:
           - 'mkdir -p -m 700 /data/agentsview; if [ ! -f /data/agentsview/config.toml ]; then cp /config/config.toml /data/agentsview/config.toml; chmod 600 /data/agentsview/config.toml; fi'
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -73,6 +76,9 @@ controllers:
               }
             }
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: false
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -83,6 +89,9 @@ controllers:
           PATH: &path /opt/agent-tools/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         command: [/bin/bash, /opt/agent-tools-scripts/install-agents.sh]
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: false
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -108,6 +117,9 @@ controllers:
           ANTIGRAVITY_CLI_DIR: /sources/.gemini/antigravity-cli
           OPENCLAW_DIR: /sources/.openclaw
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -161,6 +173,9 @@ controllers:
               timeoutSeconds: 3
               failureThreshold: 3
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: false
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -185,17 +200,12 @@ defaultPodOptions:
                   operator: In
                   values:
                     - t3code
-                    - rex
             namespaces:
               - t3code
-              - rex
             topologyKey: kubernetes.io/hostname
   securityContext:
     seccompProfile:
       type: RuntimeDefault
-    runAsNonRoot: true
-    runAsUser: 1000
-    runAsGroup: 1000
     fsGroup: 1000
     fsGroupChangePolicy: OnRootMismatch
 service:

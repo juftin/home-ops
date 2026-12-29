@@ -8,4 +8,3 @@ resources:
   - ./resourcequota.yaml
   - ./cilium-network-policy.yaml
   - ./envoy-tailscale-gateway.yaml
-  - ./agent-coder.yaml

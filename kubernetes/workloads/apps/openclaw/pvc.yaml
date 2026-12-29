@@ -23,3 +23,17 @@ spec:
   resources:
     requests:
       storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openclaw-docker-data-longhorn
+  namespace: openclaw
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  storageClassName: longhorn-agent-dind
+  resources:
+    requests:
+      storage: 40Gi

@@ -12,6 +12,9 @@ controllers:
         args:
           - 'mkdir -p -m 700 /data/agentsview; if [ ! -f /data/agentsview/config.toml ]; then cp /config/config.toml /data/agentsview/config.toml; chmod 600 /data/agentsview/config.toml; fi'
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -26,6 +29,9 @@ controllers:
           PATH: &path /opt/t3code:/opt/agent-tools/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         command: [/bin/bash, /opt/agent-tools-scripts/install-agents.sh]
         securityContext: &containerSecurity
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: false
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -51,6 +57,9 @@ controllers:
           # T3 Code isolates its default "antigravity" provider under sha256("antigravity").
           ANTIGRAVITY_CLI_DIR: /sources/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities: {drop: ["ALL"]}
@@ -114,9 +123,6 @@ defaultPodOptions:
   securityContext:
     seccompProfile:
       type: RuntimeDefault
-    runAsNonRoot: true
-    runAsUser: 1000
-    runAsGroup: 1000
     fsGroup: 1000
     fsGroupChangePolicy: OnRootMismatch
 service:

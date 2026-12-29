@@ -9,7 +9,10 @@ helmCharts:
     includeCRDs: true
     valuesFile: ./values.yaml
 resources:
+  - ./namespace.yaml
   - ./agentsview-externalsecret.yaml
   - ./externalsecret.yaml
   - ./networkpolicy.yaml
   - ./pvc.yaml
+patches:
+  - path: ./dind-patch.yaml
