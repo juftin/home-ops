@@ -9,17 +9,47 @@ spec:
       runtimeClassName: kata
       containers:
         - name: app
+          command:
+            - sh
+            - -eu
+            - -c
+            - |
+              for i in $(seq 1 60); do
+                if [ -f /state-share/openclaw/openclaw.json ]; then break; fi
+                sleep 1
+              done
+              exec node openclaw.mjs gateway --bind lan --port 18789
+          args: []
           env:
             - name: DOCKER_HOST
               value: unix:///var/run/docker.sock
+            - name: OPENCLAW_STATE_DIR
+              value: /state-share/openclaw
+            - name: OPENCLAW_CONFIG_PATH
+              value: /state-share/openclaw/openclaw.json
+            - name: OPENCLAW_WORKSPACE_DIR
+              value: /state-share/openclaw/workspace
           volumeMounts:
             - name: docker-sock
               mountPath: /var/run
+            - name: state-share
+              mountPath: /state-share
+              mountPropagation: HostToContainer
+        - name: agentsview
+          env:
+            - name: OPENCLAW_DIR
+              value: /sources-state/openclaw
+          volumeMounts:
+            - name: state-share
+              mountPath: /sources-state
+              readOnly: true
+              mountPropagation: HostToContainer
         - name: dind
           image: docker:27.5.1-dind
           # Longhorn Filesystem PVCs are shared into Kata microVMs via virtiofs,
-          # which Linux overlayfs rejects as upperdir. Attach docker-data as a
-          # raw block device and format/mount ext4 inside the guest for overlay2.
+          # which breaks Linux overlayfs (for DinD) and OpenClaw's multi-worker
+          # SQLite locking. Attach both docker-data and openclaw-state as raw
+          # block devices formatted as ext4 inside the guest.
           command:
             - sh
             - -eu
@@ -31,6 +61,21 @@ spec:
               e2fsck -p /dev/docker-data || true
               mkdir -p /var/lib/docker
               mount -t ext4 -o noatime /dev/docker-data /var/lib/docker
+
+              if [ "$(blkid -s TYPE -o value /dev/openclaw-state 2>/dev/null || true)" != "ext4" ]; then
+                mkfs.ext4 -F -m 1 /dev/openclaw-state
+              fi
+              e2fsck -p /dev/openclaw-state || true
+              mkdir -p /state-share/openclaw
+              mount -t ext4 -o noatime /dev/openclaw-state /state-share/openclaw
+              if [ ! -f /state-share/openclaw/openclaw.json ] && [ -d /home/node/.openclaw ]; then
+                cp -a /home/node/.openclaw/. /state-share/openclaw/
+                rm -f /state-share/openclaw/state/*.sqlite-wal /state-share/openclaw/state/*.sqlite-shm
+                rm -f /state-share/openclaw/agents/main/agent/*.sqlite-wal /state-share/openclaw/agents/main/agent/*.sqlite-shm
+              fi
+              chown 1000:1000 /state-share/openclaw
+              chmod 0700 /state-share/openclaw
+
               exec dockerd-entrypoint.sh "$@"
             - --
           args:
@@ -43,9 +88,14 @@ spec:
           volumeDevices:
             - name: docker-data
               devicePath: /dev/docker-data
+            - name: openclaw-state
+              devicePath: /dev/openclaw-state
           volumeMounts:
             - name: docker-sock
               mountPath: /var/run
+            - name: state-share
+              mountPath: /state-share
+              mountPropagation: Bidirectional
             # Mounted at the same path so docker bind mounts in ~/.openclaw/workspace match.
             - name: home
               mountPath: /home/node
@@ -59,6 +109,11 @@ spec:
       volumes:
         - name: docker-sock
           emptyDir: {}
+        - name: state-share
+          emptyDir: {}
         - name: docker-data
           persistentVolumeClaim:
             claimName: openclaw-docker-data-longhorn
+        - name: openclaw-state
+          persistentVolumeClaim:
+            claimName: openclaw-state-longhorn
