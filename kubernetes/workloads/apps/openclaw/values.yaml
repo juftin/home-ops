@@ -186,11 +186,9 @@ defaultPodOptions:
                   values:
                     - t3code
                     - rex
-                    - herdr
             namespaces:
               - t3code
               - rex
-              - herdr
             topologyKey: kubernetes.io/hostname
   securityContext:
     seccompProfile:

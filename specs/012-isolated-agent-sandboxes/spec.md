@@ -33,7 +33,7 @@ agent cannot reach the nodes, other workloads, the Kubernetes API, the LAN, or t
 ## Out of scope
 
 - Per-agent authentication beyond Tailscale ACLs.
-- Running the existing `paseo`/`t3code`/`openclaw`/`herdr`/`rex` apps in Kata. They stay as-is.
+- Running the existing `t3code`/`openclaw`/`rex` apps in Kata. They stay as-is.
 - Multi-tenant isolation between agents (agents are isolated from everything else; inter-agent
   traffic is denied but all agents share the quota).
 

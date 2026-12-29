@@ -11,7 +11,6 @@ spec:
       sectionName: https
   hostnames:
     - "agentsview.${SECRET_DOMAIN}"
-    - "herdr.${SECRET_DOMAIN}"
     - "openclaw.${SECRET_DOMAIN}"
     - "t3code.${SECRET_DOMAIN}"
     - "workspace.${SECRET_DOMAIN}"

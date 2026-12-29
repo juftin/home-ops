@@ -86,7 +86,7 @@ Applications are wanted later (YAGNI for now).
   (matches `longhorn-system` and `spegel`, and keeps the namespace compatible if PSA is re-enabled).
 - **Image tags**: **Hybrid.** Pin upstream `docker:27-dind` (Renovate-tracked version/digest) and
   track custom `ghcr.io/juftin/home-ops/agent-*` images with `:latest` + `pullPolicy: Always`
-  (matching `t3code`, `herdr`, `openclaw`, and `rex`).
+  (matching `t3code`, `openclaw`, and `rex`).
 - **Hypervisor handler**: **`kata` (Cloud Hypervisor)** for the smaller Rust attack surface and
   lower per-VM memory overhead on 32 GB nodes. Keep `kata-qemu` documented as a 1-line
   `RuntimeClass` fallback if live DinD + Longhorn testing hits a quirk.

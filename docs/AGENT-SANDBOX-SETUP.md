@@ -19,7 +19,7 @@ reachability.
 
 The `agents` namespace carries `pod-security.kubernetes.io/enforce: privileged` (matching
 `longhorn-system` and `spegel`) because the `dind` sidecar requires `privileged: true` inside its
-microVM. The existing `paseo`/`t3code`/`herdr`/`openclaw`/`rex` apps are unchanged.
+microVM. The existing `t3code`/`openclaw`/`rex` apps are unchanged.
 
 ## Prerequisites & Talos Rollout
 
