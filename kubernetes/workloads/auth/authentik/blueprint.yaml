@@ -246,31 +246,6 @@ entries:
       policy: !KeyOf admin-access
       order: 0
   - model: authentik_providers_proxy.proxyprovider
-    id: herdr-proxy
-    identifiers:
-      name: herdr
-    attrs:
-      mode: proxy
-      external_host: "https://herdr.${SECRET_DOMAIN}"
-      internal_host: "http://herdr.herdr.svc.cluster.local:7317"
-      intercept_header_auth: false
-      property_mappings:
-        - !KeyOf public-host
-      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
-  - model: authentik_core.application
-    id: herdr-app
-    identifiers:
-      slug: herdr
-    attrs:
-      name: herdr
-      provider: !KeyOf herdr-proxy
-  - model: authentik_policies.policybinding
-    identifiers:
-      target: !KeyOf herdr-app
-      policy: !KeyOf admin-access
-      order: 0
-  - model: authentik_providers_proxy.proxyprovider
     id: openclaw-proxy
     identifiers:
       name: openclaw
@@ -453,7 +428,6 @@ entries:
         authentik_host: "https://auth.${SECRET_DOMAIN}"
       providers:
         - !KeyOf agentsview-proxy
-        - !KeyOf herdr-proxy
         - !KeyOf openclaw-proxy
         - !KeyOf t3code-proxy
         - !KeyOf workspace-proxy

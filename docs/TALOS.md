@@ -27,14 +27,14 @@ ______________________________________________________________________
 
 Node installer images come from [Talos Image Factory](https://factory.talos.dev/).
 
-- Current schematic ID in `talos/talconfig.yaml`: `613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245` (includes `siderolabs/iscsi-tools` and `siderolabs/util-linux-tools` for Longhorn distributed storage).
+- Current schematic ID in `talos/talconfig.yaml`: `f1aa29f1a2bdc1d30c5ef624de6d0ff68ac10370eae4ed4c2ba2ef70ae8b6c32` (includes `siderolabs/iscsi-tools` and `siderolabs/util-linux-tools` for Longhorn distributed storage, and `siderolabs/kata-containers` for isolated Kata microVM sandboxes).
 - If new hardware requires additional system extensions (such as `siderolabs/intel-ucode`, `siderolabs/amd-ucode`, or GPU/storage drivers), build a schematic at [factory.talos.dev](https://factory.talos.dev/) and record the resulting schematic ID on that node's `talosImageURL`.
 
 Download the matching bare-metal ISO for the pinned `talosVersion` in `talos/talenv.yaml`:
 
 ```sh
 TALOS_VERSION=$(yq '.talosVersion' talos/talenv.yaml)
-SCHEMATIC_ID="613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245"
+SCHEMATIC_ID="f1aa29f1a2bdc1d30c5ef624de6d0ff68ac10370eae4ed4c2ba2ef70ae8b6c32"
 
 curl -fLo "metal-amd64-${TALOS_VERSION}.iso" \
   "https://factory.talos.dev/image/${SCHEMATIC_ID}/${TALOS_VERSION}/metal-amd64.iso"

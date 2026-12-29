@@ -34,7 +34,6 @@ kubernetes/workloads/
 │   ├── camply/
 │   ├── echo/
 │   ├── agent-tools/
-│   ├── herdr/
 │   ├── lunchmoney/
 │   ├── ntfy/
 │   ├── openclaw/
@@ -74,11 +73,11 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 
 | Namespace       | App             |
 | --------------- | --------------- |
+| `agents`        | `agents`        |
 | `agentsview`    | `agentsview`    |
 | `camply`        | `camply`        |
 | `camply-dev`    | `camply-dev`    |
 | `echo`          | `echo`          |
-| `herdr`         | `herdr`         |
 | `homeassistant` | `homeassistant` |
 | `agent-tools`   | `agent-tools`   |
 | `lunchmoney`    | `lunchmoney`    |
@@ -159,17 +158,16 @@ ______________________________________________________________________
 
 ## Coding Agents
 
-| Namespace     | App           | Role                                                         |
-| ------------- | ------------- | ------------------------------------------------------------ |
-| `openclaw`    | `openclaw`    | Personal AI assistant gateway and Control UI                 |
-| `herdr`       | `herdr`       | Persistent agent terminals and browser/phone web UI          |
-| `rex`         | `rex`         | Persistent Linux terminal sessions for native Rex clients    |
-| `t3code`      | `t3code`      | T3 Code coding-agent control plane and bundled web UI        |
-| `agent-tools` | `agent-tools` | Shared agent installer for OpenClaw, Herdr, Rex, and T3 Code |
+| Namespace     | App           | Role                                                      |
+| ------------- | ------------- | --------------------------------------------------------- |
+| `openclaw`    | `openclaw`    | Personal AI assistant gateway and Control UI              |
+| `rex`         | `rex`         | Persistent Linux terminal sessions for native Rex clients |
+| `t3code`      | `t3code`      | T3 Code coding-agent control plane and bundled web UI     |
+| `agent-tools` | `agent-tools` | Shared agent installer for OpenClaw, Rex, and T3 Code     |
 
 The `agent-tools` app generates ConfigMaps from `install-agents.sh` in the
-`openclaw`, `herdr`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
-built from `docker/` (`ghcr.io/juftin/home-ops/{openclaw,herdr,rex,t3code}`) with Codex, OpenCode,
+`openclaw`, `rex`, and `t3code` namespaces. Each app uses a custom GHCR image
+built from `docker/` (`ghcr.io/juftin/home-ops/{openclaw,rex,t3code}`) with Codex, OpenCode,
 Claude Code, Antigravity, GitHub CLI, uv, Spec Kit, and app-specific runtimes baked into
 `/opt/agent-tools/bin` and `/opt/<app>` at build time. The lightweight `install-agents` init
 container syncs agent configurations from `jufty-bot/dotfiles` (or `juftin/dotfiles` for Rex) into
@@ -187,16 +185,6 @@ uses `Recreate` with the custom `ghcr.io/juftin/home-ops/openclaw` image (which 
 CLIs and `gh`). A first-run init container seeds the gateway configuration without overwriting
 subsequent onboarding changes, and the shared `agent-tools` init container syncs dotfiles before
 the gateway starts. See [OpenClaw setup](OPENCLAW-SETUP.md).
-
-Herdr is served at `herdr.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium
-(`Admins` group). One container supervises the headless Herdr server and Ovis from the custom
-`ghcr.io/juftin/home-ops/herdr` image, which bakes in Node, Bun, pinned Herdr and Ovis builds, and
-the shared coding CLIs. Ovis listens on port 7317 and connects to Herdr over a Unix socket. A
-lightweight init container syncs dotfiles into `/home/herdr`. Node-local PVCs persist `/home/herdr`
-(layout, transcripts, credentials, and Ovis device/push state) and `/workspace` (repositories and
-worktrees). A single non-root replica uses `Recreate`; either process exiting restarts the pair.
-The UI additionally requires a token from the `herdr` 1Password item. Its HTTP health probe checks
-the Herdr socket as well as the web server. See [Herdr setup](HERDR-SETUP.md).
 
 T3 Code is served at `t3code.${SECRET_DOMAIN}` through Cloudflare Tunnel and Pomerium (`Admins`
 group) and privately via Tailscale at `https://t3code.<tailnet-DNS-suffix>`. The custom
@@ -236,13 +224,17 @@ Egress permits CoreDNS on TCP/UDP 53 and public HTTP/HTTPS/SSH on TCP 80/443/22.
 services (including the other agents), Kubernetes API, nodes, LAN, tailnet, and metadata addresses
 are blocked, with explicit exceptions for DNS and OpenClaw accessing only the Lunch Money
 application on TCP 8000 (`http://lunchmoney-app.lunchmoney.svc.cluster.local:8000`). Its PostgreSQL,
-Valkey, and scheduler pods remain inaccessible to OpenClaw. Herdr and T3 Code have
+Valkey, and scheduler pods remain inaccessible to OpenClaw. T3 Code has
 no Lunch Money exception. Existing stateful connections can
 receive replies; the ingress exception does not authorize agent-initiated connections to proxies.
 See [Cilium policy semantics](https://docs.cilium.io/en/stable/security/policy/layer3/).
 
 These are shared-kernel containers, not a guarantee against kernel exploits. Stronger isolation
-requires a separately provisioned sandbox runtime or dedicated VMs/nodes. Public Internet access
+requires a separately provisioned sandbox runtime or dedicated VMs/nodes. The `agents` namespace
+provides that tier for untrusted autonomous workloads using Kata Containers Cloud Hypervisor
+microVMs (`RuntimeClass` `kata`), DinD sidecars on dedicated `longhorn-agent-dind` block storage,
+`$HOME` on `longhorn-backup`, Cilium default-deny policies, and private Tailscale access; see
+[Agent Sandboxes Setup](AGENT-SANDBOX-SETUP.md). Public Internet access
 still allows external services and publicly exposed homelab URLs, subject to their authentication.
 Do not place cluster credentials in agent workspaces; mounted app/provider credentials remain
 accessible to that app's tools. Node-local PVCs are mounted by Kubernetes, without exposing their
@@ -309,7 +301,7 @@ does not expose. See [ntfy setup](NTFY-SETUP.md).
 Public and LAN-only workloads configure HTTPRoutes and Tailscale Ingresses in their own
 `values.yaml`, using chart-native resources (such as `camply-web` or `app-template`).
 Public apps use `envoy-external` and internal LAN apps use `envoy-internal`. OAuth-protected apps
-(`agentsview`, `herdr`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
+(`agentsview`, `openclaw`, `radar`, `t3code`, `workspace`, `argocd`, and `grafana`) are fronted
 by Pomerium `Ingress` objects in `kubernetes/workloads/network/pomerium/ingresses.yaml` (with
 policies injected from SOPS-encrypted `groups.sops.yaml`) and
 explicit Cloudflare Tunnel rules pointing to `pomerium-proxy.pomerium.svc.cluster.local:443`.
@@ -325,7 +317,7 @@ See [Workspace setup](WORKSPACE-SETUP.md).
 
 AgentsView runs in `agentsview` behind admin Google SSO and bearer authentication.
 Its dashboard reads shared PostgreSQL, persisted on a 10Gi node-local PVC.
-Herdr, OpenClaw, and T3 Code run read-only source collectors with their own
+OpenClaw and T3 Code run read-only source collectors with their own
 persistent SQLite archives and push incremental updates to the database. Local
 computers and LAN devices run the same collector CLI and connect through the
 Tailscale-only PostgreSQL Service. The database has no public Gateway route.

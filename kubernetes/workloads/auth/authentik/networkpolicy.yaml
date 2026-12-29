@@ -74,14 +74,6 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: herdr
-            app.kubernetes.io/instance: herdr
-      toPorts:
-        - ports:
-            - port: "7317"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: openclaw
             app.kubernetes.io/instance: openclaw
       toPorts:

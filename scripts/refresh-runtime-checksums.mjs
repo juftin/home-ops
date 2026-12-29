@@ -10,14 +10,6 @@ const releasePins = new Map([
             T3CODE_ARM64_SHA256: `t3-${version}-linux-arm64.tar.gz`,
         }),
     }],
-    ["herdrdev/herdr", {
-        app: "herdr",
-        versionVariable: "HERDR_VERSION",
-        assets: () => ({
-            HERDR_X86_64_SHA256: "herdr-linux-x86_64",
-            HERDR_AARCH64_SHA256: "herdr-linux-aarch64",
-        }),
-    }],
     ["rex", {
         app: "rex",
         versionVariable: "REX_VERSION",
@@ -34,14 +26,14 @@ async function download(url) {
 
 async function refreshChecksums(repository) {
     const releasePin = releasePins.get(repository);
-    if (!releasePin && repository !== "devswha/ovis") {
+    if (!releasePin) {
         throw new Error(`Unknown runtime dependency: ${repository}`);
     }
 
-    const app = releasePin?.app ?? "herdr";
+    const app = releasePin.app;
     const path = `docker/${app}/Dockerfile`;
     const installer = await readFile(path, "utf8");
-    const versionVariable = releasePin?.versionVariable ?? "OVIS_VERSION";
+    const versionVariable = releasePin.versionVariable;
     const version = installer.match(new RegExp(`^ARG ${versionVariable}=([0-9]+\\.[0-9]+\\.[0-9]+)$`, "m"))?.[1];
     if (!version) {
         throw new Error(`Missing numeric ${versionVariable} in ${path}`);
