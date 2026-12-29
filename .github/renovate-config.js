@@ -5,7 +5,7 @@ module.exports = {
     onboarding: true,
     platform: "github",
     allowedCommands: [
-        "^node scripts/refresh-runtime-checksums\\.mjs (pingdotgg/t3code|rex)$",
+        "^node scripts/refresh-runtime-checksums\\.mjs (pingdotgg/t3code)$",
     ],
     hostRules: [
         {

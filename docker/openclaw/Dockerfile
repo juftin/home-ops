@@ -1,7 +1,11 @@
 # syntax=docker/dockerfile:1
+FROM docker.io/library/docker:27-cli AS docker-cli
 FROM ghcr.io/openclaw/openclaw:2026.12.16
 
 USER root
+
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates curl git make zsh \
@@ -11,5 +15,6 @@ RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-to
     --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
     bash /tmp/install-agent-tools.sh
 
-ENV PATH="/opt/agent-tools/bin:${PATH}"
+ENV DOCKER_HOST="unix:///var/run/docker.sock" \
+    PATH="/opt/agent-tools/bin:${PATH}"
 USER 1000:1000

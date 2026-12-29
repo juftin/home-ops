@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openclaw
+  labels:
+    # The dind sidecar requires privileged mode inside its Kata microVM.
+    pod-security.kubernetes.io/enforce: privileged

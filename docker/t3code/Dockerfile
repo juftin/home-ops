@@ -1,5 +1,9 @@
 # syntax=docker/dockerfile:1
+FROM docker.io/library/docker:27-cli AS docker-cli
 FROM docker.io/library/debian:trixie
+
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
 
 # renovate: datasource=github-releases depName=pingdotgg/t3code
 ARG T3CODE_VERSION=0.1.17
@@ -56,5 +60,6 @@ RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-to
     --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
     bash /tmp/install-agent-tools.sh
 
-ENV PATH="/opt/t3code:/opt/agent-tools/bin:${PATH}"
+ENV DOCKER_HOST="unix:///var/run/docker.sock" \
+    PATH="/opt/t3code:/opt/agent-tools/bin:${PATH}"
 USER node
