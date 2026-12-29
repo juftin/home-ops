@@ -100,7 +100,7 @@ spec:
             - -eu
             - -c
             - |
-              if ! blkid /dev/docker-data >/dev/null 2>&1; then
+              if [ "$(blkid -s TYPE -o value /dev/docker-data 2>/dev/null || true)" != "ext4" ]; then
                 mkfs.ext4 -F -m 1 /dev/docker-data
               fi
               e2fsck -p /dev/docker-data || true
