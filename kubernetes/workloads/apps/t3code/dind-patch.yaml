@@ -46,11 +46,9 @@ spec:
           volumeMounts:
             - name: docker-sock
               mountPath: /var/run
-            # Mounted at the same paths so docker bind mounts match.
+            # Mounted at the same path so docker bind mounts in ~/workspace match.
             - name: home
-              mountPath: /home/node
-            - name: workspace
-              mountPath: /workspace
+              mountPath: /home/agent
           resources:
             requests:
               cpu: 250m

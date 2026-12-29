@@ -29,19 +29,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: t3code-workspace-longhorn
-  namespace: t3code
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn-backup
-  resources:
-    requests:
-      storage: 20Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
   name: t3code-docker-data-longhorn
   namespace: t3code
 spec:

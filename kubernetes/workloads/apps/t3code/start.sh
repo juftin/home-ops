@@ -3,7 +3,8 @@
 # so log collectors (Alloy/Loki) never ingest a live pairing credential.
 set -euo pipefail
 
-cd /workspace
+mkdir -p "${HOME}/workspace"
+cd "${HOME}/workspace"
 fifo_dir=$(mktemp -d)
 fifo="${fifo_dir}/stdout"
 mkfifo "${fifo}"

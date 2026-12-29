@@ -24,9 +24,9 @@ controllers:
           tag: latest
           pullPolicy: Always
         env:
-          HOME: /home/node
-          NPM_CONFIG_PREFIX: /home/node/.local
-          PATH: &path /opt/t3code:/opt/agent-tools/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          HOME: /home/agent
+          NPM_CONFIG_PREFIX: /home/agent/.local
+          PATH: &path /opt/t3code:/opt/agent-tools/bin:/home/agent/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         command: [/bin/bash, /opt/agent-tools-scripts/install-agents.sh]
         securityContext: &containerSecurity
           runAsNonRoot: true
@@ -72,13 +72,13 @@ controllers:
       app:
         image: *image
         command: [/bin/bash, /opt/t3code-scripts/start.sh]
-        workingDir: /workspace
+        workingDir: /home/agent/workspace
         env:
-          HOME: /home/node
-          NPM_CONFIG_PREFIX: /home/node/.local
+          HOME: /home/agent
+          NPM_CONFIG_PREFIX: /home/agent/.local
           PATH: *path
           SHELL: /bin/bash
-          T3CODE_HOME: /home/node/.t3
+          T3CODE_HOME: /home/agent/.t3
           T3CODE_HOST: 0.0.0.0
           T3CODE_PORT: &port 3773
           T3CODE_ENVIRONMENT_LABEL: home-ops
@@ -164,20 +164,12 @@ persistence:
     advancedMounts:
       t3code:
         app:
-          - path: /home/node
+          - path: /home/agent
         install-agents:
-          - path: /home/node
+          - path: /home/agent
         agentsview:
           - path: /sources
             readOnly: true
-  workspace:
-    existingClaim: t3code-workspace-longhorn
-    advancedMounts:
-      t3code:
-        app:
-          - path: /workspace
-        install-agents:
-          - path: /workspace
   agentsview-data:
     existingClaim: t3code-agentsview-data-longhorn
     advancedMounts:
