@@ -74,6 +74,7 @@ Each application under `kubernetes/workloads/apps/` runs in a namespace matching
 
 | Namespace       | App             |
 | --------------- | --------------- |
+| `agents`        | `agents`        |
 | `agentsview`    | `agentsview`    |
 | `camply`        | `camply`        |
 | `camply-dev`    | `camply-dev`    |
@@ -242,7 +243,11 @@ receive replies; the ingress exception does not authorize agent-initiated connec
 See [Cilium policy semantics](https://docs.cilium.io/en/stable/security/policy/layer3/).
 
 These are shared-kernel containers, not a guarantee against kernel exploits. Stronger isolation
-requires a separately provisioned sandbox runtime or dedicated VMs/nodes. Public Internet access
+requires a separately provisioned sandbox runtime or dedicated VMs/nodes. The `agents` namespace
+provides that tier for untrusted autonomous workloads using Kata Containers Cloud Hypervisor
+microVMs (`RuntimeClass` `kata`), DinD sidecars on dedicated `longhorn-agent-dind` block storage,
+`$HOME` on `longhorn-backup`, Cilium default-deny policies, and private Tailscale access; see
+[Agent Sandboxes Setup](AGENT-SANDBOX-SETUP.md). Public Internet access
 still allows external services and publicly exposed homelab URLs, subject to their authentication.
 Do not place cluster credentials in agent workspaces; mounted app/provider credentials remain
 accessible to that app's tools. Node-local PVCs are mounted by Kubernetes, without exposing their

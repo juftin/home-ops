@@ -1,0 +1,62 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agent-sandbox-isolation
+  namespace: agents
+spec:
+  # Scope strictly to sandbox pods so the Envoy Gateway proxy pod in this
+  # namespace (GatewayNamespace mode) is not locked out.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: agent-sandbox
+  ingress:
+    # Option A: Allow ingress from the Tailscale-exposed Envoy Gateway in this namespace.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            gateway.envoyproxy.io/owning-gateway-name: tailscale-agent-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "3000"
+              protocol: TCP
+    # Option B: Allow ingress from per-agent Tailscale proxy pods.
+    # Duplicate and adjust parent-resource when exposing an agent via LoadBalancer Service.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tailscale
+            tailscale.com/parent-resource: agent-coder-tailscale
+            tailscale.com/parent-resource-ns: agents
+            tailscale.com/parent-resource-type: svc
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "3000"
+              protocol: TCP
+  egress:
+    # 1. DNS resolution via CoreDNS.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # 2. Public internet egress (restricted by egressDeny below).
+    - toEntities: [world]
+  egressDeny:
+    - toEntities: [host, remote-node, kube-apiserver]
+    # Block cluster, LAN, CGNAT/Tailscale, and link-local ranges.
+    - toCIDR:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+        - 169.254.0.0/16
+        - 100.64.0.0/10
+        - fc00::/7
+        - fe80::/10

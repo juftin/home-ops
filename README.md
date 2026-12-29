@@ -89,6 +89,7 @@ Application manifests live in `kubernetes/workloads/apps/<app>/` with a dedicate
 - **[Herdr](https://github.com/herdrdev/herdr)**: Persistent coding-agent terminals with [Ovis](https://github.com/devswha/ovis) behind admin Google SSO ([setup](docs/HERDR-SETUP.md)).
 - **[Rex](https://www.superlogical.com/rex)**: Persistent Linux terminal sessions for native Rex clients with owner-only access over Tailscale ([setup](docs/REX-SETUP.md)).
 - **[OpenClaw](https://github.com/openclaw/openclaw)**: Personal AI assistant gateway and Control UI behind admin Google SSO ([setup](docs/OPENCLAW-SETUP.md)).
+- **[Agent Sandboxes](docs/AGENT-SANDBOX-SETUP.md)**: Isolated Kata Containers microVM sandboxes with Docker-in-Docker, Longhorn split storage, Cilium default-deny isolation, and private Tailscale access.
 - **[Agent tools](kubernetes/workloads/apps/agent-tools/install-agents.sh)**: Shared init installer for Codex, OpenCode, Claude Code, Antigravity, GitHub CLI, uv, and Spec Kit across agent namespaces.
 
 ### Personal & Utility Apps
@@ -155,7 +156,7 @@ ______________________________________________________________________
 
 | Device                   | Count | Processor | Cores | OS Disk    | Data Disk | Memory | OS    | Function   |
 | ------------------------ | ----- | --------- | ----- | ---------- | --------- | ------ | ----- | ---------- |
-| HP EliteDesk 800 G6 Mini | 1     | i5-10500T | 6     | 256GB NVMe | 1TB NVMe  | 32GB   | Talos | Kubernetes |
+| HP EliteDesk 800 G6 Mini | 3     | i5-10500T | 6     | 256GB NVMe | 1TB NVMe  | 32GB   | Talos | Kubernetes |
 
 ______________________________________________________________________
 

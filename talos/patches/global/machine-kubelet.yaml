@@ -1,4 +1,6 @@
 machine:
+  nodeLabels:
+    node.kubernetes.io/kata-capable: "true"
   kubelet:
     extraConfig:
       serializeImagePulls: false

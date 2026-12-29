@@ -80,6 +80,81 @@ Create an OAuth client under **Trust credentials** with the `tag:k8s-operator` t
 permissions for **General / Services**, **Devices / Core**, and **Keys / Auth Keys**. Store its
 credentials in 1Password rather than Helm values or Git.
 
+## Agent Sandbox ACLs
+
+Isolated AI agent sandboxes (`kubernetes/workloads/apps/agents/`) use dedicated tags
+(`tag:agent-gateway` and `tag:k8s-agent`) so inbound tailnet access can be restricted to admin
+devices without granting agent tags outbound tailnet access. Add the tag definitions under
+`tagOwners` and replace the wildcard grant with scoped grants (non-agent services keep existing
+access; only `autogroup:admin` can reach sandbox tags on allowed ports):
+
+```json
+{
+  "tagOwners": {
+    "tag:k8s-operator": [
+      "autogroup:admin"
+    ],
+    "tag:k8s": [
+      "tag:k8s-operator"
+    ],
+    "tag:agent-gateway": [
+      "tag:k8s-operator"
+    ],
+    "tag:k8s-agent": [
+      "tag:k8s-operator"
+    ]
+  },
+  "autoApprovers": {
+    "services": {
+      "tag:k8s": [
+        "tag:k8s"
+      ]
+    }
+  },
+  "grants": [
+    {
+      "src": [
+        "autogroup:admin"
+      ],
+      "dst": [
+        "tag:agent-gateway"
+      ],
+      "ip": [
+        "tcp:80",
+        "tcp:443"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:admin"
+      ],
+      "dst": [
+        "tag:k8s-agent"
+      ],
+      "ip": [
+        "tcp:8080",
+        "tcp:3000"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:member",
+        "tag:k8s"
+      ],
+      "dst": [
+        "autogroup:member",
+        "tag:k8s"
+      ],
+      "ip": [
+        "*"
+      ]
+    }
+  ]
+}
+```
+
+See [Agent Sandboxes Setup](AGENT-SANDBOX-SETUP.md) for deployment and verification steps.
+
 ## 1Password
 
 Create an **API Credential** item named `tailscale` in the **homelab** vault with these fields:
