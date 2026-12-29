@@ -34,8 +34,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
         libxkbcommon0 \
         libxrandr2 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 1000 --shell /bin/bash agent \
-    && ln -s /home/agent /home/node
+    && useradd --create-home --uid 1000 --shell /bin/bash agent
 
 RUN set -eux; \
     case "$(uname -m)" in \
