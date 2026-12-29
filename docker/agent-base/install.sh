@@ -10,7 +10,8 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     git \
     jq \
     openssh-client \
-    tini
+    tini \
+    zsh
 rm -rf /var/lib/apt/lists/*
 
 if ! id -u agent >/dev/null 2>&1; then
