@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM docker.io/library/docker:27-cli AS docker-cli
-FROM ghcr.io/openclaw/openclaw:2026.12.16
+FROM ghcr.io/openclaw/openclaw:2026.12.27
 
 USER root
 
