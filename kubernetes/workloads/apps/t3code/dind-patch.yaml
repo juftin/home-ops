@@ -16,7 +16,7 @@ spec:
             - name: docker-sock
               mountPath: /var/run
         - name: dind
-          image: docker:27.5.1-dind
+          image: docker:29.10.2-dind
           # Longhorn Filesystem PVCs are shared into Kata microVMs via virtiofs,
           # which Linux overlayfs rejects as upperdir. Attach docker-data as a
           # raw block device and format/mount ext4 inside the guest for overlay2.
