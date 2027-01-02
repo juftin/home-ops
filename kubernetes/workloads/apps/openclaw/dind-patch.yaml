@@ -45,7 +45,7 @@ spec:
               readOnly: true
               mountPropagation: HostToContainer
         - name: dind
-          image: docker:27.5.1-dind
+          image: docker:29.10.2-dind
           # Longhorn Filesystem PVCs are shared into Kata microVMs via virtiofs,
           # which breaks Linux overlayfs (for DinD) and OpenClaw's multi-worker
           # SQLite locking. Attach both docker-data and openclaw-state as raw
