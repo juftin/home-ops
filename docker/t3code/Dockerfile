@@ -58,9 +58,11 @@ RUN set -eux; \
 
 RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
     --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
+    --mount=type=bind,source=agent-tools/config.agents.toml,target=/tmp/agent-mise-agents.toml \
     bash /tmp/install-agent-tools.sh
 
 ENV DOCKER_HOST="unix:///var/run/docker.sock" \
     HOME="/home/agent" \
+    MISE_ENV="agents" \
     PATH="/opt/t3code:/opt/agent-tools/bin:${PATH}"
 USER agent

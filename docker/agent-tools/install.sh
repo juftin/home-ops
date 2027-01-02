@@ -16,14 +16,17 @@ MISE_INSTALL_PATH="${BIN_DIR}/mise" sh "${TMP_DIR}/install-mise.sh"
 
 mkdir -p /etc/mise
 install -m 0644 /tmp/agent-mise.toml /etc/mise/config.toml
+install -m 0644 /tmp/agent-mise-agents.toml /etc/mise/config.agents.toml
+export MISE_ENV="agents"
 mise install --system
 mise reshim --system
 
 chmod -R a+rX "${PREFIX}"
 
-# Ensure login shells keep baked-in agent tools and user-local binaries on PATH.
+# Ensure login shells keep baked-in agent tools, MISE_ENV, and user-local binaries on PATH.
 mkdir -p /etc/profile.d
 cat > /etc/profile.d/agent-tools.sh <<'EOF'
+export MISE_ENV="${MISE_ENV:-agents}"
 export PATH="/opt/agent-tools/bin:${HOME}/.local/bin:${PATH}"
 EOF
 

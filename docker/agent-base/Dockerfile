@@ -10,6 +10,7 @@ RUN --mount=type=bind,source=agent-base/install.sh,target=/tmp/install-agent-bas
 
 ENV DOCKER_HOST="unix:///var/run/docker.sock" \
     HOME="/home/agent" \
+    MISE_ENV="agents" \
     PATH="/home/agent/.local/bin:${PATH}"
 
 USER 1000:1000

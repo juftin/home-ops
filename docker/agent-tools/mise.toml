@@ -1,35 +1,11 @@
 [settings]
 system_shims_dir = "/opt/agent-tools/bin"
 
-# Mirrors base tools (tools/mise/config.toml) and agent tools
-# (tools/mise/config.agents.toml) from jufty-bot/dotfiles.
+# Mirrors base tools (tools/mise/config.toml) from jufty-bot/dotfiles.
 [tools]
-# Language runtimes
-bun = "1.5.0"
-go = "latest"
-node = "24.24.0"
-python = "3.15.3"
-rust = "latest"
-
-# Base & command line tools
 fzf = "latest"
 gh = "latest"
-helm = "latest"
-jc = "latest"
-jq = "latest"
-pnpm = "latest"
-ripgrep = "latest"
+node = "24.24.0"
 starship = "latest"
-task = "3.55.0"
 uv = "0.14.0"
-yq = "latest"
 zoxide = "latest"
-
-# Python CLI tools
-"pypi:specify-cli" = "latest"
-
-# Agentic tools
-agy = "latest"
-claude-code = "latest"
-codex = "latest"
-opencode = "latest"
