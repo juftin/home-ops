@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/library/docker:27-cli AS docker-cli
+FROM docker.io/library/docker:29-cli AS docker-cli
 FROM docker.io/library/debian:trixie
 
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker

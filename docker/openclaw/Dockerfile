@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM docker.io/library/docker:27-cli AS docker-cli
+FROM docker.io/library/docker:29-cli AS docker-cli
 FROM ghcr.io/openclaw/openclaw:2026.12.16
 
 USER root
