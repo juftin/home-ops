@@ -12,8 +12,6 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && rm -rf /var/lib/apt/lists/*
 
 RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
-    --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
-    --mount=type=bind,source=agent-tools/config.agents.toml,target=/tmp/agent-mise-agents.toml \
     bash /tmp/install-agent-tools.sh
 
 ENV DOCKER_HOST="unix:///var/run/docker.sock" \
