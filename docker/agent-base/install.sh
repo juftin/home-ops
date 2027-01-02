@@ -9,7 +9,10 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     curl \
     git \
     jq \
+    libatomic1 \
+    make \
     openssh-client \
+    tar \
     tini \
     zsh
 rm -rf /var/lib/apt/lists/*

@@ -13,7 +13,7 @@ ARG T3CODE_ARM64_SHA256=16e3f22dcad0a3263d8c8908961ab085a7ccdfcbc69abd9400f262a7
 # System libraries and fonts required by T3 Code's headless Chromium preview browser
 # (matches `t3 browser setup`).
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils zsh \
+        bash build-essential ca-certificates curl git libatomic1 openssh-client python3 tar unzip xz-utils zsh \
         fontconfig \
         fonts-liberation \
         libasound2 \

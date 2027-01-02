@@ -19,10 +19,6 @@ install -m 0644 /tmp/agent-mise.toml /etc/mise/config.toml
 mise install --system
 mise reshim --system
 
-export UV_TOOL_DIR="${PREFIX}/uv-tools"
-export UV_TOOL_BIN_DIR="${BIN_DIR}"
-uv tool install --python "${BIN_DIR}/python" "git+https://github.com/juftin/spec-kit.git"
-
 chmod -R a+rX "${PREFIX}"
 
 # Ensure login shells keep baked-in agent tools and user-local binaries on PATH.
@@ -42,6 +38,14 @@ task --version
 node --version
 npm --version
 pnpm --version
+bun --version
+go version
+rustc --version
+rg --version
+jc --version
+jq --version
+yq --version
+helm version
 fzf --version
 starship --version
 zoxide --version
