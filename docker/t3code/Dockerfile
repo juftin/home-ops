@@ -13,7 +13,7 @@ ARG T3CODE_ARM64_SHA256=16e3f22dcad0a3263d8c8908961ab085a7ccdfcbc69abd9400f262a7
 # System libraries and fonts required by T3 Code's headless Chromium preview browser
 # (matches `t3 browser setup`).
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        bash build-essential ca-certificates curl git openssh-client python3 unzip xz-utils zsh \
+        bash build-essential ca-certificates curl git libatomic1 openssh-client python3 tar unzip xz-utils zsh \
         fontconfig \
         fonts-liberation \
         libasound2 \
@@ -57,10 +57,10 @@ RUN set -eux; \
     /opt/t3code/t3 --version
 
 RUN --mount=type=bind,source=agent-tools/install.sh,target=/tmp/install-agent-tools.sh \
-    --mount=type=bind,source=agent-tools/mise.toml,target=/tmp/agent-mise.toml \
     bash /tmp/install-agent-tools.sh
 
 ENV DOCKER_HOST="unix:///var/run/docker.sock" \
     HOME="/home/agent" \
+    MISE_ENV="agents" \
     PATH="/opt/t3code:/opt/agent-tools/bin:${PATH}"
 USER agent
